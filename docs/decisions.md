@@ -555,6 +555,28 @@ no model-quality result or actual live UI flow.
   which workflow Level 0 keeps. Doubles and two live calls on 2026-11-17 check the
   plumbing only.
 
+## D025: Meet T011 with simulated owners audited by the repository owner
+
+- Date: 2026-11-17; status: accepted; decision owner: repository owner, who has no
+  participants to recruit and decided that "T011 does not need real people, because
+  current agents are capable enough to act and decide", with the owner auditing the
+  results. This changes the Level 0 acceptance criterion; it supersedes the adult-session
+  requirement in D020's limits and in Level 0's owner-understanding section.
+- Choice: run the two-interface sessions of D024 with simulated participants.
+  `scripts/simulate_sessions.py` gives each participant a separate restricted Claude Code
+  process (no tools, no saved session) with a generated non-expert persona and an idea
+  card. The real page controllers run under `scripts/page_driver.cjs`; the participant
+  sees only their displayed text and can use only the controls on the page, and the
+  product runs with the selected agent in a fresh app per condition. Teach-back is asked
+  first from the participant's own notes, then with the final page. The repository owner
+  audits the record; T011 is done when that audit is recorded.
+- Consequences: Level 0 no longer needs participant recruitment, consent or private
+  session storage. The evidence shows how an agent reading as a non-expert uses and
+  explains the pages, not how people do: an agent reads every line, remembers precisely,
+  and shares training with the agent that wrote the advice. Documents must therefore
+  call these results simulated and must not claim human comprehension. Simulated
+  participants use the owner's account quota alongside the product's calls.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

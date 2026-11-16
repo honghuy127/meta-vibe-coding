@@ -54,7 +54,7 @@ to personal data.
 | T008 | Define code, writing, filename, and directory conventions | review | Codex, requested by repository owner | `CONTRIBUTING.md`, `docs/writing-guide.md`, `AGENTS.md`, `README.md`, this board | Existing guides updated; no new files. Checks passed across 11 Markdown files: relative links/anchors, headings, fences, and whitespace. Self-reviewed; repository owner to review conventions. |
 | T009 | Improve the solution proposal and delivery plan using research skills | review | Codex, requested by repository owner | Proposal, Level 0 plan, work board, decision log, README | D003 applied; proposal condensed, sources checked, and acceptance tasks linked. Strict Markdown checks and local render review completed; owner review pending. |
 | T010 | Define product acceptance cases and the simplest-solution comparison | review | Codex, requested by repository owner | `docs/level-0.md`, proposal, README, D004 | Seven general cases and four variations defined, with acceptable alternatives, blocking failures, comparison limits, and teach-back checks. Strict Markdown checks pass for all 11 documents; whitespace and acceptance-table checks pass. Self-reviewed, owner review pending. No complete product case evaluation; T005 records the local timeout smoke attempts. |
-| T011 | Check whether adult owners understand and can use the L0 handoff | blocked | Claude Code facilitates on the repository owner's behalf; requested by repository owner | Private anonymous session observations outside Git; reviewed summary here | Owner chose AI rehearsal on 2026-11-04; T034 records synthetic observations. On 2026-11-05 Claude Code facilitated one actual session (S01) with the owner as participant: three of five tasks completed, the correction never produced a result, and all five teach-back topics were understood with the page open. The participant is the product designer, not independent; this gate needs further independent adult sessions. See [S01 notes](#t011-actual-adult-session-s01). |
+| T011 | Check whether owners understand and can use the L0 handoff; under D025 met by simulated owners audited by the repository owner | ready | Claude Code facilitates on the repository owner's behalf; requested by repository owner | Private anonymous session observations outside Git; reviewed summary here | Owner chose AI rehearsal on 2026-11-04; T034 records synthetic observations. On 2026-11-05 Claude Code facilitated one actual session (S01) with the owner as participant: three of five tasks completed, the correction never produced a result, and all five teach-back topics were understood with the page open. The participant is the product designer, not independent; this gate needs further independent adult sessions. See [S01 notes](#t011-actual-adult-session-s01). |
 | T012 | Replace direct inference with coding-agent wrappers | done | Codex with separate wrapper reviewer, requested by repository owner | `src/`, `tests/`, artifacts organization, README, proposal, Level 0 scope, decisions, agent guidance | OpenCode, Claude Code, and Codex CLI wrappers implemented; direct clients/runner removed. Native help/version and mocked contracts checked. See note for review and remaining live verification. |
 | T013 | Self-audit the pending implementation before commit | done | Codex, requested by repository owner | Source, tests, package/lock files, docs, artifact provenance | Audited all 33 tracked/untracked candidate files against D008; fixed owner-confirmation, stale-question/ID, readiness, and instruction-boundary issues. Independent fix review passed; see note. No commit or live inference. |
 | T014 | Make the fictional pilot repeatable after the cooldown | done | Codex with separate reviewer, requested by repository owner | `src/meta_vibe_coding/pilot.py`, `tests/test_pilot.py`, `.gitignore`, README, this board | Opt-in runner prepared and independently reviewed. Default check sends no inference; serving requires cooldown expiry and a current pricing check. Exclusive claims prevent allowance resets. 101 pytest and ten UI checks pass; T006 acceptance remains incomplete. |
@@ -495,7 +495,20 @@ passed 6. Two live chat calls through Claude Code 2.1.325 and Sonnet 5.5 returne
 question and then a provisional reply; this checks plumbing only. No rendered page
 or real browser was checked, and the interface is English-only.
 
-Decisions needed from the owner before T011 can run: the session language; who
-facilitates and observes in person; how many independent adults and how they are
-reached; where the private notes are kept and when they are deleted; and whether the
-saved Claude Pro account covers about fourteen calls per participant.
+On 2026-11-17 the owner chose English and, having no participants to recruit, decided
+under [D025](decisions.md#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner)
+that simulated owners audited by the owner meet T011. `scripts/simulate_sessions.py`
+and `scripts/page_driver.cjs` run four simulated participants, one per counterbalanced
+order: each is a separate restricted Claude Code process (Haiku 5.5 by default) with a
+generated persona, sees only the text the real page controller displays, and uses only
+its controls; the product runs with Sonnet 5.5 in a fresh app per condition.
+`tests/test_simulate_sessions.py` runs both interfaces offline with a scripted
+participant and product doubles, including a visible failure and Retry.
+
+Checks: 332 Python tests, 21 wrapper UI and 6 chat UI checks pass. The live run has
+not started, at the owner's request. Expected cost is up to 14 product calls and
+at most 29 participant calls per participant.
+
+Next action: the owner starts the live run, for example
+`.venv/bin/python scripts/simulate_sessions.py run --output artifacts/2026-11-17-simulated-owner-sessions.json`
+(outside the command sandbox, since Claude Code needs the network), then audits the record.

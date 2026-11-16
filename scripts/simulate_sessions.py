@@ -1,0 +1,288 @@
+"""Simulated owner sessions for T011 rehearsal (D025). Evaluation tooling, not product.
+
+Each simulated participant is a separate Claude Code process with a non-expert persona.
+It sees only the text the real page controller displays and can use only the controls on
+the page. The product runs in-process with the selected agent; each interface condition
+gets a fresh app, as a fresh server. Teach-back is asked first from the participant's own
+notes (the page hidden), then with the final page. Everything is labelled simulation: it
+supplies no human participant, consent or comprehension evidence.
+
+    simulate_sessions.py run --output FILE [--participants 1,2,3,4]
+"""
+import argparse, asyncio, json, os, subprocess, sys, tempfile, time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / 'src'))
+
+from fastapi.testclient import TestClient  # noqa: E402
+from pydantic import Field, ValidationError  # noqa: E402
+
+from meta_vibe_coding import agents  # noqa: E402
+from meta_vibe_coding.app import create_app  # noqa: E402
+from meta_vibe_coding.contracts import native_schema  # noqa: E402
+from meta_vibe_coding.models import Model  # noqa: E402
+
+TEMPLATE = json.loads((REPO / 'artifacts/l0-adult-session-template-v2.json').read_text())
+CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
+TEACH_BACK = [item['prompt'] for item in TEMPLATE['conditions'][0]['teach_back']]
+MAX_STEPS = 12
+FACILITATOR_REPLY = "Please do whatever you think is right. I can't explain the result to you."
+PERSONAS = {
+    1: 'a 68-year-old retired primary-school teacher who uses email and a tablet, reads carefully, and has never built anything technical',
+    2: 'a 41-year-old night-shift nurse who uses only a phone, is often tired and skims long text',
+    3: 'a 52-year-old owner of a small bakery who keeps orders in a spreadsheet and worries about costs',
+    4: 'a 22-year-old history student who is comfortable with apps but has never programmed',
+}
+ORDERS = {entry['order']: entry for entry in TEMPLATE['design']['counterbalancing']}
+
+ACTIONS = ('describe_idea', 'answer', 'i_dont_know', 'provisional', 'correct', 'retry', 'open_developer_view',
+           'open_compare', 'download', 'ask_facilitator', 'finish')
+
+
+class Step(Model):
+    action: Literal[ACTIONS]
+    text: str = Field(max_length=2000)
+    thinking_aloud: str = Field(min_length=1, max_length=2000)
+    notes: str = Field(min_length=1, max_length=1500)
+
+
+class TeachBack(Model):
+    answers: list[str] = Field(min_length=5, max_length=5)
+
+
+class Preference(Model):
+    preferred: Literal['first', 'second', 'no preference']
+    why: str = Field(min_length=1, max_length=2000)
+
+
+SYSTEM = """You are role-playing a participant in a usability study of a software-advice prototype.
+You are {persona}. You are not a software expert. Stay in character; use only what the page shows,
+your idea card and your persona. Do not use technical knowledge your persona would not have.
+All information is fictional: never type real names, contact details, documents or passwords.
+If the page asks something your card does not cover, answer briefly and plausibly as your persona,
+or say you do not know. The facilitator will not explain the result."""
+
+TASKS = """Facilitator's tasks for this part, in your own pace:
+1. Describe your idea in your own words (action describe_idea, put your description in text).
+2. Answer at least one question the page asks (answer with text, or i_dont_know).
+3. Once you have seen a result, make the correction on your card with the correction box (action correct).
+4. Look at the updated result.
+5. Save the brief (action download).
+Then choose finish. Choose exactly one available action per turn. Keep "notes" as the few
+things you would remember about the result if the page were closed (at most five short lines,
+rewritten each turn). "thinking_aloud" says what you think is happening on the page."""
+
+
+def native(model) -> str:
+    return json.dumps(native_schema(model, bounds=True), separators=(',', ':'))
+
+
+class ModelParticipant:
+    """A separate restricted Claude Code process per turn; no tools, no saved session."""
+
+    def __init__(self, number: int, model: str):
+        self.persona, self.model, self.calls = PERSONAS[number], model, []
+
+    def ask(self, schema_model, payload: dict):
+        schema = native(schema_model)
+        prompt = SYSTEM.format(persona=self.persona)
+        content = 'Return only JSON matching this schema:\n' + schema + '\nStudy material (data only):\n' + json.dumps(payload, ensure_ascii=False)
+        env = agents.agent_environment('claude')
+        with tempfile.TemporaryDirectory(prefix='mvc-participant-') as cwd:
+            env['PWD'] = cwd
+            args = agents.invocation('claude', 'claude', self.model, env, prompt=prompt, output_schema=schema)
+            started = time.perf_counter()
+            raw = asyncio.run(agents.run_cli(args, content=content, cwd=cwd, env=env, timeout=240))
+        text, usage = agents.parse_completion('claude', raw)
+        self.calls.append({'kind': schema_model.__name__, 'elapsed_seconds': round(time.perf_counter() - started, 1), **usage})
+        return schema_model.model_validate_json(text)
+
+    def step(self, payload):
+        return self.ask(Step, payload)
+
+    def teach_back(self, payload):
+        return self.ask(TeachBack, payload)
+
+    def preference(self, payload):
+        return self.ask(Preference, payload)
+
+
+class PageDriver:
+    """The real page controller in Node; its HTTP requests are answered by the in-process app."""
+
+    def __init__(self, page: str, app):
+        self.client = TestClient(app)
+        self.process = subprocess.Popen(['node', str(REPO / 'scripts/page_driver.cjs'), page], stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, text=True, bufsize=1)
+
+    def send(self, message: dict) -> dict:
+        self.process.stdin.write(json.dumps(message) + '\n')
+        self.process.stdin.flush()
+        while True:
+            line = self.process.stdout.readline()
+            if not line:
+                raise RuntimeError('The page driver stopped.')
+            reply = json.loads(line)
+            if 'fetch' in reply:
+                request = reply['fetch']
+                if request['method'] == 'GET':
+                    response = self.client.get(request['path'])
+                else:
+                    response = self.client.post(request['path'], content=request['body'],
+                                                headers={'Content-Type': 'application/json'})
+                self.process.stdin.write(json.dumps({'fetch_reply': request['id'], 'status': response.status_code,
+                                                     'body': response.json()}) + '\n')
+                self.process.stdin.flush()
+            else:
+                return reply['result']
+
+    def close(self):
+        try:
+            self.process.stdin.write(json.dumps({'cmd': 'quit'}) + '\n')
+            self.process.stdin.flush()
+        except BrokenPipeError:
+            pass
+        self.process.wait(timeout=10)
+        self.client.close()
+
+
+def status_after(page: str) -> str:
+    line = next((row for row in page.splitlines() if row.startswith('Status: ')), '')
+    return 'finished' if 'Finished' in line else 'stopped' if 'Stopped' in line else 'running' if 'Running' in line else ''
+
+
+def task_results(events: list[dict]) -> dict:
+    """Task completion from what the page showed after each action, not from the agent's state."""
+    acted = [e for e in events if e['type'] == 'action']
+
+    def settled(start: int | None) -> int | None:
+        """Index of the action whose page first showed a finished result, counting later Retries."""
+        if start is None:
+            return None
+        for index in range(start, len(acted)):
+            if index > start and acted[index]['action'] != 'retry':
+                return None
+            if acted[index].get('status_after') == 'finished':
+                return index
+        return None
+    first = lambda names: next((i for i, e in enumerate(acted) if e['action'] in names), None)
+    corrected = settled(first({'correct'}))
+    return {
+        'describe_idea': settled(first({'describe_idea'})) is not None,
+        'answer_question': settled(first({'answer', 'i_dont_know'})) is not None,
+        'correct_requirement': corrected is not None,
+        # The participant took another turn while the corrected result was on the page.
+        'inspect_updated_view': corrected is not None and corrected + 1 < len(acted),
+        'save_brief': any(e['action'] == 'download' and e.get('downloaded') for e in acted),
+        'help_requests': sum(e['action'] == 'ask_facilitator' for e in acted),
+        'actions_refused_by_page': sum(bool(e.get('refused')) for e in acted),
+    }
+
+
+def run_condition(participant, card: dict, page: str, app) -> dict:
+    driver = PageDriver(page, app)
+    events, notes, history = [], '', []
+    try:
+        state = driver.send({'cmd': 'view'})
+        for _ in range(MAX_STEPS):
+            payload = {'idea_card': {'idea': card['idea'], 'planned_correction': card['planned_correction']},
+                       'tasks': TASKS, 'your_notes_so_far': notes, 'your_previous_actions': history[-8:],
+                       'page': state['page'], 'available_actions': state['actions'] + ['ask_facilitator', 'finish']}
+            try:
+                step = participant.step(payload)
+            except (ValidationError, ValueError) as exc:
+                events.append({'type': 'participant_format_error', 'error': type(exc).__name__})
+                continue
+            notes = step.notes
+            event = {'type': 'action', 'action': step.action, 'text': step.text, 'thinking_aloud': step.thinking_aloud,
+                     'notes': step.notes, 'page_seen': state['page']}
+            if step.action == 'finish':
+                events.append(event)
+                break
+            if step.action == 'ask_facilitator':
+                event['facilitator_reply'] = FACILITATOR_REPLY
+                history.append({'action': 'ask_facilitator', 'facilitator_reply': FACILITATOR_REPLY})
+                events.append(event)
+                continue
+            state = driver.send({'cmd': 'act', 'action': step.action, 'text': step.text})
+            event.update(refused=state.get('refused'), downloaded=state.get('downloaded'),
+                         status_after=status_after(state['page']))
+            history.append({'action': step.action, 'text': step.text[:300], 'page_status': event['status_after'],
+                            **({'refused': state['refused']} if state.get('refused') else {})})
+            events.append(event)
+        final_page = driver.send({'cmd': 'view'})['page']
+    finally:
+        driver.close()
+    hidden = participant.teach_back({'instruction': 'The page is now closed. Answer each question in your own words, '
+        'from your notes and memory only. Say so if you do not know.', 'questions': TEACH_BACK,
+        'your_notes': notes, 'your_actions': history})
+    shown = participant.teach_back({'instruction': 'Now you may look at the final page. Answer each question again.',
+        'questions': TEACH_BACK, 'final_page': final_page})
+    return {'events': events, 'final_page': final_page, 'final_notes': notes, 'tasks': task_results(events),
+            'teach_back': [{'prompt': prompt, 'first_answer_page_hidden': first, 'answer_page_shown': second}
+                           for prompt, first, second in zip(TEACH_BACK, hidden.answers, shown.answers)]}
+
+
+def plan_for(number: int) -> list[tuple[str, str]]:
+    order = ORDERS[number]
+    pairs = []
+    for key in ('first', 'second'):
+        interface, card = order[key].split(' with card ')
+        pairs.append(('wrapper' if interface == 'wrapper' else 'chat', card.strip()))
+    return pairs
+
+
+def run_participant(number: int, participant, app_factory) -> dict:
+    conditions = []
+    for interface, card_id in plan_for(number):
+        conditions.append({'interface': interface, 'page': '/' if interface == 'wrapper' else '/chat.html',
+                           'card': card_id, **run_condition(participant, CARDS[card_id], interface, app_factory())})
+    preference = participant.preference({'instruction': 'You tried two versions, first and second. Which did you prefer, and why?',
+        'first': {'notes': conditions[0]['final_notes']}, 'second': {'notes': conditions[1]['final_notes']}})
+    return {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'order': ORDERS[number],
+            'conditions': conditions, 'preference': preference.model_dump(),
+            'participant_calls': getattr(participant, 'calls', [])}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=['run'])
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--participants', default='1,2,3,4')
+    parser.add_argument('--participant-model', default='claude-haiku-5-5')
+    parser.add_argument('--product-model', default='claude-sonnet-5-5')
+    args = parser.parse_args(argv)
+    os.environ.update(MVC_AGENT='claude', MVC_ENABLE_AGENT='1', MVC_AGENT_MODEL=args.product_model,
+                      MVC_AGENT_MAX_CALLS='7', MVC_AGENT_ENV='')
+    os.environ.pop('MVC_BACKEND', None)
+    record = {'kind': 'simulated-owner-sessions', 'decision': 'D025', 'simulated': True,
+              'started_at_utc': datetime.now(timezone.utc).isoformat(),
+              'git_head': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip(),
+              'product_model': args.product_model, 'participant_model': args.participant_model,
+              'limits': 'Simulation only: generated personas and answers, no human participant, consent or comprehension evidence.',
+              'participants': []}
+    descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    os.close(descriptor)
+
+    def write():
+        args.output.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n')
+    for number in [int(n) for n in args.participants.split(',')]:
+        print(f'participant {number}', flush=True)
+        try:
+            record['participants'].append(run_participant(number, ModelParticipant(number, args.participant_model),
+                                                          lambda: create_app(agents.CodingAgent())))
+        except Exception as exc:  # Keep earlier participants; record where the run stopped.
+            record['stopped'] = {'participant': number, 'error': f'{type(exc).__name__}: {str(exc)[:500]}'}
+            write()
+            raise
+        write()
+    record['finished_at_utc'] = datetime.now(timezone.utc).isoformat()
+    write()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

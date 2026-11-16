@@ -352,7 +352,19 @@ fixtures do not reopen or repair the historical attempts.
 
 ### Check owner understanding
 
-In authorized adult sessions (T011), ask the owner to explain in their own words:
+Under [D025](decisions.md#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner),
+T011 is met by simulated owner sessions that the repository owner audits. Each
+simulated participant is a separate agent with a non-expert persona. It sees only the
+text the real page displays, uses only the page's controls, and answers the five
+teach-back topics below first from its own notes with the page hidden, then with the
+page shown. The repository owner checks task completion, help requests, first answers
+and confident misunderstandings against the session record before T011 is marked
+done. This evidence shows whether a capable agent reading as a non-expert can use and
+explain the handoff. It does not measure real people's understanding, so no document
+may claim human comprehension from it. Sessions with real adults remain optional and
+follow the rules below.
+
+In authorized adult sessions, ask the owner to explain in their own words:
 what is recommended and why; who can access which data; what costs remain unknown;
 what they must maintain or recover; and the next action or unresolved decision.
 Score each as understood, needs help, or misunderstood, against the actual case
@@ -375,8 +387,7 @@ without coaching an initial answer. Record task completion, assistance and obser
 misunderstandings under an anonymous session ID; raw observations remain private
 and outside Git. Report only reviewed non-identifying summaries. Participant count,
 selection and incomplete tasks must remain explicit; a small formative check does
-not establish population-level usability. Until actual sessions and their review
-exist, T011 remains incomplete.
+not establish population-level usability.
 
 Sessions under [D024](decisions.md#d024-offer-the-compared-chat-workflow-as-a-second-interface-for-owner-sessions)
 compare the wrapper (`/`) and the transcript-only chat (`/chat.html`) within each
@@ -415,8 +426,9 @@ acceptance procedure; T002–T003 define the contract and interaction above. T00
 defines the agent-only boundary in D008; T005 provides the common core and T012
 replaces direct inference with the three coding-agent wrappers. Verify native
 configuration, structured responses, and lifecycle behavior before live acceptance.
-T006 exercises acceptance with another contributor; T011 checks authorized adult
-use before deciding whether to simplify, revise, or progress to L1.
+T006 exercises acceptance with another contributor; T011 checks owner use through
+audited simulated sessions (D025) before deciding whether to simplify, revise, or
+progress to L1.
 
 Assign a human owner, reviewer, and resource cap before paid or participant-facing
 work. There is no committed launch date or agent spending budget.
