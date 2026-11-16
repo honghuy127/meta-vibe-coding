@@ -11,40 +11,9 @@ from typing import Literal
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .contracts import native_schema
-from .models import Model, Text, Risk
+from .contracts import (BaselineDeveloperView, BaselineQuestion, BaselineRecommendation,  # noqa: F401
+                        BaselineResponse, native_schema)
 
-
-class BaselineQuestion(Model):
-    text: Text
-    decision: Text
-
-
-class BaselineRecommendation(Model):
-    summary: Text
-    rationale: list[Text]
-    alternatives: list[Text]
-
-
-class BaselineDeveloperView(Model):
-    disposition: Literal['needs_answer', 'provisional', 'ready']
-    goal: Text
-    users: list[Text]
-    requirements: list[Text]
-    constraints: list[Text]
-    data_access: list[Text]
-    risk: Risk
-    recommendation: BaselineRecommendation
-    assumptions: list[Text]
-    open_questions: list[Text]
-    acceptance_criteria: list[Text]
-    owner_responsibilities: list[Text]
-
-
-class BaselineResponse(Model):
-    question: BaselineQuestion | None
-    owner_view: Text
-    developer_view: BaselineDeveloperView
 
 PLAN_PATH = Path('artifacts/l0-acceptance-plan.json')
 FROZEN_SHA256 = '1dacff58594ae1baa976ca3a5ec6c5d107c5064bbf7081525d4b8f3999da06ca'

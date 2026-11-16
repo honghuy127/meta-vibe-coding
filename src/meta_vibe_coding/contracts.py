@@ -4,8 +4,8 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from .models import (Assessment, Candidate, Fact, FactKey, Model, ProposedQuestion,
-                     Scalar, State, UnknownEvidence, quoted_in)
+from .models import (Assessment, Candidate, Fact, FactKey, Model, ProposedQuestion, Risk,
+                     Scalar, State, Text, UnknownEvidence, quoted_in)
 
 # English phrases only; a declaration in another language is recorded as an ordinary unknown.
 NOT_KNOWING = ("don't know", "don’t know", "do not know", "dont know", "not sure", "unsure",
@@ -82,6 +82,39 @@ class NativeResponse(Model):
 
 # Claude Code's --json-schema enforces these; the Codex subset leaves them to local validation.
 BOUND_KEYWORDS = ('minItems', 'minLength')
+
+
+# The transcript-only workflow compared in plans 4-8 and offered as the chat interface.
+class BaselineQuestion(Model):
+    text: Text
+    decision: Text
+
+
+class BaselineRecommendation(Model):
+    summary: Text
+    rationale: list[Text]
+    alternatives: list[Text]
+
+
+class BaselineDeveloperView(Model):
+    disposition: Literal['needs_answer', 'provisional', 'ready']
+    goal: Text
+    users: list[Text]
+    requirements: list[Text]
+    constraints: list[Text]
+    data_access: list[Text]
+    risk: Risk
+    recommendation: BaselineRecommendation
+    assumptions: list[Text]
+    open_questions: list[Text]
+    acceptance_criteria: list[Text]
+    owner_responsibilities: list[Text]
+
+
+class BaselineResponse(Model):
+    question: BaselineQuestion | None
+    owner_view: Text
+    developer_view: BaselineDeveloperView
 
 
 def native_schema(model: type[Model], *, bounds: bool = False) -> dict:

@@ -1,5 +1,6 @@
 """Local HTTP interface; reasoning is delegated to one coding agent."""
 
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -10,7 +11,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .agents import AGENTS, Agent, CodingAgent
 from .core import FlowError, adopt, charge, check_allowance, export_brief, prepare
-from .models import IDEA_ASSESSMENTS, AdvanceRequest, Model, State, Text
+from .evaluation import baseline_input
+from .models import IDEA_ASSESSMENTS, AdvanceRequest, ChatRequest, ChatSession, ChatTurn, Model, State, Text
 from .settings import load_limits
 
 
@@ -90,6 +92,52 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             return reply(state, error=exc)
         except ValidationError:
             return reply(state, error=FlowError("invalid_output", "The agent result failed state validation. Your answers are retained."))
+
+    @app.post("/api/chat/start")
+    async def chat_start(body: StartRequest):
+        return ChatSession(conversation=[ChatTurn(role="owner", text=body.idea)]).model_dump()
+
+    @app.post("/api/chat")
+    async def chat(body: ChatRequest):
+        """The transcript-only interface (D024): a strong prompt plus the same thin shell."""
+        data = body.session.model_dump()
+        data["result"] = None
+        if body.answer is not None:
+            if not body.answer.strip():
+                return JSONResponse({"code": "invalid_input", "error": "Enter an answer or correction.",
+                    "failure": FlowError("invalid_input", "Enter an answer or correction.").payload()}, status_code=422)
+            data["conversation"].append({"role": "owner", "text": body.answer})
+        session = ChatSession.model_validate(data)
+
+        def reply(session: ChatSession, usage=None, error: FlowError | None = None) -> dict:
+            return {"request_id": body.request_id, "session": session.model_dump(),
+                    "usage": usage.model_dump() if usage else None, "error": error.payload() if error else None,
+                    "server_calls_left": getattr(adapter, "calls_left", None)}
+
+        provisional = body.provisional or session.questions_used >= 5
+        try:
+            if session.calls_used >= IDEA_ASSESSMENTS:
+                raise FlowError("limit", f"This idea has used all {IDEA_ASSESSMENTS} of its assessments. Your answers are retained.")
+            if time.time() - session.started_at >= limits.session_seconds:
+                raise FlowError("limit", "This idea reached its time limit. Your answers are retained.")
+            transcript = [turn.model_dump() for turn in session.conversation]
+            result, usage = await adapter.chat(baseline_input(transcript, provisional=provisional,
+                questions_used=session.questions_used, calls_used=session.calls_used), session.started_at)
+        except FlowError as exc:
+            if exc.charged():
+                session = session.model_copy(update={"calls_used": session.calls_used + 1})
+            return reply(session, error=exc)
+        except ValueError:
+            return reply(session, error=FlowError("limit", "This idea has used its questions or assessments. Your answers are retained."))
+        if provisional and result.question is not None:
+            # A provisional request ends clarification; the open decisions stay in the result.
+            result = result.model_copy(update={"question": None})
+        text = result.model_dump_json()
+        session = ChatSession.model_validate({**session.model_dump(), "result": result.model_dump(),
+            "calls_used": session.calls_used + 1,
+            "questions_used": min(5, session.questions_used + (result.question is not None)),
+            "conversation": [*session.model_dump()["conversation"], {"role": "assistant", "text": text}]})
+        return reply(session, usage)
 
     @app.post("/api/export")
     async def export(state: State):

@@ -195,3 +195,6 @@ summary {
   border-left:4px solid var(--line);
   padding-left:12px;
 }
+.prose p {
+  white-space:pre-wrap;
+}

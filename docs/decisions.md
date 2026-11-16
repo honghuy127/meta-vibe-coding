@@ -531,6 +531,30 @@ no model-quality result or actual live UI flow.
   page refuses a new submission while an earlier one is kept, and a late export
   cannot enable Download for an outdated result.
 
+## D024: Offer the compared chat workflow as a second interface for owner sessions
+
+- Date: 2026-11-17; status: accepted for T011 preparation; decision owner: repository
+  owner, who asked to continue with T011 after the plan 8 analysis recommended testing
+  both interfaces with people before rewriting anything.
+- Context: plan 8 found no blocking failure on either side. The wrapper was more
+  specific about unknowns and hidden needs; the transcript-only chat was about three
+  times cheaper and faster. Neither owner comprehension has been measured, and that
+  is the open question the proposal's decision rule needs.
+- Choice: the app serves the wrapper at `/` and the transcript-only chat at
+  `/chat.html`, both through the same selected agent. The chat sends its prompt
+  byte-for-byte as compared in plans 7 and 8, the owner/assistant transcript and the
+  remaining limits, never canonical state, with the 64,000-byte input budget it was
+  compared with. It shares the thin shell: saved session, a plain "I don't know"
+  answer, a provisional request, labelled counters, failure feedback with Retry, and
+  export only of the current reply. Its brief is the structured reply plus the
+  owner's messages (`chat-brief-1`), not the wrapper's schema 1 brief. The wrapper's
+  advice comparison is folded behind a count, because plan 8 found it unreadable.
+- Consequences: the two interfaces can be compared by the same participants under
+  the [two-interface template](../artifacts/l0-adult-session-template-v2.json). The
+  chat page is a comparison condition, not a product decision; T032 still decides
+  which workflow Level 0 keeps. Doubles and two live calls on 2026-11-17 check the
+  plumbing only.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

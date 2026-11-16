@@ -119,8 +119,22 @@ async function render() {
     const review = viewState.review;
     if (review) {
       section('Check these: the agent\'s updates that were not accepted as given', review.downgrades);
-      section('Changed since the last result: removed or reworded', review.removed_advice);
-      section('Changed since the last result: added', review.added_advice);
+      const removed = review.removed_advice || [], added = review.added_advice || [];
+      if (removed.length || added.length) {
+        // Exact-text comparison lists rewording too, so it stays folded away unless opened.
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = `Compare with the last result (${removed.length} removed or reworded, ${added.length} added)`;
+        details.append(summary);
+        for (const [title, items] of [['Removed or reworded', removed], ['Added', added]]) {
+          if (!items.length) continue;
+          const heading = document.createElement('h3'); heading.textContent = title;
+          const list = document.createElement('ul');
+          for (const value of items) { const item = document.createElement('li'); item.textContent = value; list.append(item); }
+          details.append(heading, list);
+        }
+        $('owner').append(details);
+      }
     }
     const question = [...state.questions].reverse().find((q) => !q.answer_turn_id && !q.retired);
     if (question && current) {

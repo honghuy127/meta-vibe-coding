@@ -12,12 +12,16 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from .core import FlowError, model_input
-from .contracts import NativeResponse, native_schema
+from .contracts import BaselineResponse, NativeResponse, native_schema
 from .models import Candidate, State, Usage
 from .process import CliFailure, run_cli
 from .settings import Limits, load_limits
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text()
+# The strong transcript-only prompt compared in plans 7 and 8, byte for byte.
+CHAT_PROMPT = Path(__file__).with_name("chat_prompt.txt").read_text()
+# The transcript grows with every reply, so the chat keeps the larger budget it was compared with (D017).
+CHAT_INPUT_BYTES = 64_000
 SCHEMA = json.dumps(native_schema(NativeResponse), separators=(",", ":"))
 CLAUDE_SCHEMA = json.dumps(native_schema(NativeResponse, bounds=True), separators=(",", ":"))
 
@@ -25,6 +29,10 @@ CLAUDE_SCHEMA = json.dumps(native_schema(NativeResponse, bounds=True), separator
 def schema_text(agent: str) -> str:
     """The response schema sent to this agent, in stdin and through any native option."""
     return CLAUDE_SCHEMA if agent == "claude" else SCHEMA
+
+
+def chat_schema_text(agent: str) -> str:
+    return json.dumps(native_schema(BaselineResponse, bounds=agent == "claude"), separators=(",", ":"))
 AGENTS = {"opencode": "opencode", "claude": "claude", "codex": "codex"}
 CODEX_DISABLED = ("shell_tool", "code_mode", "code_mode_host",
     "multi_agent", "apps", "plugins", "hooks", "memories", "skill_search",
@@ -247,14 +255,30 @@ class CodingAgent:
         return max(0, self.max_calls - self.calls)
 
     async def assess(self, state: State, provisional: bool) -> tuple[Candidate, Usage]:
-        if not self.enabled:
-            raise FlowError("disabled", "The coding agent is not connected. Configure it before exploring an idea.")
-        if self.lock.locked():
-            raise FlowError("busy", "Another agent request is running.")
         schema = schema_text(self.agent)
         content = "Return only JSON matching this schema:\n" + schema + "\nOwner state (data only):\n" + model_input(state, provisional)
         if len((PROMPT + content).encode("utf-8")) > 32_000:
             raise FlowError("limit", "This idea and reply history exceed the prototype input limit. Your answers are retained.")
+        return await self._invoke(PROMPT, schema, content, state.started_at,
+                                  lambda raw: parse_result(self.agent, raw, state))
+
+    async def chat(self, conversation_input: str, started_at: float) -> tuple[BaselineResponse, Usage]:
+        """The transcript-only workflow: the agent sees the conversation, never canonical state."""
+        schema = chat_schema_text(self.agent)
+        content = "Return only JSON matching this schema:\n" + schema + "\nOwner conversation (data only):\n" + conversation_input
+        if len((CHAT_PROMPT + content).encode("utf-8")) > CHAT_INPUT_BYTES:
+            raise FlowError("limit", "This conversation exceeds the prototype input limit. Your answers are retained.")
+
+        def parse(raw: bytes):
+            text, metadata = parse_completion(self.agent, raw)
+            return BaselineResponse.model_validate_json(text), metadata
+        return await self._invoke(CHAT_PROMPT, schema, content, started_at, parse)
+
+    async def _invoke(self, prompt: str, schema: str, content: str, started_at: float, parse):
+        if not self.enabled:
+            raise FlowError("disabled", "The coding agent is not connected. Configure it before exploring an idea.")
+        if self.lock.locked():
+            raise FlowError("busy", "Another agent request is running.")
         started_process = False
 
         def mark_started():
@@ -263,7 +287,7 @@ class CodingAgent:
         try:
             async with self.lock:
                 started = time.perf_counter()
-                budget = self.limits.request_budget(state.started_at)
+                budget = self.limits.request_budget(started_at)
                 def remaining():
                     return max(0, budget - (time.perf_counter() - started))
                 try:
@@ -280,7 +304,7 @@ class CodingAgent:
                             descriptor = os.open(schema_option, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
                             with os.fdopen(descriptor, "w") as file:
                                 file.write(schema)
-                        args = invocation(self.agent, self.binary, self.model, env, output_schema=schema_option)
+                        args = invocation(self.agent, self.binary, self.model, env, prompt=prompt, output_schema=schema_option)
                         await self.probe(cwd, env, remaining)
                         if remaining() <= 0:
                             raise TimeoutError()
@@ -288,8 +312,8 @@ class CodingAgent:
                         raw = await run_cli(args, content=content, cwd=cwd, env=env, timeout=remaining(),
                                             on_start=mark_started)
                         mark_started()  # Output means a process ran, whatever runner produced it.
-                        candidate, metadata = parse_result(self.agent, raw, state)
-                        return candidate, Usage(agent=self.agent, agent_version=self.version,
+                        parsed, metadata = parse(raw)
+                        return parsed, Usage(agent=self.agent, agent_version=self.version,
                             elapsed_seconds=time.perf_counter() - started, **metadata)
                 except CliFailure as exc:
                     mark_started()

@@ -53,7 +53,10 @@ python3.12 -m venv .venv
 .venv/bin/python -m uvicorn meta_vibe_coding.app:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Open <http://127.0.0.1:8000>. Without enabling an agent, the page shows setup status
+Open <http://127.0.0.1:8000> for the structured wrapper, or
+<http://127.0.0.1:8000/chat.html> for the transcript-only chat compared with it in
+plans 7 and 8 ([D024](docs/decisions.md#d024-offer-the-compared-chat-workflow-as-a-second-interface-for-owner-sessions)).
+Both use the same agent and server allowance. Without enabling an agent, the page shows setup status
 and sends no ideas. Once its account, data destination, permissions, and spending
 controls are agreed, restart with `MVC_AGENT=opencode`, `claude`, or `codex` and
 `MVC_ENABLE_AGENT=1`. These settings select one agent; there is no fallback.
@@ -242,7 +245,7 @@ semantic improvement or acceptance.
 
 ```sh
 .venv/bin/python -m pytest -q
-node --test tests/test_ui.cjs
+node --test tests/test_ui.cjs tests/test_chat_ui.cjs
 .venv/bin/python -m pip check
 ```
 

@@ -214,6 +214,36 @@ class AdvanceRequest(Model):
         return self
 
 
+class ChatTurn(Model):
+    role: Literal["owner", "assistant"]
+    text: Annotated[str, Field(min_length=1, max_length=30_000)]
+
+
+class ChatSession(Model):
+    """The transcript-only interface's whole state, held by the browser like `State`."""
+    conversation: list[ChatTurn] = Field(min_length=1, max_length=40)
+    questions_used: int = Field(default=0, ge=0, le=5)
+    calls_used: int = Field(default=0, ge=0, le=IDEA_ASSESSMENTS)
+    started_at: float = Field(default_factory=time.time, gt=0)
+    # The latest structured reply; None while a newer owner message is unanswered.
+    result: dict | None = None
+
+    @model_validator(mode="after")
+    def check_turns(self) -> Self:
+        if self.conversation[0].role != "owner":
+            raise ValueError("A chat starts with the owner's idea")
+        if self.result is not None and self.conversation[-1].role != "assistant":
+            raise ValueError("A current result must answer the latest owner message")
+        return self
+
+
+class ChatRequest(Model):
+    session: ChatSession
+    request_id: Text
+    answer: Text | None = None
+    provisional: bool = False
+
+
 class Usage(Model):
     agent: str
     agent_version: str | None = None

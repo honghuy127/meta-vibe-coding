@@ -1,0 +1,274 @@
+{
+ "kind": "private-adult-session-template",
+ "version": 2,
+ "status": "unstarted; no participants or responses recorded",
+ "purpose": "Compare owner understanding and task completion with the structured wrapper interface (/) and the transcript-only chat interface (/chat.html) under D024. Copy this file outside Git for each session; never commit a filled copy.",
+ "session_id": null,
+ "preconditions": {
+  "facilitator_confirmed": null,
+  "adult_participation_confirmed": null,
+  "voluntary_consent_confirmed": null,
+  "prototype_fallibility_explained": null,
+  "applicable_organization_approval_checked": null,
+  "reviewed_build_reference": null,
+  "private_storage_location": null,
+  "deletion_date_or_rule": null,
+  "agent_destination_and_retention_notice_seen": null,
+  "interface_language_agreed": null,
+  "server_restarted_between_conditions": null
+ },
+ "design": {
+  "within_participant": "Each participant does two fictional ideas, one per interface. Use different idea cards for the two conditions.",
+  "counterbalancing": [
+   {
+    "order": 1,
+    "first": "wrapper with card A",
+    "second": "chat with card B"
+   },
+   {
+    "order": 2,
+    "first": "chat with card A",
+    "second": "wrapper with card B"
+   },
+   {
+    "order": 3,
+    "first": "wrapper with card C",
+    "second": "chat with card D"
+   },
+   {
+    "order": 4,
+    "first": "chat with card C",
+    "second": "wrapper with card D"
+   }
+  ],
+  "assignment": "Assign orders in sequence across participants so each order is used about equally. Record the order, not the reason.",
+  "server": "Start the server fresh for each condition with MVC_AGENT_MAX_CALLS=7, so one condition cannot use the other's calls. Use the same agent and model for both.",
+  "facilitator_rules": "Do not explain the recommendation. Help only when asked or when the participant is stuck for two minutes, and record each help. If a step fails, wait for the participant to notice; record whether the page made the failure clear."
+ },
+ "idea_cards": [
+  {
+   "id": "A",
+   "idea": "I coach a fictional adult running group of about fifteen people. I want a way to tell everyone where we meet each week and let people say whether they are coming.",
+   "planned_correction": "Actually, only members should see the meeting place, not the public.",
+   "if_asked_and_you_do_not_know": "Say you do not know."
+  },
+  {
+   "id": "B",
+   "idea": "I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt.",
+   "planned_correction": "Actually, never change the original files; put renamed copies in a new folder.",
+   "if_asked_and_you_do_not_know": "Say you do not know."
+  },
+  {
+   "id": "C",
+   "idea": "My fictional book club wants to keep a list of books we have read and what we thought of them, so new members can browse it.",
+   "planned_correction": "Actually, members' comments should be visible to members only; the list of titles can be public.",
+   "if_asked_and_you_do_not_know": "Say you do not know."
+  },
+  {
+   "id": "D",
+   "idea": "I want to keep the warranty documents and purchase dates for my household appliances in one place so I can find them when something breaks.",
+   "planned_correction": "Actually, my partner also needs to see and add documents from their own phone.",
+   "if_asked_and_you_do_not_know": "Say you do not know."
+  }
+ ],
+ "conditions": [
+  {
+   "interface": null,
+   "card": null,
+   "build_reference": null,
+   "agent_and_model": null,
+   "tasks": [
+    {
+     "task": "Describe a fictional software idea.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Answer a consequential question.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Correct a requirement.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Inspect the changed Owner View.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Save the engineering brief.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    }
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    }
+   ],
+   "minutes": null,
+   "agent_failures_seen": null
+  },
+  {
+   "interface": null,
+   "card": null,
+   "build_reference": null,
+   "agent_and_model": null,
+   "tasks": [
+    {
+     "task": "Describe a fictional software idea.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Answer a consequential question.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Correct a requirement.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Inspect the changed Owner View.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    },
+    {
+     "task": "Save the engineering brief.",
+     "completed": null,
+     "help_given": null,
+     "observation": null
+    }
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": null,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "help_after_first_answer": null,
+     "confident_misunderstanding": null
+    }
+   ],
+   "minutes": null,
+   "agent_failures_seen": null
+  }
+ ],
+ "after_both": {
+  "preferred_interface_and_why": null,
+  "anything_confusing_in_either": null,
+  "note": "Preference is feedback, not comprehension. Do not score it as understanding."
+ },
+ "teach_back_procedure": "Hide the page (switch to a blank tab) and ask each prompt. Record the first answer before any help. Then let the participant look at the page and record whether the answer changed. S01 asked with the page open, which shows readability, not understanding.",
+ "rating_values": [
+  "understood",
+  "needs help",
+  "misunderstood"
+ ],
+ "review": {
+  "reviewer": null,
+  "important_misunderstandings_resolved": null,
+  "nonidentifying_summary_approved": null
+ },
+ "instructions": [
+  "Use fictional information only. Do not request names, contacts, credentials or personal documents.",
+  "Before consent, explain the selected coding agent/provider destination, native configuration and retention limits, including what remains unknown. Fictional input still leaves the app through that route.",
+  "No audio/video recordings. Participant may stop or skip any question.",
+  "Record the first teach-back before helping. Keep raw observations private and outside Git.",
+  "Begin only after technical review and unresolved material risks are discussed.",
+  "Use only the idea cards or the participant's own fictional idea; no real names, documents or secrets."
+ ],
+ "consent_script": "This prototype can be wrong. Please use a fictional task without names, private documents or secrets. Your fictional input will be sent through the selected coding agent and its provider. The facilitator will explain the destination and known or unknown retention limits before you decide. Participation is voluntary; you may stop or skip any question. We do not record audio/video or collect names/contact details in the evidence. The facilitator will explain where anonymous observations are kept and when they will be deleted. You will try two versions of the prototype with two made-up ideas. Afterwards we will ask you to explain each result in your own words, first without looking at the page, before offering help. Do you agree to take part?",
+ "limits": "Unfilled template is preparation, not participation, consent, usability evidence or owner sign-off. A few participants support formative findings only.",
+ "session_plan": {
+  "facilitator_role": null,
+  "planned_participant_count": null,
+  "selection_and_availability": null,
+  "build_reference": null,
+  "material_risks_discussed": null,
+  "planned_orders": null
+ }
+}

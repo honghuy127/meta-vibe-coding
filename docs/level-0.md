@@ -378,6 +378,13 @@ selection and incomplete tasks must remain explicit; a small formative check doe
 not establish population-level usability. Until actual sessions and their review
 exist, T011 remains incomplete.
 
+Sessions under [D024](decisions.md#d024-offer-the-compared-chat-workflow-as-a-second-interface-for-owner-sessions)
+compare the wrapper (`/`) and the transcript-only chat (`/chat.html`) within each
+participant, using the [two-interface template](../artifacts/l0-adult-session-template-v2.json):
+two fictional idea cards, counterbalanced order, a fresh server per condition, and
+first teach-back answers given with the page hidden. Preference is recorded as
+feedback, not comprehension.
+
 AI reader walkthroughs may rehearse these materials using fictional recorded
 handoffs. Keep generated personas, first teach-back answers and proposed actions
 labelled as simulation. Review support in the displayed text separately from

@@ -87,6 +87,8 @@ to personal data.
 
 | T037 | Report weak updates instead of refusing results; shrink the native contract and prompt; fix counters, failure feedback and session loss | review | Claude Code, requested by repository owner on 2026-11-14 | `src/meta_vibe_coding/` (core, models, contracts, agents, app, prompt, static), `tests/`, README, Level 0 scope, D022, D023, this board and its archive | Implemented after the owner asked for the 2026-11-14 design review to be carried out. 316 Python and 17 UI checks pass with doubles only; no live agent call, so the new prompt and contract 4 are unverified with a model. Self-review only: needs a separate reviewer. See [note](#t037-soft-adoption-smaller-contract-and-failure-feedback). |
 
+| T038 | Prepare two-interface adult sessions for T011 | review | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | Chat interface, folded advice comparison and session kit ready; 329 Python, 21 wrapper UI and 6 chat UI checks pass, plus two live chat calls. Self-review only. Needs the owner's session decisions before T011 can run; see [note](#t038-two-interface-adult-sessions). |
+
 Proposed paths are locations for future work, not existing artifacts. Split tasks
 when contributors need independent ownership; do not reserve the whole repository
 for a broad task.
@@ -472,3 +474,28 @@ failures.
 Next action: repository owner decides under the proposal's rule whether the wrapper's
 added specificity justifies about three times the calls' cost and time, or whether to
 ship the simpler workflow with the thin parts; then adjudication and T011 sessions.
+
+### T038: Two-interface adult sessions
+
+The owner asked to continue with T011 on 2026-11-16 after the plan 8 analysis. T011
+needs independent adults, consent and a facilitator, which no agent can supply, so
+this task prepares everything else under
+[D024](decisions.md#d024-offer-the-compared-chat-workflow-as-a-second-interface-for-owner-sessions).
+
+What changed: `/chat.html` serves the transcript-only workflow with the shared thin
+shell; the agent wrapper factors one invocation path for both prompts; the wrapper's
+advice comparison is folded behind a count; the
+[template](../artifacts/l0-adult-session-template-v2.json) adds four fictional idea
+cards with planned corrections, four counterbalanced orders, a fresh server per
+condition, and page-hidden teach-back.
+
+Checks on 2026-11-17: `.venv/bin/python -m pytest -q` passed 329;
+`node --test tests/test_ui.cjs` passed 21 and `node --test tests/test_chat_ui.cjs`
+passed 6. Two live chat calls through Claude Code 2.1.325 and Sonnet 5.5 returned a
+question and then a provisional reply; this checks plumbing only. No rendered page
+or real browser was checked, and the interface is English-only.
+
+Decisions needed from the owner before T011 can run: the session language; who
+facilitates and observes in person; how many independent adults and how they are
+reached; where the private notes are kept and when they are deleted; and whether the
+saved Claude Pro account covers about fourteen calls per participant.
