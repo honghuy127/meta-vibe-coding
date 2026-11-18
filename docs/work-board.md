@@ -524,4 +524,14 @@ their values; the simulator shows a browser download notice, archives each agent
 with its failure code and log lines, and reveals the change of mind only after a result.
 Checks: 334 Python tests, 22 wrapper UI and 7 chat UI checks pass.
 
-Next action: rerun with the fixes, then the owner audits that record.
+The rerun on 2026-11-18 ([record](../artifacts/2026-11-18-simulated-owner-sessions.json),
+[first-pass audit](../artifacts/2026-11-18-simulated-owner-sessions-audit.json)) made 28 agent
+calls with no failure, and every participant saved a brief once. Two chat participants
+still asked the facilitator before unlocking Download, one after reading the new hint.
+The wrapper's first-run failures did not recur, so their cause stays unknown. Preference
+was wrapper 3, chat 1, with reasons mostly about the idea cards. One more simulator
+defect showed (the chat's "I don't know" request was not awaited, which scored one task
+false); the driver now waits for outstanding requests. Checks: 335 Python tests, 22
+wrapper UI and 7 chat UI checks pass.
+
+Next action: the owner audits the rerun record, the candidate T011 evidence under D025.

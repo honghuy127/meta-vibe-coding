@@ -122,6 +122,11 @@ function actions() {
   return list;
 }
 
+// Some handlers start a request without returning its promise (chat's "I don't know"), so
+// wait until no request has been outstanding for a few ticks before showing the page.
+async function quiesce() {
+  for (let idle = 0; idle < 3;) { await new Promise((r) => setTimeout(r, 1)); idle = waiting.size ? 0 : idle + 1; }
+}
 async function act(command) {
   const {action, text} = command;
   if (!actions().includes(action)) return {refused: `Action ${action} is not available on the page now.`};
@@ -149,7 +154,9 @@ async function act(command) {
     if (!commands.length) await new Promise((resolve) => { wakeCommand = resolve; });
     const command = commands.shift();
     if (command.cmd === 'quit') break;
+    await quiesce();  // The config request, answered once Python reads its first line, settles first.
     const extra = command.cmd === 'act' ? await act(command) : {};
+    await quiesce();
     emit({result: {...extra, page: view(), actions: actions()}});
   }
   process.exit(0);

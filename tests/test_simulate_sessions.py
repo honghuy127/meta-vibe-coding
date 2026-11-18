@@ -117,3 +117,13 @@ def test_operator_log_lines_are_kept_without_owner_text():
         ['Agent output rejected: facts: Value error, The resulting facts need a goal'])
     assert entry == {'path': '/api/advance', 'status': 200, 'failure': {'code': 'invalid_output', 'message': 'M.', 'retry': True},
                      'server_calls_left': 2, 'server_log': ['Agent output rejected: facts: Value error, The resulting facts need a goal']}
+
+
+def test_the_page_is_shown_after_a_request_started_by_a_handler_settles():
+    driver = sim.PageDriver('chat', create_app(ProductDouble()))
+    try:
+        driver.send({'cmd': 'act', 'action': 'describe_idea', 'text': 'A fictional idea.'})
+        state = driver.send({'cmd': 'act', 'action': 'i_dont_know', 'text': ''})
+        assert sim.status_after(state['page']) == 'finished'
+    finally:
+        driver.close()
