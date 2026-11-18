@@ -535,3 +535,33 @@ false); the driver now waits for outstanding requests. Checks: 335 Python tests,
 wrapper UI and 7 chat UI checks pass.
 
 Next action: the owner audits the rerun record, the candidate T011 evidence under D025.
+Two separate-context AI audits of that record
+([outcomes](../artifacts/2026-11-18-simulated-owner-sessions-ai-audit-outcomes.json),
+[validity](../artifacts/2026-11-18-simulated-owner-sessions-ai-audit-validity.json)) found it
+usable only with caveats and corrected the first-pass audit.
+
+Revisions from those audits on 2026-11-19, at the owner's request, for any further run (the
+2026-11-18 record is unchanged and keeps its caveats):
+
+- Product: the hint under a disabled Download now leads with Show a provisional result and
+  warns that answering may bring another question, since a chat participant who followed
+  the old hint twice stayed locked out.
+- The idea card's change of mind appears only after the participant has answered, said they
+  do not know, or asked for a provisional result, or when a result asks nothing.
+- Tasks use the facilitator's words without control names, and the participant no longer
+  receives the list of enabled controls; a fixed glossary describes every control, and an
+  unavailable one does nothing.
+- The page text includes the fixed copy a visitor reads (tagline, storage notice, Developer
+  View caution, footer, New idea).
+- The action history keeps only words the participant typed into the page.
+- Scoring counts only actions that reached the agent (a blank entry does not), accepts any
+  attempt, counts inspect and save only after the corrected result, and reports an answer
+  that was only "I don't know" separately.
+- The preference question shows both final pages and asks about the page, not the idea.
+- Each persona has a stated reading behaviour, so traits such as skimming are acted out.
+- The record adds a dirty-tree flag and SHA-256 hashes of the simulator, template, prompts and
+  pages.
+
+Not changed: the fixed card order and one persona per order (template v2 design), and the
+same model family for product and participants; both stay stated limits. Checks: 337
+Python tests, 22 wrapper UI and 7 chat UI checks pass.

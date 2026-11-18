@@ -60,7 +60,9 @@ function showExportHint() {
   let text = '';
   if (!pending && !brief && !$('result').hidden) {
     if ($('disposition').textContent.startsWith('Outdated')) text = 'Saving a brief is off until your latest input has a result.';
-    else if (!$('provisional').hidden) text = `To save a brief, ${$('clarification').hidden ? '' : 'answer the question above or '}press “Show a provisional result”.`;
+    // Answering can bring another question, so the reliable way to a brief comes first.
+    else if (!$('provisional').hidden) text = $('clarification').hidden ? 'To save a brief, press “Show a provisional result”.'
+      : 'To save a brief now, press “Show a provisional result”. Answering the question may lead to another question first.';
   }
   $('export-hint').textContent = text;
   $('export-hint').hidden = !text;

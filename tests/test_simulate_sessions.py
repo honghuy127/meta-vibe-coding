@@ -50,21 +50,23 @@ class ScriptedParticipant:
         self.calls, self.pages = [], []
 
     def step(self, payload):
-        self.pages.append(payload['page'])
-        if sim.RESULT_HEADING not in payload['page']:
-            assert payload['idea_card']['change_of_mind'].startswith('Not yet'), 'The correction must not leak early'
-        actions, done = payload['available_actions'], [h['action'] for h in payload['your_previous_actions']]
-        last = payload['your_previous_actions'][-1] if payload['your_previous_actions'] else {}
-        if last.get('page_status') == 'stopped' and 'retry' in actions:
+        page, previous = payload['page'], payload['your_previous_actions']
+        self.pages.append(page)
+        assert 'available_actions' not in payload and 'download' not in payload['tasks'], 'Tasks never name controls'
+        done = [h['action'] for h in previous]
+        if 'answer' not in done:
+            assert payload['idea_card']['change_of_mind'] == 'Nothing yet.', 'The change of mind must not shape the first answer'
+        last = previous[-1] if previous else {}
+        if last.get('page_status') == 'stopped' and '[Button: Retry the failed step]' in page:
             choice = ('retry', '')
-        elif 'describe_idea' in actions:
+        elif '[Button: Explore my idea]' in page:
             choice = ('describe_idea', 'A fictional idea in my words.')
-        elif 'answer' in actions and 'answer' not in done:
+        elif '[Button: Use this answer]' in page and 'answer' not in done:
             choice = ('answer', 'On my phone.')
         elif 'correct' not in done:
-            choice = ('correct', 'Actually, members only.')
-        elif 'download' in actions and not any('browser' in h for h in payload['your_previous_actions']):
-            choice = ('download', '')
+            choice = ('correct', payload['idea_card']['change_of_mind'])
+        elif not any('browser' in h for h in previous):
+            choice = ('download', '')  # Tried even while disabled; the page decides.
         else:
             choice = ('finish', '')
         return sim.Step(action=choice[0], text=choice[1], thinking_aloud='Scripted.', notes=f'Did {choice[0]}.')
@@ -74,6 +76,7 @@ class ScriptedParticipant:
         return sim.TeachBack(answers=['Scripted.'] * 5)
 
     def preference(self, payload):
+        assert sim.RESULT_HEADING in payload['first']['final_page'] and sim.RESULT_HEADING in payload['second']['final_page']
         return sim.Preference(preferred='no preference', why='Scripted.')
 
 
@@ -86,7 +89,7 @@ def test_both_interfaces_complete_the_five_tasks_through_the_real_controllers(fa
         tasks = condition['tasks']
         assert all(tasks[key] for key in ('describe_idea', 'answer_question', 'correct_requirement',
                                           'inspect_updated_view', 'save_brief')), (condition['interface'], tasks)
-        assert tasks['actions_refused_by_page'] == 0
+        assert tasks['actions_with_no_effect'] == 0 and not tasks['answered_only_i_dont_know']
         actions = [e['action'] for e in condition['events'] if e['type'] == 'action']
         assert ('retry' in actions) is fail
         assert len(condition['teach_back']) == 5
@@ -95,6 +98,8 @@ def test_both_interfaces_complete_the_five_tasks_through_the_real_controllers(fa
         assert [c['failure']['code'] for c in calls if 'failure' in c] == (['timeout'] if fail else [])
         downloads = [e for e in condition['events'] if e.get('action') == 'download']
         assert len(downloads) == 1, 'The browser notice tells the participant the brief was saved'
+        corrections = [e['text'] for e in condition['events'] if e.get('action') == 'correct']
+        assert corrections == [sim.CARDS[condition['card']]['planned_correction']]
     stopped = [p for p in participant.pages if 'Stopped, not running' in p]
     assert bool(stopped) is fail, 'A failure is visible to the participant as stopped'
     assert any('One thing that could change the solution' in p for p in participant.pages)
@@ -125,5 +130,31 @@ def test_the_page_is_shown_after_a_request_started_by_a_handler_settles():
         driver.send({'cmd': 'act', 'action': 'describe_idea', 'text': 'A fictional idea.'})
         state = driver.send({'cmd': 'act', 'action': 'i_dont_know', 'text': ''})
         assert sim.status_after(state['page']) == 'finished'
+    finally:
+        driver.close()
+
+
+def event(action, status='finished', calls=1, **extra):
+    return {'type': 'action', 'action': action, 'status_after': status, 'agent_calls': calls, **extra}
+
+
+def test_scoring_counts_only_actions_that_reached_the_agent_and_any_attempt():
+    events = [event('describe_idea', 'stopped'), event('describe_idea'),  # a second try, not a Retry
+              event('correct', calls=0),  # blank: nothing was sent
+              event('download', calls=0, downloaded='{}'),  # before any correction
+              event('i_dont_know'), event('finish', None, 0)]
+    tasks = sim.task_results(events)
+    assert tasks['describe_idea'] and tasks['answer_question'] and tasks['answered_only_i_dont_know']
+    assert not tasks['correct_requirement'] and not tasks['inspect_updated_view'] and not tasks['save_brief']
+    corrected = events[:-1] + [event('correct'), event('finish', None, 0)]
+    assert sim.task_results(corrected)['correct_requirement'] and not sim.task_results(corrected)['inspect_updated_view']
+
+
+def test_the_driver_shows_the_fixed_page_text_a_visitor_reads():
+    driver = sim.PageDriver('chat', create_app(ProductDouble()))
+    try:
+        page = driver.send({'cmd': 'view'})['page']
+        assert 'No software is built or deployed.' in page and 'Recommendations can be wrong.' in page
+        assert 'Notice: test-double' in page, 'The agent and data notices are on the first screen'
     finally:
         driver.close()

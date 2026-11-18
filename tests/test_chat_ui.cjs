@@ -184,7 +184,7 @@ test('A disabled Download says what unlocks it', async () => {
   await ui.start('Fictional idea');
   assert.equal(ui.el('download').disabled, true);
   assert.equal(ui.el('export-hint').hidden, false);
-  assert.match(ui.el('export-hint').textContent, /answer the question above or press “Show a provisional result”/);
+  assert.match(ui.el('export-hint').textContent, /save a brief now, press “Show a provisional result”\. Answering the question may lead to another question/);
   ui.replies.push((body) => failed(body));
   await ui.correct('Members only.');
   assert.match(ui.el('export-hint').textContent, /off until your latest input has a result/);

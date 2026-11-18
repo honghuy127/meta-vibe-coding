@@ -34,6 +34,12 @@ const elements = new Map([...html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)].map((m
 const hiddenInHtml = new Set([...html.matchAll(/<\w+[^>]*\bid="([^"]+)"[^>]*\bhidden\b/g)].map((m) => m[1]));
 for (const id of hiddenInHtml) elements.get(id).hidden = true;
 const developerViewOpen = {value: false};
+// Fixed text a real visitor reads, taken from the HTML so it cannot drift from the page.
+const fixed = (pattern) => (html.match(pattern)?.[1] ?? '').replace(/<[^>]+>/g, '').trim();
+const tagline = fixed(/<header>[\s\S]*?<p>([\s\S]*?)<\/p>/);
+const storageNotice = fixed(/<p>(Your current idea[\s\S]*?)<\/p>/);
+const briefCaution = fixed(/<\/summary><p>([\s\S]*?)<\/p>/);
+const footer = fixed(/<footer>([\s\S]*?)<\/footer>/);
 
 // --- stdio plumbing -------------------------------------------------------------------
 let nextId = 0;
@@ -76,7 +82,7 @@ function serialize(node) {
   if (node.tag === 'li') return `- ${node.textContent}`;
   if (node.tag === 'details') {
     const [summary, ...rest] = node.children;
-    if (!node.open) return `\n[Folded section: ${summary.textContent}] (action open_compare to unfold)`;
+    if (!node.open) return `\n[Folded section: ${summary.textContent}]`;
     return `\n${summary.textContent}\n` + rest.map(serialize).filter(Boolean).join('\n');
   }
   const own = node.text ? [node.text] : [];
@@ -85,18 +91,19 @@ function serialize(node) {
 function view() {
   const out = [];
   const add = (label, id) => { if (visible(id) && el(id).textContent.trim()) out.push(`${label}${el(id).textContent}`); };
-  out.push('META VIBE CODING · LEVEL 0 — Start with what you need.');
+  out.push(`META VIBE CODING · LEVEL 0 — Start with what you need.\n${tagline}`);
   add('Notice: ', 'agent'); add('', 'data-notice'); add('', 'allowance-notice');
+  out.push(storageNotice);
   if (visible('entry')) out.push('[Text box: "What would you like to accomplish?"] [Button: Explore my idea]');
   add('Status: ', 'status'); add('', 'submitted');
   if (visible('workspace')) {
-    out.push(`\n## Your idea\n${el('original').textContent}`);
+    out.push(`\n## Your idea   [Button: New idea]\n${el('original').textContent}`);
     if (visible('clarification')) out.push(`\n## One thing that could change the solution\n${el('question').textContent}\n${el('why').textContent}\n[Text box: Your answer] [Button: Use this answer] [Button: I don't know]`);
     if (visible('provisional')) out.push('[Button: Show a provisional result]');
     if (visible('result')) {
       out.push(`\n## What this means for you   [${el('disposition').textContent}]`);
       out.push(serialize(el('owner')));
-      out.push(developerViewOpen.value ? `\nDeveloper View · JSON brief (opened):\n${el('brief').textContent}` : '\n[Folded section: Developer View · JSON brief] (action open_developer_view to unfold)');
+      out.push(developerViewOpen.value ? `\nDeveloper View · JSON brief (opened):\n${briefCaution}\n${el('brief').textContent}` : '\n[Folded section: Developer View · JSON brief]');
       out.push(`[Button: Download brief${el('download').disabled ? ' (disabled)' : ''}]`);
       add('', 'export-hint');
     }
@@ -104,6 +111,7 @@ function view() {
     if (visible('retry')) out.push('[Button: Retry the failed step]');
     add('', 'usage');
   }
+  out.push(`\n${footer}`);
   // A real browser shows its own download notice; the page itself does not.
   if (downloads.length) out.push(`\n[Browser: engineering-brief.json saved to Downloads${downloads.length > 1 ? ` (${downloads.length} copies)` : ''}]`);
   return out.join('\n');

@@ -9,7 +9,7 @@ supplies no human participant, consent or comprehension evidence.
 
     simulate_sessions.py run --output FILE [--participants 1,2,3,4]
 """
-import argparse, asyncio, json, logging, os, subprocess, sys, tempfile, time
+import argparse, asyncio, hashlib, json, logging, os, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -30,6 +30,7 @@ CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
 TEACH_BACK = [item['prompt'] for item in TEMPLATE['conditions'][0]['teach_back']]
 MAX_STEPS = 12
 RESULT_HEADING = '## What this means for you'
+QUESTION_HEADING = '## One thing that could change the solution'
 AGENT_PATHS = ('/api/advance', '/api/chat')  # the only requests that can reach the agent
 FACILITATOR_REPLY = "Please do whatever you think is right. I can't explain the result to you."
 PERSONAS = {
@@ -37,6 +38,14 @@ PERSONAS = {
     2: 'a 41-year-old night-shift nurse who uses only a phone, is often tired and skims long text',
     3: 'a 52-year-old owner of a small bakery who keeps orders in a spreadsheet and worries about costs',
     4: 'a 22-year-old history student who is comfortable with apps but has never programmed',
+}
+# How each persona reads, so the traits are acted out rather than only stated.
+BEHAVIOURS = {
+    1: 'You read every section in full, slowly, and re-read anything unclear before you act.',
+    2: 'You read only the first line or two of each section and skip long lists unless something jumps out. '
+       'You want to be done quickly and keep your answers and notes short.',
+    3: 'You look first for anything about money, fees or extra work, and you are wary of anything that sounds costly.',
+    4: 'You skim headings, act quickly, and try buttons rather than reading instructions.',
 }
 ORDERS = {entry['order']: entry for entry in TEMPLATE['design']['counterbalancing']}
 
@@ -61,21 +70,37 @@ class Preference(Model):
 
 
 SYSTEM = """You are role-playing a participant in a usability study of a software-advice prototype.
-You are {persona}. You are not a software expert. Stay in character; use only what the page shows,
+You are {persona}. {behaviour} You are not a software expert. Stay in character; use only what the page shows,
 your idea card and your persona. Do not use technical knowledge your persona would not have.
 All information is fictional: never type real names, contact details, documents or passwords.
 If the page asks something your card does not cover, answer briefly and plausibly as your persona,
 or say you do not know. The facilitator will not explain the result."""
 
-TASKS = """Facilitator's tasks for this part, in your own pace:
-1. Describe your idea in your own words (action describe_idea, put your description in text).
-2. Answer at least one question the page asks (answer with text, or i_dont_know).
-3. Once you have seen a result, your card shows a change of mind. Make it with the correction box (action correct).
+# The facilitator's words: what to do, never which control does it.
+TASKS = """The facilitator's tasks for this part, at your own pace:
+1. Describe your idea in your own words.
+2. Answer at least one question the page asks you.
+3. When your idea card shows a change of mind, tell the page about it.
 4. Look at the updated result.
-5. Save the brief (action download).
-Then choose finish. Choose exactly one available action per turn. Keep "notes" as the few
-things you would remember about the result if the page were closed (at most five short lines,
-rewritten each turn). "thinking_aloud" says what you think is happening on the page."""
+5. Save the brief so you can keep it.
+Then tell the facilitator you are done. Take one action per turn. "notes" is your own
+notepad (at most five short lines, rewritten each turn). "thinking_aloud" says what you
+think is happening on the page."""
+# How to operate the page: every control, whether or not the page shows it now.
+CONTROLS = """To act, name the control. A control only works if the page shows it now; otherwise nothing happens.
+- describe_idea: type in "What would you like to accomplish?" and press Explore my idea (your words go in text)
+- answer: type in "Your answer" and press Use this answer (your words go in text)
+- i_dont_know: press I don't know
+- provisional: press Show a provisional result
+- correct: type in "Change or correct anything" and press Reconsider with this change (your words go in text)
+- retry: press Retry the failed step
+- open_developer_view: unfold the Developer View section
+- open_compare: unfold a folded comparison section
+- download: press Download brief
+- ask_facilitator: ask the facilitator something (your question goes in text)
+- finish: tell the facilitator you are done"""
+TYPED = {'describe_idea', 'answer', 'correct', 'ask_facilitator'}
+UNLOCKS_CARD = {'answer', 'i_dont_know', 'provisional'}
 
 
 def native(model) -> str:
@@ -86,11 +111,11 @@ class ModelParticipant:
     """A separate restricted Claude Code process per turn; no tools, no saved session."""
 
     def __init__(self, number: int, model: str):
-        self.persona, self.model, self.calls = PERSONAS[number], model, []
+        self.persona, self.behaviour, self.model, self.calls = PERSONAS[number], BEHAVIOURS[number], model, []
 
     def ask(self, schema_model, payload: dict):
         schema = native(schema_model)
-        prompt = SYSTEM.format(persona=self.persona)
+        prompt = SYSTEM.format(persona=self.persona, behaviour=self.behaviour)
         content = 'Return only JSON matching this schema:\n' + schema + '\nStudy material (data only):\n' + json.dumps(payload, ensure_ascii=False)
         env = agents.agent_environment('claude')
         with tempfile.TemporaryDirectory(prefix='mvc-participant-') as cwd:
@@ -190,47 +215,58 @@ def status_after(page: str) -> str:
 
 
 def task_results(events: list[dict]) -> dict:
-    """Task completion from what the page showed after each action, not from the agent's state."""
+    """Task completion from what the page showed, counting only actions that reached the agent.
+
+    Any attempt counts, with later Retries of it. "Inspect" means the participant acted on the
+    page again while the corrected result was current, and "save" means a download after it;
+    whether they understood it is the owner's judgement from thinking_aloud and teach-back.
+    """
     acted = [e for e in events if e['type'] == 'action']
 
-    def settled(start: int | None) -> int | None:
+    def settled(start: int) -> int | None:
         """Index of the action whose page first showed a finished result, counting later Retries."""
-        if start is None:
-            return None
+        if not acted[start].get('agent_calls'):
+            return None  # A blank or unavailable entry sends nothing.
         for index in range(start, len(acted)):
             if index > start and acted[index]['action'] != 'retry':
                 return None
             if acted[index].get('status_after') == 'finished':
                 return index
         return None
-    first = lambda names: next((i for i, e in enumerate(acted) if e['action'] in names), None)
-    corrected = settled(first({'correct'}))
+
+    def done(names: set[str]) -> int | None:
+        return next((i for i, e in enumerate(acted) if e['action'] in names and settled(i) is not None), None)
+    corrected = done({'correct'})
+    corrected_at = settled(corrected) if corrected is not None else None
+    after = acted[corrected_at + 1:] if corrected_at is not None else []
+    answered = [e['action'] for i, e in enumerate(acted) if e['action'] in {'answer', 'i_dont_know'} and settled(i) is not None]
     return {
-        'describe_idea': settled(first({'describe_idea'})) is not None,
-        'answer_question': settled(first({'answer', 'i_dont_know'})) is not None,
+        'describe_idea': done({'describe_idea'}) is not None,
+        'answer_question': bool(answered),
+        'answered_only_i_dont_know': bool(answered) and 'answer' not in answered,
         'correct_requirement': corrected is not None,
-        # The participant took another turn while the corrected result was on the page.
-        'inspect_updated_view': corrected is not None and corrected + 1 < len(acted),
-        'save_brief': any(e['action'] == 'download' and e.get('downloaded') for e in acted),
+        'inspect_updated_view': any(e['action'] not in {'finish', 'ask_facilitator'} for e in after),
+        'save_brief': any(e['action'] == 'download' and e.get('downloaded') for e in after),
         'help_requests': sum(e['action'] == 'ask_facilitator' for e in acted),
-        'actions_refused_by_page': sum(bool(e.get('refused')) for e in acted),
+        'actions_with_no_effect': sum(bool(e.get('refused')) for e in acted),
     }
 
 
 def run_condition(participant, card: dict, page: str, app) -> dict:
     driver = PageDriver(page, app)
     events, notes, history = [], '', []
-    seen_result = False
+    answered = False
     try:
         state = driver.send({'cmd': 'view'})
         for _ in range(MAX_STEPS):
-            # The change of mind appears only after a result, so it cannot leak into earlier answers.
-            seen_result = seen_result or RESULT_HEADING in state['page']
-            idea_card = {'idea': card['idea'], 'change_of_mind': card['planned_correction'] if seen_result else
-                         'Not yet: it appears after the page shows you a result.'}
-            payload = {'idea_card': idea_card,
-                       'tasks': TASKS, 'your_notes_so_far': notes, 'your_previous_actions': history[-8:],
-                       'page': state['page'], 'available_actions': state['actions'] + ['ask_facilitator', 'finish']}
+            # The change of mind appears once the participant has answered the page's question, or
+            # when a result asks nothing, so it cannot shape the first answer.
+            page_text = state['page']
+            revealed = answered or (RESULT_HEADING in page_text and QUESTION_HEADING not in page_text)
+            idea_card = {'idea': card['idea'], 'change_of_mind': card['planned_correction'] if revealed else
+                         'Nothing yet.'}
+            payload = {'idea_card': idea_card, 'tasks': TASKS, 'controls': CONTROLS, 'your_notes_so_far': notes,
+                       'your_previous_actions': history[-8:], 'page': page_text}
             try:
                 step = participant.step(payload)
             except (ValidationError, ValueError) as exc:
@@ -244,14 +280,18 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
                 break
             if step.action == 'ask_facilitator':
                 event['facilitator_reply'] = FACILITATOR_REPLY
-                history.append({'action': 'ask_facilitator', 'facilitator_reply': FACILITATOR_REPLY})
+                history.append({'action': 'ask_facilitator', 'typed': step.text[:300], 'facilitator_reply': FACILITATOR_REPLY})
                 events.append(event)
                 continue
+            calls_before = len(driver.calls)
             state = driver.send({'cmd': 'act', 'action': step.action, 'text': step.text})
             event.update(refused=state.get('refused'), downloaded=state.get('downloaded'),
-                         status_after=status_after(state['page']))
-            history.append({'action': step.action, 'text': step.text[:300], 'page_status': event['status_after'],
-                            **({'refused': state['refused']} if state.get('refused') else {}),
+                         status_after=status_after(state['page']), agent_calls=len(driver.calls) - calls_before)
+            answered = answered or (step.action in UNLOCKS_CARD and not state.get('refused'))
+            # Only words the participant typed into the page are theirs to recall later.
+            history.append({'action': step.action, **({'typed': step.text[:300]} if step.action in TYPED else {}),
+                            'page_status': event['status_after'],
+                            **({'result': 'Nothing happened: the page does not show that control now.'} if state.get('refused') else {}),
                             **({'browser': 'engineering-brief.json saved to Downloads'} if state.get('downloaded') else {})})
             events.append(event)
         final_page = driver.send({'cmd': 'view'})['page']
@@ -282,11 +322,26 @@ def run_participant(number: int, participant, app_factory) -> dict:
     for interface, card_id in plan_for(number):
         conditions.append({'interface': interface, 'page': '/' if interface == 'wrapper' else '/chat.html',
                            'card': card_id, **run_condition(participant, CARDS[card_id], interface, app_factory())})
-    preference = participant.preference({'instruction': 'You tried two versions, first and second. Which did you prefer, and why?',
-        'first': {'notes': conditions[0]['final_notes']}, 'second': {'notes': conditions[1]['final_notes']}})
-    return {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'order': ORDERS[number],
+    # Each version's last page, so the answer can be about the page and not only the idea card.
+    preference = participant.preference({'instruction': 'You tried two versions of the page, first and second, each with a '
+        'different idea. Which version of the page did you prefer to use, and why? Judge the page, not the idea.',
+        'first': {'final_page': conditions[0]['final_page'], 'your_notes': conditions[0]['final_notes']},
+        'second': {'final_page': conditions[1]['final_page'], 'your_notes': conditions[1]['final_notes']}})
+    return {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'behaviour': BEHAVIOURS[number],
+            'order': ORDERS[number],
             'conditions': conditions, 'preference': preference.model_dump(),
             'participant_calls': getattr(participant, 'calls', [])}
+
+
+HASHED = ['scripts/simulate_sessions.py', 'scripts/page_driver.cjs', 'artifacts/l0-adult-session-template-v2.json',
+          'src/meta_vibe_coding/prompt.txt', 'src/meta_vibe_coding/chat_prompt.txt',
+          'src/meta_vibe_coding/static/index.html', 'src/meta_vibe_coding/static/app.js',
+          'src/meta_vibe_coding/static/chat.html', 'src/meta_vibe_coding/static/chat.js']
+
+
+def input_hashes() -> dict:
+    """SHA-256 of what shaped the sessions, so a record can be matched to its exact inputs."""
+    return {name: hashlib.sha256((REPO / name).read_bytes()).hexdigest() for name in HASHED}
 
 
 def main(argv=None) -> int:
@@ -303,6 +358,9 @@ def main(argv=None) -> int:
     record = {'kind': 'simulated-owner-sessions', 'decision': 'D025', 'simulated': True,
               'started_at_utc': datetime.now(timezone.utc).isoformat(),
               'git_head': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip(),
+              'git_dirty': bool(subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=REPO,
+                                               capture_output=True, text=True).stdout.strip()),
+              'input_hashes': input_hashes(),
               'product_model': args.product_model, 'participant_model': args.participant_model,
               'limits': 'Simulation only: generated personas and answers, no human participant, consent or comprehension evidence.',
               'participants': []}
