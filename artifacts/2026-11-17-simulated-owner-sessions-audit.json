@@ -1,0 +1,53 @@
+{
+ "kind": "simulated-owner-sessions-audit",
+ "simulated": true,
+ "audits": "artifacts/2026-11-17-simulated-owner-sessions.json",
+ "run_git_head": "254f2a57a1fc8991880637acad5539256278ad88",
+ "reviewer": "Claude Code, first pass for the repository owner's audit under D025; not the owner's audit itself",
+ "limits": "Simulation only. These findings say nothing about human comprehension.",
+ "summary": {
+  "wrapper": {"agent_calls": 14, "failed_calls": 3, "saved_brief": "4/4", "help_requests": 0, "chosen_by_participants": 2},
+  "chat": {"agent_calls": 14, "failed_calls": 0, "saved_brief": "2/4", "help_requests": 3, "chosen_by_participants": 2}
+ },
+ "product_findings": [
+  {
+   "id": "P-1",
+   "finding": "Download brief was disabled without saying why. Both pages disable export while the disposition is needs_answer, and the chat agent marks needs_answer whenever it asks. Show a provisional result was on the page 3 to 5 times per chat session, but no participant saw it as the way to save.",
+   "evidence": "P2 and P4 chat finished without a brief; P1 and P3 chat saved only after an extra call; all 3 facilitator requests were about the disabled button.",
+   "action": "Fixed after this run: both pages now show a line under a disabled Download saying what unlocks it."
+  },
+  {
+   "id": "P-2",
+   "finding": "The wrapper failed 3 of 14 agent calls (plan 8: none): P1 and P3 on the first description (invalid or incomplete structured data), P4 on the correction (failed state validation). All three recovered, by a correction or Retry.",
+   "evidence": "Page status lines in the P1, P3 and P4 wrapper events.",
+   "action": "Cause not diagnosable from this record, which kept no server-side detail. The server now logs which fields failed, never their values, and the simulator archives those lines per call."
+  }
+ ],
+ "simulator_findings": [
+  {
+   "id": "S-1",
+   "finding": "Participants were never told a download had worked, so they downloaded repeatedly (P1 wrapper 5 times, P2 wrapper 4, P4 wrapper 2), and P1's maintenance teach-back answer talks about duplicate files.",
+   "action": "Fixed: the page text carries a browser download notice and the action history records the save."
+  },
+  {
+   "id": "S-2",
+   "finding": "Agent calls, failure codes and server-side causes were not archived.",
+   "action": "Fixed: each condition records product_calls with path, status, failure code, usage and operator log lines, without owner text."
+  },
+  {
+   "id": "S-3",
+   "finding": "The planned correction was visible from the first turn. P4 chat put it into its first answer; P3 chat held information back to keep it for later.",
+   "action": "Fixed: the card shows the change of mind only after the page has shown a result."
+  },
+  {
+   "id": "S-4",
+   "finding": "Strict scoring marks P1 wrapper describe_idea false: the first call failed and the participant sent the correction instead of Retry, which assessed the idea and the correction together.",
+   "action": "Left to the owner's adjudication; scoring unchanged."
+  }
+ ],
+ "interpretation": [
+  "Every participant preferred the second interface, and each cited friction in the first (wrapper failure or chat download). By interface the split is 2 to 2, so the record supports no interface preference.",
+  "With the page shown, teach-back answers in both interfaces covered the recommendation, access, unknown costs, maintenance and the next decision. With the page hidden, 4 of 8 cost answers were 'I don't know'; the participants' notes tracked tasks, so this measures the simulator's note-taking as much as the product.",
+  "Because of S-1 to S-3, this run is a rehearsal record, not the T011 evidence. A rerun after the fixes is the candidate evidence for the owner's audit."
+ ]
+}

@@ -509,6 +509,19 @@ Checks: 332 Python tests, 21 wrapper UI and 6 chat UI checks pass. The live run 
 not started, at the owner's request. Expected cost is up to 14 product calls and
 at most 29 participant calls per participant.
 
-Next action: the owner starts the live run, for example
-`.venv/bin/python scripts/simulate_sessions.py run --output artifacts/2026-11-17-simulated-owner-sessions.json`
-(outside the command sandbox, since Claude Code needs the network), then audits the record.
+The owner ran it on 2026-11-18 ([record](../artifacts/2026-11-17-simulated-owner-sessions.json),
+[first-pass audit](../artifacts/2026-11-17-simulated-owner-sessions-audit.json)). All four
+participants finished both conditions. The wrapper failed 3 of 14 agent calls and every
+participant recovered; the chat failed none, but 2 of 4 chat participants could not save
+a brief because Download was disabled without explanation. The preference split 2 to 2
+by interface, always for the second condition. The run also showed three simulator
+defects (no download confirmation, no server-side record, the correction visible too
+early), so it is a rehearsal record, not T011 evidence.
+
+Fixes on 2026-11-18, at the owner's request: both pages say under a disabled Download
+what unlocks it; the server logs which fields of a rejected agent result failed, never
+their values; the simulator shows a browser download notice, archives each agent call
+with its failure code and log lines, and reveals the change of mind only after a result.
+Checks: 334 Python tests, 22 wrapper UI and 7 chat UI checks pass.
+
+Next action: rerun with the fixes, then the owner audits that record.

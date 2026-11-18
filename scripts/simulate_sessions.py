@@ -9,7 +9,7 @@ supplies no human participant, consent or comprehension evidence.
 
     simulate_sessions.py run --output FILE [--participants 1,2,3,4]
 """
-import argparse, asyncio, json, os, subprocess, sys, tempfile, time
+import argparse, asyncio, json, logging, os, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -29,6 +29,8 @@ TEMPLATE = json.loads((REPO / 'artifacts/l0-adult-session-template-v2.json').rea
 CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
 TEACH_BACK = [item['prompt'] for item in TEMPLATE['conditions'][0]['teach_back']]
 MAX_STEPS = 12
+RESULT_HEADING = '## What this means for you'
+AGENT_PATHS = ('/api/advance', '/api/chat')  # the only requests that can reach the agent
 FACILITATOR_REPLY = "Please do whatever you think is right. I can't explain the result to you."
 PERSONAS = {
     1: 'a 68-year-old retired primary-school teacher who uses email and a tablet, reads carefully, and has never built anything technical',
@@ -68,7 +70,7 @@ or say you do not know. The facilitator will not explain the result."""
 TASKS = """Facilitator's tasks for this part, in your own pace:
 1. Describe your idea in your own words (action describe_idea, put your description in text).
 2. Answer at least one question the page asks (answer with text, or i_dont_know).
-3. Once you have seen a result, make the correction on your card with the correction box (action correct).
+3. Once you have seen a result, your card shows a change of mind. Make it with the correction box (action correct).
 4. Look at the updated result.
 5. Save the brief (action download).
 Then choose finish. Choose exactly one available action per turn. Keep "notes" as the few
@@ -110,11 +112,37 @@ class ModelParticipant:
         return self.ask(Preference, payload)
 
 
+class _Collect(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append(record.getMessage())
+
+
+def product_call(path: str, status: int, body, server_log: list[str]) -> dict:
+    """What the product returned, without owner text: code, failure, usage and the operator's log lines."""
+    entry = {'path': path, 'status': status}
+    if isinstance(body, dict):
+        failure = body.get('error') if isinstance(body.get('error'), dict) else body.get('failure')
+        if failure:
+            entry['failure'] = {k: failure.get(k) for k in ('code', 'message', 'retry')}
+        if body.get('usage'):
+            entry['usage'] = {k: body['usage'].get(k) for k in ('model', 'elapsed_seconds', 'input_tokens', 'output_tokens', 'cost')}
+        if 'server_calls_left' in body:
+            entry['server_calls_left'] = body['server_calls_left']
+    if server_log:
+        entry['server_log'] = server_log
+    return entry
+
+
 class PageDriver:
     """The real page controller in Node; its HTTP requests are answered by the in-process app."""
 
     def __init__(self, page: str, app):
         self.client = TestClient(app)
+        self.calls = []
         self.process = subprocess.Popen(['node', str(REPO / 'scripts/page_driver.cjs'), page], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True, bufsize=1)
 
@@ -128,11 +156,18 @@ class PageDriver:
             reply = json.loads(line)
             if 'fetch' in reply:
                 request = reply['fetch']
-                if request['method'] == 'GET':
-                    response = self.client.get(request['path'])
-                else:
-                    response = self.client.post(request['path'], content=request['body'],
-                                                headers={'Content-Type': 'application/json'})
+                collect = _Collect()
+                logging.getLogger('meta_vibe_coding').addHandler(collect)
+                try:
+                    if request['method'] == 'GET':
+                        response = self.client.get(request['path'])
+                    else:
+                        response = self.client.post(request['path'], content=request['body'],
+                                                    headers={'Content-Type': 'application/json'})
+                finally:
+                    logging.getLogger('meta_vibe_coding').removeHandler(collect)
+                if request['path'] in AGENT_PATHS:
+                    self.calls.append(product_call(request['path'], response.status_code, response.json(), collect.lines))
                 self.process.stdin.write(json.dumps({'fetch_reply': request['id'], 'status': response.status_code,
                                                      'body': response.json()}) + '\n')
                 self.process.stdin.flush()
@@ -185,10 +220,15 @@ def task_results(events: list[dict]) -> dict:
 def run_condition(participant, card: dict, page: str, app) -> dict:
     driver = PageDriver(page, app)
     events, notes, history = [], '', []
+    seen_result = False
     try:
         state = driver.send({'cmd': 'view'})
         for _ in range(MAX_STEPS):
-            payload = {'idea_card': {'idea': card['idea'], 'planned_correction': card['planned_correction']},
+            # The change of mind appears only after a result, so it cannot leak into earlier answers.
+            seen_result = seen_result or RESULT_HEADING in state['page']
+            idea_card = {'idea': card['idea'], 'change_of_mind': card['planned_correction'] if seen_result else
+                         'Not yet: it appears after the page shows you a result.'}
+            payload = {'idea_card': idea_card,
                        'tasks': TASKS, 'your_notes_so_far': notes, 'your_previous_actions': history[-8:],
                        'page': state['page'], 'available_actions': state['actions'] + ['ask_facilitator', 'finish']}
             try:
@@ -211,7 +251,8 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
             event.update(refused=state.get('refused'), downloaded=state.get('downloaded'),
                          status_after=status_after(state['page']))
             history.append({'action': step.action, 'text': step.text[:300], 'page_status': event['status_after'],
-                            **({'refused': state['refused']} if state.get('refused') else {})})
+                            **({'refused': state['refused']} if state.get('refused') else {}),
+                            **({'browser': 'engineering-brief.json saved to Downloads'} if state.get('downloaded') else {})})
             events.append(event)
         final_page = driver.send({'cmd': 'view'})['page']
     finally:
@@ -222,6 +263,7 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
     shown = participant.teach_back({'instruction': 'Now you may look at the final page. Answer each question again.',
         'questions': TEACH_BACK, 'final_page': final_page})
     return {'events': events, 'final_page': final_page, 'final_notes': notes, 'tasks': task_results(events),
+            'product_calls': driver.calls,
             'teach_back': [{'prompt': prompt, 'first_answer_page_hidden': first, 'answer_page_shown': second}
                            for prompt, first, second in zip(TEACH_BACK, hidden.answers, shown.answers)]}
 

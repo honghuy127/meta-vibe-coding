@@ -98,11 +98,14 @@ function view() {
       out.push(serialize(el('owner')));
       out.push(developerViewOpen.value ? `\nDeveloper View · JSON brief (opened):\n${el('brief').textContent}` : '\n[Folded section: Developer View · JSON brief] (action open_developer_view to unfold)');
       out.push(`[Button: Download brief${el('download').disabled ? ' (disabled)' : ''}]`);
+      add('', 'export-hint');
     }
     out.push('\n[Text box: "Change or correct anything"] [Button: Reconsider with this change]');
     if (visible('retry')) out.push('[Button: Retry the failed step]');
     add('', 'usage');
   }
+  // A real browser shows its own download notice; the page itself does not.
+  if (downloads.length) out.push(`\n[Browser: engineering-brief.json saved to Downloads${downloads.length > 1 ? ` (${downloads.length} copies)` : ''}]`);
   return out.join('\n');
 }
 function actions() {

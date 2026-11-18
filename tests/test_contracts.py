@@ -558,3 +558,14 @@ def test_claude_schema_keeps_minimums_that_forbid_an_empty_skeleton():
     assert 'minItems' not in json.dumps(native_schema(NativeResponse)), 'The Codex subset is unchanged'
     assert json.loads(agents.schema_text('claude')) == bounded
     assert agents.schema_text('codex') == agents.schema_text('opencode') == agents.SCHEMA
+
+
+def test_operator_failure_detail_names_fields_but_never_values():
+    from pydantic import ValidationError
+    from meta_vibe_coding.core import failure_detail
+    from meta_vibe_coding.models import ChatTurn
+    try:
+        ChatTurn(role="system", text="private-fictional-text")
+    except ValidationError as exc:
+        detail = failure_detail(exc)
+    assert "role" in detail and "private-fictional-text" not in detail

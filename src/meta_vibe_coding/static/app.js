@@ -63,6 +63,17 @@ function setPending(value) {
   for (const id of ['reply', 'unknown', 'provisional', 'revise', 'retry', 'start']) $(id).disabled = value;
   $('start').disabled = value || !configured;
   $('download').disabled = value || !brief;
+  showExportHint();
+}
+function showExportHint() {
+  // A disabled Download button says nothing by itself; say what unlocks it.
+  let text = '';
+  if (!pending && !brief && !$('result').hidden) {
+    if ($('disposition').textContent.startsWith('Outdated')) text = 'Saving a brief is off until your latest input has a result.';
+    else if (!$('provisional').hidden) text = `To save a brief, ${$('clarification').hidden ? '' : 'answer the question above or '}press “Show a provisional result”.`;
+  }
+  $('export-hint').textContent = text;
+  $('export-hint').hidden = !text;
 }
 function showFailure() {
   $('retry').hidden = !failure || failure.retry === false;
@@ -157,6 +168,7 @@ async function render() {
     } else $('brief').textContent = current ? JSON.stringify(state, null, 2) : 'Outdated result. Export is disabled until the current input is assessed.';
   }
   $('download').disabled = pending || !brief;
+  showExportHint();
 }
 async function advance(answer = null, questionId = null, provisional = false, declaresUnknown = false, resend = false) {
   if (!state || pending) return;

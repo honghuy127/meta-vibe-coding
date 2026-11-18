@@ -177,3 +177,19 @@ test('Rejected input offers no Retry', async () => {
   assert.match(ui.el('submitted').textContent, /was not used/);
   assert.equal(ui.el('download').disabled, false, 'The unchanged current result stays exportable');
 });
+
+test('A disabled Download says what unlocks it', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result('Where will you use it?', 'needs_answer')));
+  await ui.start('Fictional idea');
+  assert.equal(ui.el('download').disabled, true);
+  assert.equal(ui.el('export-hint').hidden, false);
+  assert.match(ui.el('export-hint').textContent, /answer the question above or press “Show a provisional result”/);
+  ui.replies.push((body) => failed(body));
+  await ui.correct('Members only.');
+  assert.match(ui.el('export-hint').textContent, /off until your latest input has a result/);
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.el('retry').fire('click');
+  assert.equal(ui.el('download').disabled, false);
+  assert.equal(ui.el('export-hint').hidden, true);
+});

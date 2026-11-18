@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .agents import AGENTS, Agent, CodingAgent
-from .core import FlowError, adopt, charge, check_allowance, export_brief, prepare
+from .core import FlowError, adopt, failure_detail, log, charge, check_allowance, export_brief, prepare
 from .evaluation import baseline_input
 from .models import IDEA_ASSESSMENTS, AdvanceRequest, ChatRequest, ChatSession, ChatTurn, Model, State, Text
 from .settings import load_limits
@@ -89,8 +89,10 @@ def create_app(agent: Agent | None = None) -> FastAPI:
         try:
             return reply(adopt(state, candidate, allow_question=not body.provisional), usage)
         except FlowError as exc:
+            log.warning("Agent result not adopted: %s", exc.message)
             return reply(state, error=exc)
-        except ValidationError:
+        except ValidationError as exc:
+            log.warning("Agent result failed state validation: %s", failure_detail(exc))
             return reply(state, error=FlowError("invalid_output", "The agent result failed state validation. Your answers are retained."))
 
     @app.post("/api/chat/start")

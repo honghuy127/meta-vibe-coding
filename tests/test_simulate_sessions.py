@@ -51,6 +51,8 @@ class ScriptedParticipant:
 
     def step(self, payload):
         self.pages.append(payload['page'])
+        if sim.RESULT_HEADING not in payload['page']:
+            assert payload['idea_card']['change_of_mind'].startswith('Not yet'), 'The correction must not leak early'
         actions, done = payload['available_actions'], [h['action'] for h in payload['your_previous_actions']]
         last = payload['your_previous_actions'][-1] if payload['your_previous_actions'] else {}
         if last.get('page_status') == 'stopped' and 'retry' in actions:
@@ -61,7 +63,7 @@ class ScriptedParticipant:
             choice = ('answer', 'On my phone.')
         elif 'correct' not in done:
             choice = ('correct', 'Actually, members only.')
-        elif 'download' in actions and 'download' not in done:
+        elif 'download' in actions and not any('browser' in h for h in payload['your_previous_actions']):
             choice = ('download', '')
         else:
             choice = ('finish', '')
@@ -88,6 +90,11 @@ def test_both_interfaces_complete_the_five_tasks_through_the_real_controllers(fa
         actions = [e['action'] for e in condition['events'] if e['type'] == 'action']
         assert ('retry' in actions) is fail
         assert len(condition['teach_back']) == 5
+        calls = condition['product_calls']
+        assert calls and all(c['path'] in ('/api/advance', '/api/chat') for c in calls)
+        assert [c['failure']['code'] for c in calls if 'failure' in c] == (['timeout'] if fail else [])
+        downloads = [e for e in condition['events'] if e.get('action') == 'download']
+        assert len(downloads) == 1, 'The browser notice tells the participant the brief was saved'
     stopped = [p for p in participant.pages if 'Stopped, not running' in p]
     assert bool(stopped) is fail, 'A failure is visible to the participant as stopped'
     assert any('One thing that could change the solution' in p for p in participant.pages)
@@ -102,3 +109,11 @@ def test_a_participant_cannot_use_a_control_the_page_does_not_show():
         assert 'not available' in refused['refused']
     finally:
         driver.close()
+
+
+def test_operator_log_lines_are_kept_without_owner_text():
+    entry = sim.product_call('/api/advance', 200, {'error': {'code': 'invalid_output', 'message': 'M.', 'retry': True,
+        'next_action': 'X'}, 'usage': None, 'server_calls_left': 2, 'state': {'raw_intent': 'private-fictional-text'}},
+        ['Agent output rejected: facts: Value error, The resulting facts need a goal'])
+    assert entry == {'path': '/api/advance', 'status': 200, 'failure': {'code': 'invalid_output', 'message': 'M.', 'retry': True},
+                     'server_calls_left': 2, 'server_log': ['Agent output rejected: facts: Value error, The resulting facts need a goal']}

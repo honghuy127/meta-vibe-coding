@@ -11,7 +11,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from .core import FlowError, model_input
+from .core import FlowError, failure_detail, log, model_input
 from .contracts import BaselineResponse, NativeResponse, native_schema
 from .models import Candidate, State, Usage
 from .process import CliFailure, run_cli
@@ -323,6 +323,7 @@ class CodingAgent:
                 except OSError as exc:
                     raise FlowError("unavailable", "Cannot start the configured agent.") from exc
                 except (ValidationError, ValueError, KeyError, TypeError, AttributeError, UnicodeError) as exc:
+                    log.warning("Agent output rejected: %s", failure_detail(exc))
                     raise FlowError("invalid_output", "The agent returned invalid or incomplete structured data. Your answers are retained.") from exc
         except FlowError as exc:
             # Only a started agent process costs the idea one of its assessments.

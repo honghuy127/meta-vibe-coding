@@ -1,7 +1,10 @@
 """Pure transitions; inference candidates never edit canonical input directly."""
 
 import json
+import logging
 import time
+
+from pydantic import ValidationError
 
 from .models import (IDEA_ASSESSMENTS, AdvanceRequest, Assessment, Candidate, OpenQuestion, Review,
                      State, Turn, normalized_topic)
@@ -22,6 +25,14 @@ NEXT_ACTIONS = {
     "agent_request": "Check the agent's model settings, then press Retry.",
 }
 NO_RETRY = {"limit", "server_limit", "disabled", "invalid_input"}
+log = logging.getLogger("meta_vibe_coding")
+
+
+def failure_detail(exc: BaseException) -> str:
+    """Where structured data failed, for the operator's log. Never the values: they may quote the owner."""
+    if isinstance(exc, ValidationError):
+        return "; ".join(f"{'.'.join(map(str, e['loc'])) or '(root)'}: {e['msg']}" for e in exc.errors()[:10])
+    return f"{type(exc).__name__}: {exc}"[:300]
 
 
 class FlowError(Exception):

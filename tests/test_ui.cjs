@@ -513,3 +513,20 @@ test('A provisional request survives a reload and is retried as provisional', as
   await reloaded.el('retry').fire('click');
   assert.equal(retried.provisional, true);
 });
+
+test('A disabled Download says what unlocks it', async () => {
+  const ui = await page();
+  ui.advances.push((body) => {
+    const value = assessed(body, 'Needs an answer first.', 'Where is it used?');
+    value.state.assessment.disposition = 'needs_answer';
+    return value;
+  });
+  await ui.start('Fictional idea');
+  assert.equal(ui.el('download').disabled, true);
+  assert.match(ui.el('export-hint').textContent, /answer the question above or press “Show a provisional result”/);
+  ui.advances.push((body) => assessed(body, 'Provisional result.'));
+  await ui.el('provisional').fire('click');
+  await settle();
+  assert.equal(ui.el('download').disabled, false);
+  assert.equal(ui.el('export-hint').hidden, true);
+});
