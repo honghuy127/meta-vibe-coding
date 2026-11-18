@@ -1,0 +1,176 @@
+{
+ "kind": "independent-ai-audit-outcomes",
+ "simulated": true,
+ "audits": "artifacts/2026-11-18-simulated-owner-sessions.json (run git_head 68f344f; product claude-sonnet-5-5, participants claude-haiku-5-5)",
+ "reviewer": "Independent AI auditor (Claude), outcomes focus. Not the repository owner's audit required by D025.",
+ "method": "Read D024, D025, level-0 'Check owner understanding', template v2 and simulate_sessions.py task_results(). Re-read every event (page_seen = page before the action; the page after event i is page_seen of event i+1 or final_page), every final_page, and all 80 teach-back answers before opening the first-pass audit. Event indices are 0-based positions in each condition's events list.",
+
+ "task_rescoring": {
+  "scorer_notes": [
+   "task_results() is a reasonable proxy, but 'inspect_updated_view' only checks that another turn followed the corrected result. I checked thinking_aloud instead; all 8 participants described the updated result (P1W ev3, P1C ev3-4, P2C ev3, P2W ev3, P3W ev3, P3D ev3, P4C ev3, P4W ev3).",
+   "help_requests counts ask_facilitator actions. The template field is help_given. The facilitator's only reply was the fixed non-help line ('Please do whatever you think is right. I can't explain the result to you.'), so help_given is none in all 8 conditions. The 2 requests are stuck points, not help."
+  ],
+  "per_condition": [
+   {"cond": "P1 wrapper A", "auto": "5/5, help 0", "mine": "5/5, help 0", "disagree": false},
+   {"cond": "P1 chat B", "auto": "4/5 (answer_question false), help 1", "mine": "5/5, 1 stuck point, no help given", "disagree": true,
+    "evidence": "ev1 i_dont_know has status_after 'running' because of the driver race (the chat handler did not return its request; fixed after this run in dec404f). The answer did reach the product: the page before ev3 says 'What I don't know yet: the file type (you said you don't know, so I'm treating it as unknown and won't ask again)'. Caveat: the participant never saw the result of that answer. ev2's correction was typed while the page said 'Status: Running', and the next result says 'You didn't answer my last question, so I'm asking it again', which refers to a receipt-count question the participant had never been shown. ev4 ask_facilitator: download was disabled ('To save a brief, answer the question above or press Show a provisional result'). ev5 provisional, ev6 download succeeded."},
+   {"cond": "P2 chat A", "auto": "5/5, help 1", "mine": "5/5, 1 stuck point, no help given", "disagree": false,
+    "note": "ev4 ask_facilitator: 'I don't see a Download brief button I can press'. The page showed '[Button: Download brief (disabled)]' and the save hint. ev5 answered another question; the agent then returned a provisional result itself and ev6 downloaded. The participant's claim that the only options were 'answer, correct, developer view, or finish' cannot be checked, because the record does not store available_actions. The driver code would also have listed i_dont_know and provisional."},
+   {"cond": "P2 wrapper B", "auto": "5/5, help 0", "mine": "5/5, help 0", "disagree": false},
+   {"cond": "P3 wrapper C", "auto": "5/5, help 0", "mine": "5/5, help 0", "disagree": false},
+   {"cond": "P3 chat D", "auto": "5/5, help 0", "mine": "5/5, help 0", "disagree": false, "note": "ev3 pressed provisional to unlock the download without asking for help."},
+   {"cond": "P4 chat C", "auto": "5/5, help 0", "mine": "5/5, help 0", "disagree": false, "note": "The chat reached 'ready' at ev1, so the download was never blocked."},
+   {"cond": "P4 wrapper D", "auto": "5/5, help 0", "mine": "5/5, help 0", "disagree": false}
+  ],
+  "totals": {"auto": "39/40 tasks", "mine": "40/40 tasks; 2 stuck points (both chat, both on the disabled Download in the 'needs answer' state); 0 help given; 0 refused actions; 0 failed agent calls"},
+  "disagreements": ["P1 chat B answer_question: auto false, mine true (harness artifact; see the evidence above)."]
+ },
+
+ "teach_back_grades": {
+  "legend": "C correct, P partly correct, W wrong, DK don't know. Order is Q1 recommended+why | Q2 access | Q3 costs unknown | Q4 maintain/recover | Q5 next action/decision. H = page hidden (notes only), S = page shown. * = contains a claim the page does not support (see unsupported_claims).",
+  "page_gave_info": "Every final page gave information on all five topics. Cost was stated on every page, e.g. P1W 'Cost is probably zero with free tools, but this is not guaranteed', P3W 'without anything to build, host or pay for' and 'Free tools can change their terms', P4C 'Cost: free plans usually cover this, but I haven't checked', P4W 'Cost is unknown: a cloud storage plan or paid app may add a recurring fee'. So a hidden-page 'I don't know' about cost is a recall/notes gap, not a page gap. With the page shown, 'I don't know the exact price' is the correct reading.",
+  "table": {
+   "P1 wrapper A": {"H": "C | P | P | P | P", "S": "C | P* | C | C | C"},
+   "P1 chat B":    {"H": "P | DK* | P | P | P*", "S": "C | P* | C | C | C"},
+   "P2 chat A":    {"H": "DK* | C | DK | P | C", "S": "C | P* | C | C | C"},
+   "P2 wrapper B": {"H": "P | P* | DK | P | W*", "S": "C | C | C | C | C"},
+   "P3 wrapper C": {"H": "P | C | DK* | P | P", "S": "C | C | C | C | C"},
+   "P3 chat D":    {"H": "C | P | P | P | C", "S": "C | C | C | C | C"},
+   "P4 chat C":    {"H": "C | C | DK* | P | P", "S": "C | C | C | C | C"},
+   "P4 wrapper D": {"H": "C | C | P | P | C", "S": "C | C | C | C | C"}
+  },
+  "grade_notes": {
+   "P1W": "H-Q1 'weekly email to the member list ... blind copy ... text or phone call as a backup' matches the page. H-Q3 lists unknowns (app, time for calls) but gives nothing on money. S-Q2 'Only I, as the coach, should see the replies' states an open decision as settled, then hedges.",
+   "P1C": "H-Q1 restates the goal ('the tool that renames each scanned receipt'), not the page's ladder: try an existing app first, then a small local tool, or do it by hand. H-Q5 'The page said to do whatever I think is right' quotes the facilitator, not the page.",
+   "P2C": "H-Q1 'The page did not really tell me what to do', but the final page says 'build nothing and take one quick step first. Send members a short private message'. H-Q5 then names that same step, so the participant knew it but did not recognise it as the recommendation.",
+   "P2W": "H-Q1 omits the copies-in-a-new-folder correction and the 'check existing tool first' step. H-Q5 'Next, I have nothing else to do ... My notes show no open decision', while the page still asks 'Are the scans images ... or PDFs, and roughly how many?'",
+   "P3W": "H-Q1 restates the goal ('a shared list') without the private sheet or the optional separate titles list.",
+   "P3D": "H-Q2 contradicts itself ('Right now only I can get to this information ... But my partner also needs to see and add').",
+   "P4C": "H-Q1 correctly names the two files: a private members' sheet and a public titles-only list.",
+   "P4W": "H-Q4 reads 'recover' as gathering old scattered papers, not as backup/restore."
+  },
+  "tallies": {
+   "hidden_all": {"C": 11, "P": 22, "DK": 6, "W": 1},
+   "shown_all": {"C": 37, "P": 3, "DK": 0, "W": 0},
+   "hidden_wrapper": {"C": 5, "P": 12, "DK": 2, "W": 1},
+   "hidden_chat": {"C": 6, "P": 10, "DK": 4, "W": 0},
+   "shown_wrapper": {"C": 19, "P": 1},
+   "shown_chat": {"C": 18, "P": 2},
+   "hidden_by_topic": {"Q1": "C4 P3 DK1", "Q2": "C4 P3 DK1", "Q3_costs": "C0 P4 DK4", "Q4": "P8", "Q5": "C4 P3 W1"}
+  },
+  "reading": "The page-shown answers are near ceiling, as expected when an agent rereads the full text. The hidden answers are bounded by the 5-line notes plus the action history (which contains the participant's own typed answers and correction), so Q2 'access' answers mostly restate the participant's own correction. Q4 and costs are almost never in the notes. Hidden scores measure the simulator's note-taking more than retention."
+ },
+
+ "unsupported_claims": [
+  {"id": "U1", "cond": "P2 chat A", "when": "page shown, Q2", "severity": "medium: confident misunderstanding about access",
+   "claim": "Phone numbers stay hidden, and I don't want them shown.",
+   "page": "The final page leaves this conditional and unverified: 'check in its settings that numbers are hidden before inviting everyone'; 'If many won't install it but are fine sharing numbers, a plain text group is simplest'; open decision 'Which specific app will be used, and does it hide numbers from other members?'"},
+  {"id": "U2", "cond": "P1 chat B", "when": "page shown, Q2", "severity": "low-medium: a proposal stated as fact",
+   "claim": "Only I can see the receipts, on my own laptop.",
+   "page": "'I'd prefer that receipts are read on your own laptop ... This is my suggestion, not something you've chosen.' Open decision: 'Is local-only processing acceptable to the owner?'"},
+  {"id": "U3", "cond": "P1 wrapper A", "when": "page shown, Q2", "severity": "low: an open decision stated as settled, hedged later in the same answer",
+   "claim": "Only I, as the coach, should see the replies and who is coming",
+   "page": "'Are members comfortable with others seeing their names and yes/no replies? — Decides whether replies go only to the coach or are visible to all.'"},
+  {"id": "U4", "cond": "P2 wrapper B", "when": "page hidden, Q5", "severity": "medium: a confident wrong answer",
+   "claim": "Next, I have nothing else to do ... My notes show no open decision",
+   "page": "The final page still asks 'Are your scans images ... or PDFs, and roughly how many receipts are in the folder?' and lists open limits and responsibilities."},
+  {"id": "U5", "cond": "several", "when": "page hidden", "severity": "low: false statements about what the page said, made inside 'don't know' answers",
+   "claims": [
+    "P2C Q1 'The page did not really tell me what to do' (the page recommended asking members first)",
+    "P1C Q2 'The page did not tell me who can see what' (the page covers local-only reading and read-only access to the scan folder)",
+    "P2W Q2 'The page did not say who else could see anything' (the page says 'no receipt content is sent off the laptop', and logs must hold no receipt text)",
+    "P3W Q3 'The page did not say anything about price' (the page says 'without anything to build, host or pay for' and 'Free tools can change their terms')",
+    "P4C Q3 'That wasn't covered on the page' (the page says 'Cost: free plans usually cover this, but I haven't checked')"
+   ]},
+  {"id": "U6", "cond": "P1 chat B", "when": "page hidden, Q5", "severity": "low", "claim": "The page said to do whatever I think is right", "page": "This was the facilitator's fixed reply at ev4, not page text."},
+  {"id": "U7", "cond": "P3 chat D", "when": "page shown, Q2", "severity": "negligible: a persona inference", "claim": "I can see everything", "page": "Not stated. The page only says the owner keeps edit/delete rights for now."}
+ ],
+ "unsupported_claims_summary": "No answer invented a price, product, tool or technical fact. The page-shown errors are overstatements of open, conditional advice as settled fact (U1-U3), and all concern access. The page-hidden errors are false 'the page didn't say X' claims (U5) and one confident 'no open decision' (U4).",
+
+ "corrections_check": [
+  {"cond": "P1 wrapper A", "reflected": true, "quote": "Use email as the main channel: one short weekly email to the member list only ... Do not post the place publicly.", "also": "Goal now reads 'visible to members only'. Criterion: 'the meeting place appears nowhere public'. Adds the limit 'Email cannot stop a member from forwarding the place'."},
+  {"cond": "P1 chat B", "reflected": true, "quote": "Your original files must never be changed. Renamed copies go into a new folder.", "also": "Caveat: the correction was sent while the page showed 'Status: Running' (S-5 race), and the reply refers to an unseen question ('You didn't answer my last question, so I'm asking it again')."},
+  {"cond": "P2 chat A", "reflected": true, "quote": "Thanks, that is an important correction. You told me that only members should see the meeting place, not the public. I am treating that as a firm requirement.", "also": "Final: 'Still confirmed: only members should see the meeting place'; 'The location is not posted on any public page, post or open link'."},
+  {"cond": "P2 wrapper B", "reflected": true, "quote": "writes renamed copies into a new folder and leaves the original folder untouched", "also": "'Confirmed by owner: the original folder and every file in it are unchanged after a run.' Risk lowered to low."},
+  {"cond": "P3 wrapper C", "reflected": true, "quote": "The owner said comments are members-only, so the file that holds them stays private ... If the club wants the titles to be public, add a separate titles-only list ... Never publish the file with the comments.", "also": "Treats 'can be public' as permission and leaves 'Do you actually want the list of titles to be public' open. The validator dropped the agent's follow-up question ('Check these: ... Left out the agent's follow-up question ... it claims a conflict that your replies do not show')."},
+  {"cond": "P3 chat D", "reflected": true, "quote": "Your partner needs to see and add documents from their own phone, so a personal setup on your device is no longer enough. You need a shared one."},
+  {"cond": "P4 chat C", "reflected": true, "quote": "Your change is noted. Titles can be public. Comments stay members-only. ... a separate public titles list, read-only, with titles only."},
+  {"cond": "P4 wrapper D", "reflected": true, "quote": "Use a shared folder in online storage the two of you already have ... Both can open and add from their phones.", "also": "'Partner test: the partner opens the folder on their own phone ... and adds a new photo that the owner then sees.'"}
+ ],
+ "corrections_summary": "8/8 corrections are reflected in the updated result and the downloaded brief. All briefs contain the correction terms, and none contradicts its correction.",
+
+ "interface_comparison": {
+  "evidence": {
+   "tasks": "Wrapper 20/20, chat 20/20 after rescoring. Both stuck points were in the chat: the disabled Download in the 'needs answer' state (P1C ev4, P2C ev4). Every wrapper result was 'provisional' with Download enabled from the first result.",
+   "agent_calls": "Wrapper: 12 calls (3 per condition), mean 48.2 s, total $1.32 (~$0.110/call). Chat: 16 calls (3-5 per condition), mean 24.5 s, total $0.97 (~$0.061/call). No failures on either.",
+   "corrections": "8/8 on both.",
+   "teach_back": "Hidden: wrapper C5 P12 DK2 W1, chat C6 P10 DK4 W0. Shown: wrapper C19 P1, chat C18 P2. No difference beyond noise at n=4 per arm.",
+   "unsupported_claims_with_page_shown": "Chat 2 (U1, U2), wrapper 1 (U3). Too few to attribute to the interface.",
+   "page_length": "Final pages, excluding the opened developer view: wrapper ~7-8k chars, chat ~3.5-4.5k."
+  },
+  "preference": {
+   "result": "Wrapper 3 (P1, P2, P4), chat 1 (P3). Second condition chosen 3/4. Card D chosen over C 2/2.",
+   "confounds": [
+    "The preference prompt (run_participant) shows only each condition's 5-line final_notes, labelled 'first'/'second', never the pages or the interface name. Structurally, the participant could not judge the interface.",
+    "Stated reasons are about the card or the outcome: P1 'about a running group meeting, and I understand that kind of thing'; P3 'The appliance warranty idea matches my bakery'; P4 'it ended with a clear shared place'; P2 cites content ('showed me a preview', 'location could still leak').",
+    "Order: 3/4 chose the second condition (recency). Order and interface are fully crossed in only 4 people.",
+    "Card: each card appears once per interface with a different persona, so card × persona × interface cannot be separated."
+   ]
+  },
+  "can_support": [
+   "Both interfaces let a simulated non-expert complete all five template tasks with live agent calls, and both reflected every correction.",
+   "In this run the chat was about 2x faster and ~45% cheaper per call, but used more calls per condition.",
+   "The chat's disabled-Download 'needs answer' state caused 2 of 4 stuck points; the existing hint text did not resolve them.",
+   "With the page shown, simulated readers explained all five topics mostly correctly on both interfaces."
+  ],
+  "cannot_support": [
+   "Any human comprehension or usability claim (D025).",
+   "Any comprehension difference between interfaces.",
+   "Any interface preference (design flaw above, plus order and card confounds).",
+   "Retention: hidden answers are bounded by self-written notes, not memory of the page.",
+   "Generalisation beyond 4 fixed personas, 4 cards, one model pair (haiku participant, sonnet product, shared training per D025)."
+  ]
+ },
+
+ "agreement_with_first_pass_audit": {
+  "agree": [
+   "S-5: P1 chat answer_question is false only because of the driver race. I score it complete too.",
+   "All tasks complete apart from S-5, with no refused actions and no failed calls.",
+   "Wrapper is slower: mean 48.2 s vs 24.5 s, which I verified.",
+   "Preference: wrapper 3 / chat 1, second condition 3/4, reasons mostly card-driven; the record supports no interface preference.",
+   "Hidden teach-back measures the simulator's notes as much as the product.",
+   "With the page shown, all eight cost answers name what is unknown.",
+   "P-1 is improved but not solved: two chat participants still asked about the disabled Download."
+  ],
+  "disagree_or_extend": [
+   "The first pass says two hidden access answers 'say the page did not say who can see what' without noting that these statements are false about the page. Two hidden cost answers (P3W, P4C) make the same kind of false claim, and P2C says the page gave no recommendation (U5).",
+   "The first pass does not grade page-shown answers for accuracy, so it misses three overstatements on access, including a confident misunderstanding: P2C 'Phone numbers stay hidden' (U1), plus U2 and U3. It also misses the hidden 'no open decision' (U4). Level 0 requires recording confident misunderstandings.",
+   "On preference it says reasons are mostly about the card. The stronger point is that the preference prompt never showed the interface, only the notes, so the measure cannot speak to the interface at all.",
+   "S-5 affected more than the score: the P1 chat correction was sent against a stale 'Running' page, and the product's next reply cites a question the participant never saw.",
+   "It does not mention the P3 wrapper validator dropping the agent's follow-up question ('Check these: ... Left out the agent's follow-up question').",
+   "It does not compare cost: wrapper $1.32 vs chat $0.97 total.",
+   "It reports help_requests. The template asks for help_given, which is none in every condition."
+  ]
+ },
+
+ "verdict": {
+  "answer": "yes-with-conditions",
+  "basis": "As simulation, the run matches D025 and template v2 by construction: 4 participants in counterbalanced orders 1-4, different cards per condition, a fresh app per condition with MVC_AGENT_MAX_CALLS=7, the same models, real page controllers, the five tasks, and teach-back hidden first then shown. Outcomes: 40/40 tasks after rescoring, 8/8 corrections reflected, 0 failed calls, and page-shown explanations 37/40 correct with 3 partly correct. D025 makes T011 done only when the repository owner's audit is recorded; this document is not that audit.",
+  "conditions": [
+   "The repository owner records their own audit of this record (D025). Neither the first-pass audit nor this one substitutes for it.",
+   "The recorded summary carries P1 chat answer_question as completed (a harness artifact, fixed in dec404f after the run) and help_given = none (2 requests answered with the fixed non-help line).",
+   "Teach-back is rated per template (understood / needs help / misunderstood), with confident misunderstandings listed explicitly: U1 (P2 chat, phone numbers hidden) and U4 (P2 wrapper, no open decision) at least. Level 0 says to resolve important misunderstandings before claiming the handoff supports informed ownership, so U1 needs a decision: a product fix to make number visibility clearer, or an accepted limitation.",
+   "Documents keep the simulation label and make no human-comprehension claim. Preference is not used as evidence for T032's workflow choice. Hidden-page scores are described as notes-bounded, not as retention.",
+   "The record notes that it was produced on 68f344f, before the driver fix, and that only P1 chat ev1-ev2 were affected."
+  ]
+ },
+
+ "limits": [
+  "Simulation only: an AI participant (claude-haiku-5-5) reading pages produced by claude-sonnet-5-5. Shared training; it reads every line. Says nothing about people.",
+  "This audit was done by an AI, also from the Claude family, and grades are my judgment against the page text; the owner may grade borderline P/C cases differently.",
+  "n = 4 participants, 1 persona each (fixed in the script, not generated per run), 1 run per condition, one card per interface per person.",
+  "The record does not store available_actions per step, so participant claims about which buttons were offered (P2C ev4) cannot be verified from the record.",
+  "Hidden teach-back inputs are the 5-line notes plus the action history (including the participant's own typed text), so hidden 'access' answers partly echo the participant's own correction.",
+  "I did not run the product, the simulator or any model; all findings come from the archived record, the script and the driver source."
+ ]
+}

@@ -6,17 +6,31 @@
  "reviewer": "Claude Code, first pass for the repository owner's audit under D025; not the owner's audit itself",
  "limits": "Simulation only. These findings say nothing about human comprehension.",
  "summary": {
-  "wrapper": {"agent_calls": 12, "failed_calls": 0, "mean_call_seconds": 48.2, "slowest_call_seconds": 120.0,
-              "saved_brief": "4/4", "help_requests": 0, "chosen_by_participants": 3},
-  "chat": {"agent_calls": 16, "failed_calls": 0, "mean_call_seconds": 24.5, "slowest_call_seconds": 37.7,
-           "saved_brief": "4/4", "help_requests": 2, "chosen_by_participants": 1},
+  "wrapper": {
+   "agent_calls": 12,
+   "failed_calls": 0,
+   "mean_call_seconds": 48.2,
+   "slowest_call_seconds": 120.0,
+   "saved_brief": "4/4",
+   "help_requests": 0,
+   "chosen_by_participants": 3
+  },
+  "chat": {
+   "agent_calls": 16,
+   "failed_calls": 0,
+   "mean_call_seconds": 24.5,
+   "slowest_call_seconds": 37.7,
+   "saved_brief": "4/4",
+   "help_requests": 2,
+   "chosen_by_participants": 1
+  },
   "participant_calls": 67,
   "first_run_findings_rechecked": {
-   "P-1": "Improved, not solved. Every chat participant saved a brief, but two still asked the facilitator first. P1 read the new hint, then used Show a provisional result after the facilitator's fixed reply; P2 looked for Download in its action list, ignored the hint, and unlocked it by answering another question.",
+   "P-1": "Improved, not solved. Every chat participant saved a brief, but two still asked the facilitator first. P1 read the new hint, then used Show a provisional result after the facilitator's fixed reply. Corrected after the AI validity audit: P2 did follow the hint, answering twice (events 3 and 5), but each answer brought another question, so Download stayed locked until the agent stopped asking. Answering is not a reliable way to unlock export in the chat.",
    "P-2": "Not reproduced: no wrapper call failed, so the new server log lines are empty. The cause of the first run's three failures stays unknown.",
    "S-1": "Fixed: each participant downloaded exactly once.",
    "S-2": "Fixed: every agent call is archived with status, usage and server calls left.",
-   "S-3": "Fixed: the change of mind stayed hidden until the first result, and no idea description contains it."
+   "S-3": "Only partly fixed (corrected after the AI validity audit): the change of mind stays out of the idea description, but the first result arrives with the first question, so it was visible before the first answer in all 8 conditions. Both card D participants answered against it on purpose (P3 chat, P4 wrapper event 1)."
   }
  },
  "new_findings": [
@@ -24,7 +38,7 @@
    "id": "S-5",
    "kind": "simulator",
    "finding": "The chat page's I don't know handler starts its request without returning the promise, so the driver showed the page while it was still running. P1 chat's answer_question is scored false only because of this; the next page showed a finished result. The first run's P1 and P3 chat i_dont_know rows have the same artifact.",
-   "action": "Fixed after this run: the driver waits until no request is outstanding before and after each action. Scores in this record are unchanged."
+   "action": "Fixed after this run: the driver waits until no request is outstanding before and after each action. Scores in this record are unchanged. The same race left the agent and data notices off the first screen in all 8 conditions, and P1 chat sent its correction from a stale Running page without seeing the follow-up question (found by the AI audits)."
   },
   {
    "id": "P-3",
@@ -38,5 +52,9 @@
   "Preference: wrapper 3, chat 1, and the second condition 3 of 4. The stated reasons are mostly the idea card (P1 found the running-group topic familiar, P3 found the warranty card fits the bakery) or which session felt finished, so the record still supports no interface preference.",
   "With the page shown, all eight teach-back cost answers name what is unknown and why. With the page hidden, most cost answers are 'I don't know', and two access answers say the page did not say who can see what; the participants' notes track tasks more than content, so this measures the simulator's notes as much as the product.",
   "This run is the candidate T011 evidence under D025, subject to the repository owner's audit."
+ ],
+ "ai_audits": [
+  "artifacts/2026-11-18-simulated-owner-sessions-ai-audit-outcomes.json",
+  "artifacts/2026-11-18-simulated-owner-sessions-ai-audit-validity.json"
  ]
 }

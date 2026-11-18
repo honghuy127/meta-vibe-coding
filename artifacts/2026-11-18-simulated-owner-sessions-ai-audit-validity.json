@@ -1,0 +1,292 @@
+{
+ "kind": "independent-validity-audit",
+ "audits": "artifacts/2026-11-18-simulated-owner-sessions.json",
+ "run_git_head": "68f344fe432d6afc035a9692b544f75836f831d5",
+ "reviewer": "Independent AI auditor (Claude), read-only; not the repository owner's audit",
+ "simulated": true,
+ "event_index_convention": "P<n>.<interface>(<card>).events[i] = participants[n-1].conditions[k].events[i], 0-based, as stored in the record.",
+ "fidelity": {
+  "summary": "The driver runs the real app.js/chat.js unchanged and the dynamic content (status, question, owner view, sections, usage, disabled Download, export hint) is rendered faithfully. Three gaps matter: static HTML text is never shown, the record's first views lacked the notices because of a config race in the 68f344f driver, and one chat action was taken on a stale 'Running' page.",
+  "findings": [
+   {
+    "severity": "medium",
+    "finding": "Static HTML text is never shown. Element doubles are built from tag+id only (scripts/page_driver.cjs:33-35) and view() emits only id-bearing elements plus a hard-coded header (page_driver.cjs:85-110). A real user also sees: header subtitle 'A thinking space for your software idea...' (index.html:5, chat.html:5); the storage notice 'Your current idea is kept in this browser only... “New idea” deletes it. Download a brief to keep a copy elsewhere. No software is built or deployed.' (index.html:7, chat.html:7); the Developer View caution 'Preview includes referenced owner text / your messages. Check the contents before saving or sharing.' (index.html:17, chat.html:17); the footer 'Recommendations can be wrong. Assumptions and open questions stay visible so you can check them.' (index.html:21); the 'New idea' button (index.html:12); textarea placeholders. None of these strings occur anywhere in the record. Two of them bear directly on teach-back topics 'Who can access which information?' and 'What must you maintain or recover?'."
+   },
+   {
+    "severity": "medium (record), fixed at HEAD",
+    "finding": "Config race at 68f344f: the initial text 'Checking coding agent…' is not loaded into the double, so the wait loop at page_driver.cjs:152 exits immediately and the first view was computed before /api/config was answered. Event 0 page_seen in all 8 conditions contains no 'Notice:' line, i.e. no agent destination, retention/'use fictional inputs' notice or allowance notice when the participant described the idea. The double's start button also ignores the HTML 'disabled' attribute (index.html:8), so describe_idea was offered before configuration. dec404f's quiesce() (page_driver.cjs:127-129,157) fixes this; I confirmed with the test doubles that the HEAD driver's first view now includes the notices. The first-pass audit does not mention this effect of the bug."
+   },
+   {
+    "severity": "medium (record), fixed at HEAD",
+    "finding": "Stale page: chat.js:194 does not return send()'s promise, so at 68f344f the driver emitted the page while the request was pending. P1.chat(B).events[1] status_after='running'; P1.chat(B).events[2].page_seen is the 'Running…' page with result 'Outdated · updating', and the participant chose 'correct' on it. By the time act() ran, the reply had arrived and a new question ('Roughly how many receipts…') was on the page, which the participant never saw before correcting. A real user could not do this: 'Reconsider with this change' is disabled while pending (chat.js:53). The participant later confabulated that it had said it did not know the receipt count (events[5] and [7] thinking_aloud); it had said it did not know the file type."
+   },
+   {
+    "severity": "low-medium",
+    "finding": "available_actions is a cleaner signal than a real page. It drops 'download' when disabled (page_driver.cjs:119) and drops 'i_dont_know' when disabled (page_driver.cjs:115) while view() still prints '[Button: I don't know]' without '(disabled)' (page_driver.cjs:94). Folded sections carry the hint '(action open_compare / open_developer_view to unfold)' (page_driver.cjs:79,99). The list does not literally say 'download is unavailable', but participants used it that way: P2.chat(A).events[4] text 'The only options here are answer, correct, developer view, or finish' and thinking 'download is not in my available actions'. It also removes exploration costs (finding a control, scrolling, mis-clicking)."
+   },
+   {
+    "severity": "low",
+    "finding": "No latency is experienced: product calls took 13-120 s (record usage.elapsed_seconds) while the participant sees only the settled page. The '[Browser: engineering-brief.json saved to Downloads]' line persists in every later view and in final_page (page_driver.cjs:108), so it is part of the page given for the shown teach-back. Text typed with actions that have no text field (provisional, download, open_developer_view) is silently discarded by the page but kept in the participant's history (simulate_sessions.py:253), e.g. P3.chat(D).events[3]."
+   },
+   {
+    "severity": "ok",
+    "finding": "Hidden state is respected: [hidden] is display:none (style.css:162-163) and the driver parses hidden attributes and respects runtime .hidden; the owner view, sections, Download (disabled) state and export hint match app.js:116-171 and chat.js:90-127. Chat .prose p is pre-wrap (style.css:198-199), so newlines in the text view are faithful."
+   }
+  ]
+ },
+ "leakage_and_bias": {
+  "summary": "Leakage into the session is substantial: the change of mind is visible before the first answer in every condition, the task list names the exact controls, and the 'page-hidden' teach-back is a notes-and-own-input recall. The preference question cannot compare interfaces.",
+  "findings": [
+   {
+    "severity": "high",
+    "finding": "Change-of-mind leak. The card reveals planned_correction once RESULT_HEADING is on the page (simulate_sessions.py:227-230), and the comment says it 'cannot leak into earlier answers'. Both interfaces show a result together with the first question, so events[1] page_seen contains '## What this means for you' in all 8 conditions: the change of mind was on the card when every participant answered the first question. For card D the first question was about exactly that change, and both participants answered against what they had been told: P4.wrapper(D).events[1] thinking 'my persona hasn't mentioned anyone else yet, so I'll answer no. My change of mind about my partner comes next' (answer 'No, not really'); P3.chat(D).events[1] answered 'Just me for now' while claiming 'My card does not give me a partner need yet', which was false. P2.chat(A).events[1] thinking also plans the correction before answering. So the product received answers that the participants knew were false, and the 'correct a requirement' task partly measures a scripted reversal. The test only asserts no leak while there is no result heading (tests/test_simulate_sessions.py:54-55), so it cannot catch this."
+   },
+   {
+    "severity": "high",
+    "finding": "The task list names the controls. TASKS (simulate_sessions.py:70-78) maps each template task to an action ('correction box (action correct)', 'Save the brief (action download)') and is resent every turn. The template asks the facilitator to name the task, not the control (l0-adult-session-template-v2.json:46; docs/level-0.md 'Ask each participant to describe an idea... save the brief'). This, with available_actions, makes 'correct_requirement' and 'save_brief' close to guaranteed. All four wrapper conditions ran the identical sequence describe_idea, answer, correct, download, finish. The tasks that could fail were only those where the product disabled Download."
+   },
+   {
+    "severity": "medium",
+    "finding": "The hidden teach-back is recall from notes and from the participant's own inputs, not memory. The payload is your_notes plus the full history (simulate_sessions.py:260-262), and the history holds the participant's own answers and corrections (≤300 chars) and the browser download notice (simulate_sessions.py:253-255). The notes were rewritten each turn with the page in view, and the instruction 'things you would remember about the result if the page were closed' (simulate_sessions.py:77-78) tells the participant to prepare for a closed-page test. Effects: in 7 of 8 conditions the hidden 'What must you maintain or recover?' answer names the brief file in Downloads (P1 A,B; P2 A,B; P3 C; P4 C,D). Access answers restate the participant's own correction text (e.g. P3.wrapper(C) hidden 'Correction: the list of titles itself can be public...'). P3.chat(D)'s hidden cost answer reuses the provisional-button text the page discarded (events[3]). The page is truly absent from the hidden payload (I confirmed at simulate_sessions.py:260-262, and the test asserts it at tests/test_simulate_sessions.py:73)."
+   },
+   {
+    "severity": "high (for interpretation)",
+    "finding": "The preference passes only the two sets of final notes (simulate_sessions.py:285-286). Each participant call is a fresh process with no memory, so the participant has no information about either interface and can only compare cards and outcomes. All four reasons concern the card or how settled it felt (P1 'about a running group... I understand that kind of thing'; P3 'The appliance warranty idea matches my bakery'; P4 'The warranty idea was easy to follow'; P2 'The first one got confusing. I had to ask my group first'). Preference therefore carries no interface information. It should not be reported as wrapper 3 / chat 1 even as feedback."
+   },
+   {
+    "severity": "low-medium",
+    "finding": "Confounds by design. Cards A and C are always first and B and D always second (template counterbalancing, l0-adult-session-template-v2.json:22-43), and each persona gets exactly one order (simulate_sessions.py:271-277), so persona, order and card pair are confounded with n=1 per cell. Because participants are stateless between turns, there is no learning carry-over, so counterbalancing protects little except against 'first/second' position bias in the preference prompt (3 of 4 chose 'second'). Interface timing comparisons (wrapper 48 s vs chat 25 s) also mix card and number of calls."
+   },
+   {
+    "severity": "low",
+    "finding": "Same model family: the product is claude-sonnet-5-5 and the participants are claude-haiku-5-5 (record header). D025 acknowledges this. The facilitator reply is a fixed refusal (simulate_sessions.py:34), whereas the template allows help when the participant is stuck (template:46), so help_requests counts requests, not help given."
+   }
+  ]
+ },
+ "persona_realism": {
+  "summary": "The personas differ in surface content (vocabulary, life details, what they care about) but hardly in behaviour; Haiku flattens them. The traits that should change behaviour (skimming, tiredness, phone-only, careful reading) do not.",
+  "evidence": [
+   "Behaviour is identical in the wrapper: all 4 conditions ran describe_idea→answer→correct→download→finish in 5 steps; no participant opened the compare section; only P1 chat opened the developer view.",
+   "Output size is flat: mean notes 328-351 chars and mean thinking_aloud 255-301 chars for all four. The nurse who 'skims long text' has the longest mean action text (142 chars, against 108-123 for the others).",
+   "The skimming persona does not skim. P2 states 'I'm skimming, so I'll keep it short' (P2.chat(A).events[2]) but then accurately uses the export hint (events[3] and [5] thinking: 'Answering this question should also unlock the brief download') and writes long answers (events[3], [5]). Tiredness and night shifts are mentioned rather than enacted (events[7] 'I'm a bit tired from night shift').",
+   "Content does follow the persona: the teacher assumes email (P1.wrapper(A).events[1]) and complains that 'engineering-brief.json' and 'provisional result' sound technical (P1 preference); the baker relates the idea to the bakery and cost (P3.chat(D).events[1], P3 preference); the student finishes with the fewest steps (10) and no help.",
+   "Card copying: 6 of 8 corrections are the card's planned_correction verbatim. P2.chat(A).events[0] pastes the card verbatim, including the word 'fictional' ('I coach a fictional adult running group...'), which no real owner would type.",
+   "Shared model failure modes: the brief-file answer to 'maintain or recover' (7 of 8 hidden answers), and invented card content (P2.chat(A).events[3] thinking 'My card says members mostly know each other and would join one shared chat'; the card says neither)."
+  ]
+ },
+ "scoring": {
+  "summary": "task_results() (simulate_sessions.py:192-217) is a reasonable page-observable proxy, but it can count actions the page never processed, it gives credit only for the first attempt, and 'inspect' means only 'took another turn'. In this record one score is wrong (P1 chat answer_question) and the rest are correct but weak.",
+  "edge_cases": [
+   {
+    "case": "Empty text on correct or answer counts as success",
+    "detail": "app.js:257-258 and :245-246, and chat.js:189-190 and :198-199, return without a request when the text is blank, so the status stays 'Finished' from the previous result and settled() scores the task done. I confirmed this with the test doubles: an empty 'correct' made 0 agent calls and task_results gave correct_requirement=True and inspect_updated_view=True. It did not occur in this record (all correct texts are non-empty).",
+    "in_record": false
+   },
+   {
+    "case": "Stale or 'running' status scored as failure",
+    "detail": "P1.chat(B).events[1] i_dont_know has status_after='running' because of the driver bug, so answer_question=False although the request succeeded (product_calls[1] status 200).",
+    "in_record": true
+   },
+   {
+    "case": "Only the first attempt counts",
+    "detail": "settled() starts from the first matching action and accepts only later 'retry' actions (simulate_sessions.py:200-202). A refused or stopped first answer or describe_idea followed by a successful second one (not a Retry) is scored False. Confirmed with a synthetic events list.",
+    "in_record": false
+   },
+   {
+    "case": "inspect_updated_view is any following action",
+    "detail": "corrected + 1 < len(acted) (simulate_sessions.py:213) is True even if the next action is an immediate 'finish' or 'ask_facilitator'. Nothing checks that the participant looked at the change. In this record the next action was download in 5 of 8 conditions.",
+    "in_record": "weak in all 8"
+   },
+   {
+    "case": "correct_requirement does not check content",
+    "detail": "Any text sent through the correction box counts, whether or not it is the card's change. Nothing checks that the updated view reflects the correction (8/8 did reflect it on inspection, but the score does not show this).",
+    "in_record": false
+   },
+   {
+    "case": "save_brief does not check which brief",
+    "detail": "A download before the correction would count. In this record all downloads came after the correction and on a current result.",
+    "in_record": false
+   },
+   {
+    "case": "\"I don't know\" counts as answering a consequential question",
+    "detail": "Arguably acceptable, but the template says 'Answer a consequential question'. Report it separately.",
+    "in_record": "P1 chat B"
+   },
+   {
+    "case": "No per-task help attribution",
+    "detail": "Template tasks carry help_given and observation (template:82-110); the simulator records only a total help_requests count.",
+    "in_record": true
+   },
+   {
+    "case": "'Finished' substring match",
+    "detail": "status_after (simulate_sessions.py:187-189) treats any status containing 'Finished' as success; for example, a status message from the earlier result survives a no-op action.",
+    "in_record": false
+   }
+  ],
+  "teach_back_scoring": "The record contains no ratings (understood / needs help / misunderstood), no changed_after_looking_at_page and no confident_misunderstanding (template:112-153). These must come from the owner's audit, which must score against case facts and keep in mind that the question 'What costs are still unknown?' can be answered correctly with 'I don't know the cost'."
+ },
+ "record_integrity": {
+  "summary": "Sound. Labels, provenance and accounting are consistent; there are no personal data. Some reproducibility metadata and the owner-audit fields are missing.",
+  "checks": [
+   {
+    "check": "git_head",
+    "result": "pass",
+    "detail": "68f344f was committed at 2026-11-18 23:11:04 +0900 = 14:11:04Z and the run started at 14:11:11Z. The driver behaviour in the record (no first-view notices; 'running' at P1 chat ev1) matches the 68f344f driver, not dec404f. simulate_sessions.py is unchanged between 68f344f and HEAD; only page_driver.cjs changed (+7 lines). The record has no dirty-tree flag."
+   },
+   {
+    "check": "labels",
+    "result": "pass",
+    "detail": "Top level: simulated:true, decision:D025, and limits 'Simulation only... no human participant, consent or comprehension evidence.' Each participant has simulated:true. The conditions and teach_back entries carry no label of their own; the file kind covers them."
+   },
+   {
+    "check": "personal data",
+    "result": "pass",
+    "detail": "There are no names, emails, phone numbers or local paths. The personas are generic. The only 'password' occurrence is product advice inside a brief. The downloaded field stores each brief in full (7-11 KB), which contains fictional owner text only."
+   },
+   {
+    "check": "product_calls vs events",
+    "result": "pass",
+    "detail": "In every condition the number of agent-triggering actions (describe_idea, answer, i_dont_know, correct, provisional) equals len(product_calls): 3/4, 5/3, 3/4, 3/3, for 28 calls in total. server_calls_left falls 6→2 monotonically and matches the usage line on final_page. All 28 have status 200, usage present and no failure."
+   },
+   {
+    "check": "participant_calls",
+    "result": "pass with caveat",
+    "detail": "67 calls = 47 Step (13+13+11+10) + 16 TeachBack (2 per condition) + 4 Preference. There were no participant_format_error events. input_tokens is 2 on every participant call and 2-20 on product calls, so cached input is not reported; use cost, not input_tokens."
+   },
+   {
+    "check": "missing fields",
+    "result": "gap",
+    "detail": "No hash or version of the SYSTEM, TASKS or persona prompts, of the driver, or of the static files. No seed or replication. The hidden teach-back and preference payloads are not stored (they can be reconstructed). No per-condition build_reference, minutes or agent_failures_seen. No owner-audit fields (ratings, confident_misunderstanding, review block) as in the template."
+   }
+  ]
+ },
+ "first_pass_audit_fact_check": {
+  "file": "artifacts/2026-11-18-simulated-owner-sessions-audit.json",
+  "verified": [
+   "wrapper agent_calls 12, chat 16, failed 0: correct.",
+   "mean_call_seconds 48.2 / 24.5, slowest 120.0 / 37.7: correct (recomputed from usage.elapsed_seconds).",
+   "saved_brief 4/4 each, help_requests wrapper 0 and chat 2 (P1 chat ev4, P2 chat ev4): correct.",
+   "chosen_by_participants wrapper 3, chat 1 (P1 first=wrapper, P2 second=wrapper, P3 second=chat, P4 second=wrapper), and 'second condition 3 of 4': correct.",
+   "participant_calls 67: correct.",
+   "P-1 'P1 read the new hint, then used Show a provisional result after the facilitator's fixed reply': correct (P1.chat(B).events[3] thinking cites the hint; events[5] provisional follows ev4 ask_facilitator).",
+   "P-2: no wrapper call failed and server_log is empty everywhere: correct.",
+   "S-1 'each participant downloaded exactly once': correct per condition (one download event in each of the 8).",
+   "S-2 every call archived with status, usage and server_calls_left: correct.",
+   "S-5: the chat i_dont_know handler is not awaited and P1 chat answer_question is false only because of it; the first run's P1 and P3 chat i_dont_know rows also show status_after='running' (2026-11-17 record): correct.",
+   "'All 40 tasks completed apart from the S-5 artifact, no refused action, no failed call': correct (39/40 true).",
+   "'two access answers say the page did not say who can see what' (P1 chat B and P2 wrapper B hidden): correct."
+  ],
+  "incorrect_or_misleading": [
+   {
+    "claim": "P-1: 'P2 looked for Download in its action list, ignored the hint, and unlocked it by answering another question.'",
+    "verdict": "Partly wrong",
+    "evidence": "P2 did not ignore the hint. P2.chat(A).events[3] thinking: 'Answering this question should also unlock the brief download'; events[5] thinking: 'The page says answering this should enable the brief download'. The hint was followed twice. The first answer produced another needs_answer question, so Download stayed disabled. The actual finding is that the chat hint 'answer the question above' does not reliably unlock Download when the agent asks a follow-up. That is a product finding the first-pass audit misses."
+   },
+   {
+    "claim": "S-3: 'Fixed: the change of mind stayed hidden until the first result, and no idea description contains it.'",
+    "verdict": "Literally true, substantively misleading",
+    "evidence": "The first result appears with the first question, so the change of mind was visible before the first answer in 8/8 conditions. Card D participants knowingly answered against it (P4.wrapper(D).events[1], P3.chat(D).events[1])."
+   },
+   {
+    "claim": "S-5 action: 'Fixed after this run... Scores in this record are unchanged.'",
+    "verdict": "Incomplete",
+    "evidence": "The same race also removed the agent, data and allowance notices from the first view in all 8 conditions, and it let P1 submit a correction from a stale 'Running' page without seeing the follow-up question (P1.chat(B).events[2]). Neither is reported."
+   },
+   {
+    "claim": "Interpretation: 'With the page shown, all eight teach-back cost answers name what is unknown and why.'",
+    "verdict": "Slightly overstated",
+    "evidence": "P2.wrapper(B) shown cost answer names unknowns ('what it costs to keep the program working', disk space) but gives no reason. The others do."
+   },
+   {
+    "claim": "Interpretation: 'With the page hidden, most cost answers are \"I don't know\".'",
+    "verdict": "Accurate but framed as a deficit",
+    "evidence": "5 of 8 begin with not knowing the cost. For the question 'What costs are still unknown?', 'I don't know the cost' can be a correct answer; P1.wrapper(A) and P3.chat(D) list specific unknowns."
+   },
+   {
+    "claim": "P-3: 'Wrapper calls took about twice as long as chat calls.'",
+    "verdict": "Numbers correct, comparison confounded",
+    "evidence": "Each interface used different card pairs per participant, the call counts differ (12 vs 16), and the 120 s call produced 18,148 output tokens (P1.wrapper(A).product_calls[1])."
+   }
+  ],
+  "omissions": [
+   "Preference is based solely on final notes, so it carries no interface information (the audit notes card-driven reasons but still reports the tally).",
+   "The hidden teach-back draws on the history of the participant's own inputs, including text the page discarded.",
+   "Static page text is never shown to participants.",
+   "Persona flattening.",
+   "Scoring edge cases (empty text, first attempt only, inspect = any next turn)."
+  ]
+ },
+ "ranked_issues": [
+  {
+   "rank": 1,
+   "severity": "high",
+   "issue": "Change of mind is visible before the first answer in 8/8 conditions; card D participants knowingly answered against it (simulate_sessions.py:227-230; P4.wrapper(D).ev1, P3.chat(D).ev1). The first-pass S-3 says 'Fixed'.",
+   "fix_or_caveat": "Caveat in the owner audit, and correct S-3. For a rerun: reveal the change only after the first answer or question action has been sent (e.g. after the second settled result), or hand the full card up front and drop the claim of hiding it; extend the test to cover the first answer."
+  },
+  {
+   "rank": 2,
+   "severity": "high",
+   "issue": "Task completion is near-guaranteed by design: TASKS names the action for each task and available_actions lists the enabled controls (simulate_sessions.py:70-78, 233; P2.chat(A).ev4).",
+   "fix_or_caveat": "State that completion rates measure only whether the page allowed the step, not whether the control can be found. In a rerun, phrase tasks as the facilitator would ('save the brief'), without action names."
+  },
+  {
+   "rank": 3,
+   "severity": "high (interpretation)",
+   "issue": "Preference sees only final notes (simulate_sessions.py:285-286), so it carries no interface information.",
+   "fix_or_caveat": "Do not report wrapper 3 / chat 1 at all, or redesign it (give both final pages, or a remembered description of each interface)."
+  },
+  {
+   "rank": 4,
+   "severity": "medium-high",
+   "issue": "The record was produced with the racing driver: no data or retention notices on the first view in 8/8 conditions; P1 chat acted on a stale Running page and skipped a question; answer_question is mis-scored.",
+   "fix_or_caveat": "Annotate the record (or the owner audit) with these three effects. Treat P1 chat answer_question as completed-with-artifact."
+  },
+  {
+   "rank": 5,
+   "severity": "medium",
+   "issue": "Static HTML text (storage notice, 'No software is built or deployed', footer, Developer View caution, New idea) is never shown (page_driver.cjs:33-35, 85-110).",
+   "fix_or_caveat": "Caveat teach-back topics 2 and 4. In the driver, parse the static text, or render the HTML with a real DOM such as jsdom."
+  },
+  {
+   "rank": 6,
+   "severity": "medium",
+   "issue": "The hidden teach-back is recall from notes and the participant's own inputs (including discarded button text and the browser notice), primed by the 'if the page were closed' instruction (simulate_sessions.py:77-78, 253-255, 260-262).",
+   "fix_or_caveat": "When the owner rates answers, separate restated own input from product content. In a rerun, drop the free text of actions without a text field from the history, and do not prime for the test."
+  },
+  {
+   "rank": 7,
+   "severity": "medium",
+   "issue": "Scoring edge cases: blank correct or answer counts as done; first attempt only; inspect = any next turn; correction content unchecked (simulate_sessions.py:192-217).",
+   "fix_or_caveat": "Require that a product call followed each scored action (match against product_calls); accept any successful attempt; have the owner judge 'inspect' from thinking_aloud and notes."
+  },
+  {
+   "rank": 8,
+   "severity": "medium",
+   "issue": "Persona flattening: identical wrapper sequences, flat output lengths, 6 of 8 verbatim corrections, and the 'skims' and 'tired' traits stated but not enacted.",
+   "fix_or_caveat": "Caveat that differences between personas are not evidence about different users. Optionally add behavioural constraints such as reading budgets or skipping sections, or vary the participant model."
+  },
+  {
+   "rank": 9,
+   "severity": "low",
+   "issue": "Design confounds (card position fixed, persona = order, n=1 per cell, one stochastic run) and the same model family for product and participants.",
+   "fix_or_caveat": "State as limits. Make no comparative claim about the interfaces from this record."
+  },
+  {
+   "rank": 10,
+   "severity": "low",
+   "issue": "Metadata gaps: no dirty flag, prompt or driver hashes, seed, or owner-rating fields; input_tokens is not meaningful.",
+   "fix_or_caveat": "Add them to the record or to the owner-audit file."
+  }
+ ],
+ "verdict": {
+  "short": "Conditionally sound for the narrow purpose D025 allows: the owner's audit of this record can meet T011 as a process gate, provided the audit records the caveats above and corrects first-pass claims S-3, S-5 and P-1 (P2).",
+  "detail": "The record is honest, consistently labelled simulation, contains no personal data, and its accounting matches the events. The product side is real: the actual controllers and a live agent, with a fresh app per condition. It reliably shows plumbing and page-state findings: no failures in 28 calls, and chat Download staying locked behind follow-up questions. It is weak evidence for the things T011 is about. Task completion is close to built in. The correction task was contaminated by the early change-of-mind leak. The page-hidden teach-back is notes-based recall. Participants never saw part of the page's text. The preference cannot speak to interfaces. Nothing here may be cited as comprehension or as evidence for choosing between the interfaces (T032). If the owner wants the record to inform anything beyond 'a capable agent can operate both pages end to end', rerun with the HEAD driver after fixing issues 1, 2, 3, 5 and 7."
+ },
+ "limits": [
+  "This is an AI audit; it is not the repository owner's audit and does not itself meet T011.",
+  "I read the record, the simulator, the driver, the static files, D024/D025, level-0.md and the template; I ran the offline tests (pytest tests/test_simulate_sessions.py: 5 passed; node --test tests/test_ui.cjs tests/test_chat_ui.cjs: 29 passed) and a scratch probe using the test doubles. I made no live model calls.",
+  "I did not render the pages in a real browser; fidelity claims compare the driver code with the HTML/JS/CSS source.",
+  "I did not rate teach-back answers against case facts; that remains the owner's job.",
+  "I read the first-pass audit and the work-board diff (dec404f) only after forming the judgments above."
+ ]
+}
