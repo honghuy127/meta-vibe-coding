@@ -264,8 +264,13 @@ def adopt(state: State, candidate: Candidate, *, allow_question: bool = True) ->
         # The owner's own declaration is enough to keep a detail open; nothing here is the agent's (D027).
         assessment = assessment.model_copy(deep=True)
         for key in missing_unknowns:
+            evidence = unknowns[key]
+            # "I don't know." alone does not say what is unknown; name the question it answered.
+            asked = next((q.text for q in state.questions
+                          if q.topic == key and q.answer_turn_id == evidence.source_turn_id), None)
             assessment.open_questions.append(OpenQuestion(topic=key,
-                text=f"You said you do not know this: “{unknowns[key].quote}”",
+                text=(f"{asked} You said: “{evidence.quote}”" if asked else
+                      f"“{key}”: you said “{evidence.quote}”"),
                 blocks_recommendation=False, reason="Kept open because you said you do not know it."))
             notices.append(f"Added “{key}” to the open decisions: you said you do not know it, and the agent did not list it.")
     if assessment.disposition == "provisional" and (not assessment.open_questions or not assessment.limitations):

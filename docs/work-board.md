@@ -623,5 +623,36 @@ Owner decisions on 2026-11-22, implemented before one more run:
 
 Checks: 340 Python tests, 22 wrapper UI and 7 chat UI checks pass.
 
-Next action: commit, run the simulator on v3, and AI-audit the record; then the owner audits
-the best candidate T011 evidence under D025.
+The simulator ran on v3 on 2026-11-22 at dda89ff with a clean tree
+([record](../artifacts/2026-11-22-simulated-owner-sessions-v3.json)), followed by two
+separate-context AI audits
+([outcomes](../artifacts/2026-11-22-simulated-owner-sessions-v3-ai-audit-outcomes.json),
+[validity](../artifacts/2026-11-22-simulated-owner-sessions-v3-ai-audit-validity.json)). All 40
+tasks were met with no failed call out of 31, help request or refused action. Typed answers
+came back: 5 of 6 drew on `what_you_know`, and the wrapper's typed-answer path that failed on
+2026-11-19 passed three times. In 6 of 8 conditions the correction changed a requirement the
+participant had stated. All 8 corrections reached the result and the brief. Page-shown
+teach-back: 35 correct and 5 partly correct, within noise of the v2 run. Chat received all 4
+preferences, but every wrapper final page carried an unanswered question above a result 1.6 to
+4.1 times longer, and wrapper calls took about twice as long. Neither D026 nor D027 fired. Both
+audits make this the primary candidate, with caveats:
+
+- Answers are card lines looked up, and the cards were written to fit what this agent asks.
+  In cards C and D the correction reverses the answer typed one turn earlier; card A's first
+  view never reached the page. Participants still declined some everyday facts not on the card.
+- Product: in P3 wrapper (card C) the agent changed `audience.readers` without citing the
+  owner's latest reply, so the wrapper kept the earlier confirmed "anyone online" next to the
+  corrected access fact, and the notice wrongly said there was no new reply. The brief carries
+  both. Not yet decided: rewording that notice, and whether such a kept fact should become an
+  assumption.
+- P4 wrapper invented "I live on my own" against card D's partner correction, and it reached
+  the brief as a limitation. Three page-shown answers call an unconfirmed cost free, and P1
+  wrapper's page never says any cost is unknown.
+
+After the audit, D027's added open question names the question the owner answered, since a
+button reply quotes only "I don't know."; checks: 341 Python tests, 22 wrapper UI and 7 chat UI
+checks pass.
+
+Next action: the owner audits the v3 record as the primary candidate T011 evidence under D025,
+citing the 2026-11-22 v2 record for the one live D026 case and 2026-11-19 for a failed call and
+its recovery.

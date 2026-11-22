@@ -528,6 +528,23 @@ def test_an_owner_unknown_is_added_even_when_the_agent_lists_nothing():
     assert adopted.assessment.disposition == "needs_answer", "Still no limitations, so D026 applies"
 
 
+def test_an_added_unknown_from_the_button_names_the_question_it_answered():
+    from meta_vibe_coding.core import prepare
+    from meta_vibe_coding.models import AdvanceRequest
+    state = State(raw_intent="Fictional idea")
+    asked = adopt(state, result(state, disposition="needs_answer", question={
+        "topic": "access.visibility", "text": "Who should see the list?", "decision": "Changes sharing."}))
+    question = asked.questions[-1]
+    pending = prepare(AdvanceRequest(state=asked, request_id="r1", answer="I don't know.",
+                                     question_id=question.id, declares_unknown=True))
+    body = result(pending, facts={k: v.model_dump() for k, v in pending.facts.items()}, disposition="provisional").model_dump()
+    body["assessment"]["open_questions"] = [{"topic": "scope", "text": "Scope is open.", "blocks_recommendation": False,
+                                             "reason": "Fictional."}]
+    adopted = adopt(pending, Candidate.model_validate(body))
+    added = [q.text for q in adopted.assessment.open_questions if q.topic == "access.visibility"]
+    assert added == ["Who should see the list? You said: “I don't know.”"]
+
+
 def test_ready_results_are_not_held_to_the_provisional_rule():
     state = State(raw_intent="Fictional idea")
     body = result(state, disposition="ready").model_dump()

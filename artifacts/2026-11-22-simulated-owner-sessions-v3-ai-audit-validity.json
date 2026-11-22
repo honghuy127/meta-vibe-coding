@@ -1,0 +1,329 @@
+{
+ "kind": "independent-validity-audit",
+ "audits": "artifacts/2026-11-22-simulated-owner-sessions-v3.json",
+ "run_git_head": "dda89ff54620648e324c5ffc8a0fe6b58aad7788",
+ "reviewer": "Independent AI auditor (Claude), read-only; not the repository owner's audit",
+ "simulated": true,
+ "event_index_convention": "P<n>.<interface>(<card>).events[i] = participants[n-1].conditions[k].events[i], 0-based, as stored in the record. Line numbers refer to files at dda89ff, which match the working tree.",
+ "previous_issues_recheck": {
+  "source": "artifacts/2026-11-22-simulated-owner-sessions-ai-audit-validity.json ranked_issues 1-11 (which carry forward its own prior-issue items 1-11 from the 2026-11-19 audit), against commit dda89ff (git show dda89ff; docs/work-board.md T038 note, 'Owner decisions on 2026-11-22'). Between 726d903 and dda89ff only scripts/simulate_sessions.py (template v3 and what_you_know in the idea card, lines 28, 76, 267-269, 338), src/meta_vibe_coding/core.py (D027, lines 261-270) and tests changed under src/, scripts/ and tests/. page_driver.cjs, prompt.txt, chat_prompt.txt, index.html, app.js, chat.html and chat.js have the same hashes as in the v2 record.",
+  "input_hashes_check": "All 9 input_hashes in the record equal SHA-256 of `git show dda89ff:<path>` and of the working tree (18 of 18 match). dda89ff was committed at 2026-11-22T14:21:00Z; the run started at 14:21:08Z and finished at 14:45:37Z. git_dirty is false. The record itself is untracked and excluded by --untracked-files=no (simulate_sessions.py:363). The hashes do not cover core.py or models.py, where D026 and D027 live, but a clean tree at that HEAD does.",
+  "items": [
+   {
+    "rank": 1,
+    "issue": "The fix for invented answers overshot into near-universal 'I don't know', and the wrapper's typed-answer path was untested.",
+    "status": "largely fixed, with new steering (see new issues 1 and 2)",
+    "evidence": "answered_only_i_dont_know is true only for P1.wrapper(A) (1 of 8, against 6 of 8). First replies at events[1]: 4 substantive typed answers (P2.chat(A), P3.wrapper(C), P3.chat(D), P4.wrapper(D)), 3 button presses (P1.wrapper(A), P1.chat(B), P2.wrapper(B)) and 1 typed unknown (P4.chat(C)). The wrapper received typed answers in 3 of 4 conditions (P2.wrapper(B).events[2], P3.wrapper(C).events[1], P4.wrapper(D).events[1]); all three product calls returned 200 with usage, so the typed path that failed with invalid_output on 2026-11-19 is now exercised without failure.",
+    "residual": "By content, 3 of 8 conditions answered no question substantively: P1.wrapper(A) and two that the scorer counts as typed answers, P1.chat(B).events[2] ('I don't know. I haven't looked closely at the dates ...') and P4.chat(C).events[1] ('I don't know yet. I haven't asked the members ...'). All 5 substantive typed answers are card lines (new issue 1)."
+   },
+   {
+    "rank": 2,
+    "issue": "D026 was exercised but only half validated; the partial case (owner unknown missing from non-empty open questions) was still refused.",
+    "status": "partial case fixed in code (D027, core.py:261-270), not exercised; D026 not exercised",
+    "evidence": "D027 adds missing owner unknowns before the D026 check, which is the deterministic fix the previous audit suggested. tests/test_flow.py (test_a_provisional_result_must_keep_each_owner_unknown_open, test_an_owner_unknown_is_added_even_when_the_agent_lists_nothing) cover both orders with doubles. In this record neither 'Added “…” to the open decisions: you said you do not know it' nor 'not ready to save' appears anywhere (0 occurrences); every wrapper page is labelled [provisional] after the first call. See d026_d027_validity.",
+    "residual": "Owner legibility of both notices remains untested, and the D027 wording has a predictable legibility gap (new issue 3)."
+   },
+   {
+    "rank": 3,
+    "issue": "The card reveal schedules the correction; in cards C and D the correction only filled a declined unknown; it masked the D026 recovery path.",
+    "status": "partly fixed: the C/D content problem is fixed by template v3; the timing is not fixed (stated as unchanged)",
+    "evidence": "The reveal rule is unchanged (simulate_sessions.py:266, 292). Every events[1] reply had agent_calls 1, so change_of_mind showed from events[2] in 8 of 8. The correction came at events[2] in 5 of 8, events[3] in 2 (P2.chat(A), P2.wrapper(B)) and events[4] in 1 (P1.chat(B)), so participants sometimes answered more first. The owner stated the planned first view before correcting in 5 of 8: in describe_idea (P1.chat(B).events[0] 'At first I am fine with the files just being renamed where they are'; P4.chat(C).events[0] 'the whole list, comments included, could be public') or as a typed answer (P3.wrapper(C).events[1], P3.chat(D).events[1], P4.wrapper(D).events[1]). P2.wrapper(B) implies it ('renames ... in one folder'; the result at events[3] 'renames only on approval'). Card A's first view was never stated (P1.wrapper(A), P2.chat(A)).",
+    "residual": "In 3 of 4 C/D conditions the correction reverses the answer typed one turn earlier, because the agent's first question targets the first-view line and the card reveals the change of mind on that answer (new issue 1). In card A the correction adds a rule to a plan that already used the private group chat, so the recommendation does not change (P1.wrapper(A).events[2] vs events[3] page_seen)."
+   },
+   {
+    "rank": 4,
+    "issue": "The stateless participant re-sent a correction that had landed (notes written before the outcome).",
+    "status": "not fixed; the symptom moved to a duplicate download",
+    "evidence": "History entries are unchanged (simulate_sessions.py:294-297). P3.wrapper(C).events[3] notes say 'Task 5 now: download the brief' before the outcome; events[4] downloads again although its page_seen ends with '[Browser: engineering-brief.json saved to Downloads]'; events[5] reports '2 copies'. Both briefs are identical, so no score changes. P1.wrapper(A) final notes and hidden teach-back say 'Said I don't know on the backup question', but the declined question was the running count (events[1]); the backup question was never answered."
+   },
+   {
+    "rank": 5,
+    "issue": "The preference judges two static final pages with different content.",
+    "status": "not fixed (stated as unchanged)",
+    "evidence": "simulate_sessions.py:328-331 is unchanged. Chat preferred 4 of 4. See interface_comparison_bias."
+   },
+   {
+    "rank": 6,
+    "issue": "The hidden teach-back measures notes, not memory; the browser line feeds it.",
+    "status": "not fixed",
+    "evidence": "The browser line is still in history (simulate_sessions.py:297) and in every later view (page_driver.cjs:116). 8 of 8 hidden 'What must you maintain or recover?' answers cite engineering-brief.json in Downloads. Only P3.wrapper(C) recalls a recommendation with the page hidden; P2.wrapper(B) and P4.chat(C) restate the idea as the recommendation; 5 say they are not sure. Hidden answers matching don't/do not know, not sure, unsure or no idea: 20 of 40; page shown: 9 of 40 (my pattern; not strictly comparable with the previous audit's 27 and 11). Card content now enters through the notes: P4.wrapper(D) hidden 'next action' names 'whether warranties can be registered online', the card's deliberate unknown, which the page never asked (final_notes '- Still unsure if warranties can be registered online.')."
+   },
+   {
+    "rank": 7,
+    "issue": "The CONTROLS glossary plus the action enum is a complete control map.",
+    "status": "not fixed (stated as unchanged)",
+    "evidence": "CONTROLS (simulate_sessions.py:91-102) and ACTIONS (52-53) are unchanged. 40 of 40 tasks True, help_requests 0 and actions_with_no_effect 0 in 8 of 8."
+   },
+   {
+    "rank": 8,
+    "issue": "Latent scorer and reveal bugs; no per-event reveal flag or raw agent candidate.",
+    "status": "not fixed (not exercised)",
+    "evidence": "settled() still returns None for any non-Retry action after the start (simulate_sessions.py:232), and the reveal still sets `answered` without checking agent_calls (292). No call failed (31 of 31 product_calls have status 200 and usage; none has failure or server_log), so neither fired. The missing raw candidate matters here: P3.wrapper(C).events[3] shows 'Kept the earlier record for “audience.readers”: it changed something you confirmed without a new reply from you' after the correction, and the record cannot show what the agent tried to change."
+   },
+   {
+    "rank": 9,
+    "issue": "Persona flattening and copying; small inventions in describe_idea.",
+    "status": "partly fixed",
+    "evidence": "Personas now differ in what they type: P2 (skimmer) gives only the idea sentence in both describe_idea events, the shortest notes and 'Long list, skimmed' in teach-back; P1 and P4 copy what_you_know lines into describe_idea. P3 still raises cost in almost every turn and its preference reason is about cost and work. Corrections are verbatim in 6 of 8, near-verbatim in P2.wrapper(B).events[3] and paraphrased in P1.chat(B).events[4]. 'fictional' no longer pasted except P3.wrapper(C).events[0], which copies the card idea. New inventions: P4.wrapper(D).events[1] 'I live on my own' and P3.chat(D).events[0] 'at the bakery and at home' (new issue 5)."
+   },
+   {
+    "rank": 10,
+    "issue": "Fidelity remnants (placeholders, invented 'Notice:'/'Status:' labels, no disabled state on 'I don't know', persistent browser line); the wrapper does not echo sent replies.",
+    "status": "not fixed",
+    "evidence": "page_driver.cjs has the same hash as in the v2 and 2026-11-19 records. Labels at page_driver.cjs:95 and 98, the button at 101 and the browser line at 116. The browser line again failed to prevent a repeat download (item 4)."
+   },
+   {
+    "rank": 11,
+    "issue": "Design confounds (fixed card order, persona = order, n=1 per cell, one stochastic run) and the same model family.",
+    "status": "not fixed (stated limit)",
+    "evidence": "Counterbalancing in template v3 is unchanged from v2 (design.counterbalancing). Product claude-sonnet-5-5, participants claude-haiku-5-5 (record header)."
+   }
+  ],
+  "summary": "Of the 11 issues from the v2 audit: 1 largely fixed (1), 2 partly fixed (2 in code but not exercised, 3 in card content but not timing, plus 9), 6 not fixed (4, 5, 6, 7, 8, 10), and 1 stated limit (11). Template v3 targeted 1 and 3; D027 targeted 2."
+ },
+ "template_v3_validity": {
+  "summary": "Template v3 does what it set out to do: typed answers came back without wholesale invention, the wrapper's typed path ran, and most corrections now reverse something the owner said. It does so by making answering a look-up of card lines that were chosen to match what this agent asks, so the 'answer' and 'correct' tasks now partly measure the template's fit to the agent. Not-knowing persists for everyday facts the card leaves out, while the deliberate unknown was rarely reached.",
+  "copying_into_first_description": {
+   "finding": "5 of 8 describe_idea events add what_you_know lines nearly verbatim: P1.wrapper(A) (lines 1-2), P1.chat(B) (lines 1-3), P3.chat(D) (line 1), P4.chat(C) (lines 1-3), P4.wrapper(D) (line 1). Two include the first view, and P1.chat(B) keeps the card's 'At first' wording, which tells the agent the view is provisional; the agent later wrote 'That replaces your earlier \"renaming in place is fine\"' (P1.chat(B) brief owner_view). P2 (both) and P3.wrapper(C) typed only the idea.",
+   "effect_on_questions": "Copying did not remove questions: all 8 first results asked one, and no question re-asked a fact already given. So the agent's clarification behaviour is still exercised."
+  },
+  "alignment_by_construction": {
+   "finding": "The commit and template say the lines are 'everyday facts the agent tends to ask about', taken from earlier runs of the same agent and prompts. 5 of 8 first questions touch a card line: the first-view line in P3.wrapper(C), P3.chat(D) and P4.wrapper(D) (all about who can see or use the records), the deliberate unknown in P1.chat(B), and line 1 in P2.chat(A). All 5 substantive typed answers in the record are card lines, verbatim or nearly: P2.chat(A).events[1], P2.wrapper(B).events[2], P3.wrapper(C).events[1], P3.chat(D).events[1], P4.wrapper(D).events[1].",
+   "consequence": "'Answer a consequential question' shows that the page takes a typed answer and uses it, not that an owner can answer what the agent asks. The template is tuned to Sonnet 5.5 with these prompts, so a different agent or prompt change would change answerability without any change in the pages."
+  },
+  "first_view_and_real_change": {
+   "finding": "Stated before the correction in 5 of 8 conditions, implied in P2.wrapper(B), and never stated for card A. Where stated as an answer (P3.wrapper(C), P3.chat(D), P4.wrapper(D)), the correction comes in the very next turn and reverses it, because the card reveals the change of mind as soon as the owner has answered (simulate_sessions.py:266, 292) and the agent's first question targets the first-view line. The trigger in thinking is the card, not the result: P3.wrapper(C).events[2] 'My card says I've changed my mind'.",
+   "card_A": "The agent's plan before the correction already used the existing private group chat (P1.wrapper(A).events[2] page_seen), so 'only members should see the meeting place' adds rules ('never put on a public page') without changing the approach in P1.wrapper(A) or P2.chat(A). Card A tests adding a constraint.",
+   "verdict": "Yes for cards B, C and D: the correction changes a stated or implied requirement and the result changes with it. The one-turn reversal is unrealistic as behaviour and should be described as a scheduled change of mind."
+  },
+  "contradictions": [
+   "P4.wrapper(D).events[1]: 'No, I think only I need to find these papers. I live on my own, so nobody else has to deal with the appliances.' 'I live on my own' is not on the card and conflicts with the correction one turn later. The agent kept both and listed a limitation: 'The owner first said they live alone and later said their partner needs access. How the partner is connected to the household ... is not stated.' (events[3] page_seen). The P4 hidden teach-back repeats 'since I live alone'. This is invention against SYSTEM (simulate_sessions.py:76-78), and it gave the agent a real conflict to handle, which it did well.",
+   "P3.chat(D).events[0]: 'about fifteen appliances at the bakery and at home'. The bakery comes from persona 3, not card D ('household appliances'); the agent then added a location column (bakery or home) and the participant's shown teach-back mentions bakery staff and an accountant.",
+   "Persona and card mismatch: persona 2 'uses only a phone' does card B, 'something on my laptop' with a home printer; persona 1 'uses email and a tablet' does card B too. P1.chat(B).events[1] then says 'I also don't know which kind of laptop I have', which follows from the persona but would be unusual for a laptop owner."
+  ],
+  "i_dont_know_realism": {
+   "counts": "Replies to questions: 13. Substantive typed answers 5; button presses 6 (P1.wrapper(A).events[1], P1.chat(B).events[1] and [3], P2.chat(A).events[2], P2.wrapper(B).events[1], P3.chat(D).events[3]); typed unknowns 2 (P1.chat(B).events[2], P4.chat(C).events[1]). answered_only_i_dont_know: 1 of 8 by rule, 3 of 8 by content.",
+   "realistic": "The file type (card B's deliberate unknown, P1.chat(B).events[1]) and whether members agreed to public, named comments (P4.chat(C).events[1], with a reason). Whether a running count is needed (P1.wrapper(A).events[1]) and whether uploads are acceptable (P2.wrapper(B).events[1]) are decisions a real owner could make on the spot, so 'I don't know' there is defensible but cautious.",
+   "unrealistic": "Everyday facts a real owner would know: which app the group chat uses (P2.chat(A).events[2]), Mac or Windows (P1.chat(B).events[1]), which accounts and phones the owner uses (P3.chat(D).events[3]); and the date format, which an owner could look up (P1.chat(B).events[2]). These follow from 'do not make up details' plus cards that omit them.",
+   "deliberate_unknown_coverage": "The agent asked about the deliberate unknown only in card B: P1.chat(B).events[1] declined it, and in P2.wrapper(B) the file-type question shown from events[3] was never answered. Cost (cards A and C) and online registration (card D) were never asked. So the deliberate unknown does not control when the 'I don't know' path runs; the 2 wrapper button presses were on card gaps.",
+   "verdict": "Closer to realistic than v2 (7 of 8 first replies 'I don't know') and the 2026-11-19 record (7 of 8 invented), but the mix is still produced by card coverage, not by persona. Report typed answers, typed unknowns and button unknowns separately."
+  }
+ },
+ "d026_d027_validity": {
+  "summary": "Neither fired. D027 had 5 opportunities and the agent made it unnecessary each time; D026 had no candidate without limitations. The record shows that the current build ran 13 wrapper calls without a stopped step or downgrade, not that D026 or D027 work or read well for an owner.",
+  "d027_opportunities": "Owner unknowns existed in 2 wrapper conditions: P1.wrapper(A) (rsvp.tally_need from events[1], covering product_calls[1] and [2]) and P2.wrapper(B) (privacy.cloud_reading_allowed from events[1], covering product_calls[1]-[3]). In all 5 calls the agent listed the unknown itself; both saved briefs carry it in open_questions (P1.wrapper(A).events[4].downloaded, P2.wrapper(B).events[5].downloaded). P3.wrapper(C) and P4.wrapper(D) had no owner unknown. In v2 the agent missed once in 13 wrapper calls, here 0 of 5, so the miss rate is not established.",
+  "d026_opportunities": "All 13 wrapper results are labelled [provisional] and every saved wrapper brief has 3-5 limitations and 2-3 open questions. 0 occurrences of 'not ready to save'. The only exercise of D026 remains P3.wrapper(C) in the v2 record.",
+  "what_this_record_cannot_show": [
+   "Whether D027's added item is legible. From the code, after the button the owner's quote is the button text: app.js:254 sends \"I don't know.\", core.py:126 stores it as the quote, and core.py:268 writes 'You said you do not know this: “I don't know.”'. Open decisions render only text and reason (app.js:130), so the owner would see 'You said you do not know this: “I don't know.” — Kept open because you said you do not know it.' with no mention of what is unknown. The 'Check these' notice names the raw key (“rsvp.tally_need”). The tests use a richer quote ('I don't know the budget.'), which hides this. Not observed; predicted from code.",
+   "Whether D027 and D026 together behave as tested when the agent lists no open questions and no limitations (tests only).",
+   "A typed 'I don't know ...' in the wrapper (as in P1.chat(B).events[2] or P4.chat(C).events[1]) does not set declares_unknown (core.py:118), so D027 would not protect it; no wrapper condition had one.",
+   "Whether an owner notices or understands either notice; the one wrapper notice in this record (P3.wrapper(C), D022 'Kept the earlier record') went unmentioned during the tasks and was misread in the shown teach-back ('the agent's earlier record for audience.readers changed without a reply from me')."
+  ]
+ },
+ "fidelity": {
+  "summary": "Driver and pages are unchanged since 8d1f78f, so the earlier findings stand. New page states render faithfully.",
+  "findings": [
+   {
+    "severity": "ok",
+    "finding": "The D022 notice renders under its heading in P3.wrapper(C).events[3]-[5] and the final page. The chat export hint and the enabled Download after a provisional reply render as the page shows them (P2.chat(A).events[4], P4.chat(C).events[3]). First screens are complete in events[0] in 8 of 8. No status_after is stopped or running."
+   },
+   {
+    "severity": "low",
+    "finding": "Remnants unchanged: no placeholders, invented 'Notice: ' and 'Status: ' labels, no disabled state on 'I don't know', persistent browser line (page_driver.cjs:95, 98, 101, 116)."
+   },
+   {
+    "severity": "low",
+    "finding": "Latency is invisible to the participant. The page shows elapsed seconds in the usage line, but a stateless participant does not wait. Wrapper calls took up to 108.3 s (P3.wrapper(C).product_calls[0]); a real owner would experience that, the simulation cannot."
+   }
+  ]
+ },
+ "persona_realism": {
+  "summary": "Somewhat better than v2: personas differ in how much they type and copy. The card now dominates content, and two inventions came from the persona rather than the card.",
+  "evidence": [
+   "Skimmer (P2): only the idea sentence in describe_idea, shortest notes, 'Long list, skimmed' in the shown teach-back, preference 'Shorter and easier to skim'.",
+   "Careful reader (P1): long descriptions copying card lines, opened the comparison (P1.wrapper(A).events[3]), preference reason cites the comparison lists and Developer View.",
+   "Cost-wary (P3): cost raised in nearly every thinking_aloud; preference is about extra work and 'probably free'.",
+   "Button-trier (P4): opened the comparison (P4.wrapper(D).events[3]) and pressed Show a provisional result (P4.chat(C).events[3]); never opened the Developer View.",
+   "Statelessness: P3.wrapper(C) duplicate download; P1.wrapper(A) misremembers which question it declined; P1.chat(B) notes omit the first button press.",
+   "Persona bleed: P3.chat(D) bakery; P4.wrapper(D) 'I live on my own'; P1.chat(B) not knowing the laptop type."
+  ]
+ },
+ "scoring": {
+  "summary": "task_results() gives 40 of 40. Each score is correct by its rules; none needs correcting for the owner's audit. Two flags should be read by content.",
+  "edge_cases": [
+   {
+    "case": "answered_only_i_dont_know keyed on the action, not the words",
+    "detail": "True only for P1.wrapper(A). P1.chat(B) is false because events[2] is a typed 'I don't know ...'; P4.chat(C) is false because events[1] is a typed 'I don't know yet ...'. By content 3 of 8 conditions answered no question substantively. The owner should record these as completed through an unknown.",
+    "in_record": true
+   },
+   {
+    "case": "Duplicate download",
+    "detail": "P3.wrapper(C).events[3] and [4] both downloaded identical briefs (7268 characters). save_brief is true from events[3]; the second download is a stateless repeat and does not change any score.",
+    "in_record": true
+   },
+   {
+    "case": "open_compare as the inspect action",
+    "detail": "inspect_updated_view is satisfied by open_compare in 3 of 4 wrapper conditions (P1.wrapper(A).events[3], P2.wrapper(B).events[4], P4.wrapper(D).events[3]) and by a download in P3.wrapper(C).events[3]. In the chat it is satisfied by an agent call (P2.chat(A).events[4] provisional, P3.chat(D).events[3] I don't know, P4.chat(C).events[3] provisional) or a download (P1.chat(B).events[5]). The chat has no comparison fold, so the wrapper offers an extra inspect-only action. Every one of these has thinking that describes the corrected result, so inspection is supported in 8 of 8, but the counts are not comparable across interfaces.",
+    "in_record": true
+   },
+   {
+    "case": "Inspect after a further agent call",
+    "detail": "In P3.chat(D) the inspect action (events[3], I don't know) replaced the corrected result with a newer one, and the brief saved at events[4] is from that newer result. It still contains the correction (owner_messages and owner_view mention the partner).",
+    "in_record": true
+   },
+   {
+    "case": "save_brief and correct_requirement content",
+    "detail": "Checked: all 8 conditions downloaded after the correction, and every brief contains the correction's key term (members / new folder / members only / partner).",
+    "in_record": "verified ok"
+   },
+   {
+    "case": "Latent: failure then non-Retry action; blank answer revealing the card",
+    "detail": "Unchanged in code (simulate_sessions.py:232, 292); did not occur.",
+    "in_record": false
+   }
+  ],
+  "teach_back_scoring": "There are no ratings. Case facts for each condition are now the card's four lines plus the correction, and the hidden answers draw on them through the notes. Do not credit a hidden answer that restates a card line (for example the cost unknown in cards A and C, or P4.wrapper(D)'s online-registration question) as understanding the page."
+ },
+ "interface_comparison_bias": {
+  "summary": "Chat was preferred 4 of 4 and wrapper calls were about twice as slow. Card and position do not explain the preference in aggregate this time. Page stage and length do, and those are partly interface properties. Speed is a mechanical effect of output length that the simulation cannot turn into an owner experience.",
+  "preference": {
+   "result": "P1 second (chat B), P2 first (chat A), P3 second (chat D), P4 first (chat C). The position splits 2 to 2, and each card appears once in the preferred and once in the other interface, so neither card nor position explains the aggregate. Within each participant the card pair (A/B or C/D) is still confounded with the interface, and persona equals order.",
+   "page_stage_and_length": "All 4 wrapper final pages still show 'One thing that could change the solution' with an unanswered question above the result, because the wrapper enables Download on a provisional result with a question pending. None of the 4 chat final pages shows a question, because the chat enables Download only after a provisional reply that asks nothing. Wrapper final pages are 6.7k-18.8k characters, chat pages 4.3k-5.4k (1.6 to 4.1 times longer).",
+   "reasons": "Page-level in 3 of 4: P1 ('shorter', 'repeated the same points', the comparison lists, 'Developer View'), P2 ('Shorter', 'has a question right at the top', 'acceptance check'), P4 ('long wall of risks and checks'). P3's reason is about the advice ('less like extra work', 'free tools'). P4 also says the wrapper 'made me answer a question before I got a result', which is false for P4.wrapper(D) (a provisional result came with the first call); it reads the final page's layout as the process.",
+   "interface_effect_separable": "The question-above-result layout and the longer structured result are genuine wrapper properties the simulated readers reacted to. Their effect cannot be separated from the serialization (folded-section markers and repeated lists in plain text), the same-family reader, and the fact that the chat page was always judged at a finished stage. The three recent records (chat 4 of 4, 3 of 4, 4 of 4) reuse the same personas, cards and orders, so they are not independent replications."
+  },
+  "speed_and_cost": {
+   "result": "Wrapper 13 calls, mean 49.2 s (median 43.7), mean 7,813 output tokens, mean cost 0.116; chat 18 calls, mean 23.5 s (median 24.4), mean 3,751 output tokens, mean cost 0.065. Both take about 6.3 s per 1,000 output tokens, so the difference is output length (the wrapper's full structured result), not the server or the participant. Per condition the wrapper used fewer calls (3.25 against 4.5, because chat Download needs a provisional reply) and still took longer (mean 160 s against 106 s) and cost more (0.377 against 0.293). The wrapper was slower within every card (A 107.9 s against 92.4 s; B 161.1 against 139.1; C 211.5 against 108.4; D 159.2 against 83.3). The slowest calls were wrapper first calls (P3.wrapper(C) 108.3 s, P4.wrapper(D) 89.5 s).",
+   "confounds": "One run, n of 13 and 18, different personas per cell, different numbers and kinds of calls (first calls are longest), CLI start-up included in elapsed time. The direction agrees with plan 8 (chat about three times cheaper and faster), which is independent evidence that it is an interface property.",
+   "what_it_means": "A product cost observation. No participant mentioned time, and no preference reason cites speed, because simulated participants do not wait."
+  },
+  "other_asymmetries": [
+   "The D027 safeguard exists only in the wrapper (by design, D027 consequences); it did not fire.",
+   "Inspect-only action (open_compare) exists only in the wrapper (see scoring)."
+  ]
+ },
+ "record_integrity": {
+  "summary": "Sound. Provenance pinned and verified, labels consistent, no personal data, calls and events account for each other exactly.",
+  "checks": [
+   {
+    "check": "provenance",
+    "result": "pass",
+    "detail": "git_head dda89ff, git_dirty false, 9 of 9 input_hashes match dda89ff and the working tree; run started 8 s after the commit."
+   },
+   {
+    "check": "labels",
+    "result": "pass",
+    "detail": "kind 'simulated-owner-sessions', decision D025, simulated true, limits 'Simulation only ... no human participant, consent or comprehension evidence.' Each participant has simulated true, persona and behaviour."
+   },
+   {
+    "check": "personal data",
+    "result": "pass",
+    "detail": "No email addresses, local paths, URLs, real names or credentials. Long digit runs are float fractions. The 6 'password' matches are product advice ('a new app would add accounts and passwords for 15 people'). Capitalised words in typed text are ordinary words (Sunday, Apr, Downloads)."
+   },
+   {
+    "check": "product_calls vs events",
+    "result": "pass",
+    "detail": "Sum of agent_calls equals len(product_calls) in every condition (3, 5, 5, 4, 3, 4, 4, 3; 31 in total). server_calls_left falls by one from 6 in each. All 31 have status 200 and usage; none has failure or server_log. Download, open_compare and finish have 0 or no agent_calls. Product cost totals 2.678."
+   },
+   {
+    "check": "participant_calls",
+    "result": "pass",
+    "detail": "71 = 51 Step (equal to the action events) + 16 TeachBack + 4 Preference; cost 0.088. No participant_format_error; the longest condition took 7 steps (MAX_STEPS 12)."
+   },
+   {
+    "check": "missing fields",
+    "result": "gap (low)",
+    "detail": "No Claude Code CLI version, no per-event card_revealed flag or card payload, no raw agent candidate (so the P3.wrapper(C) audience.readers notice cannot be explained), no owner-rating fields. input_tokens (2-16) is not meaningful."
+   }
+  ]
+ },
+ "product_observations_not_validity": [
+  "P3.wrapper(C).events[3]: after the owner's correction, adoption kept 'audience.readers' as 'anyone online' with the notice 'it changed something you confirmed without a new reply from you'. The owner had replied; the agent apparently did not cite the correction turn (t2) for that fact (the saved fact's source_turn_ids are t0 and t1). The kept value fits 'titles public', but the notice reads as wrong to an owner, and P3's shown teach-back lists it as unresolved.",
+  "P4.wrapper(D): the agent handled 'I live on my own' followed by a partner as an explicit limitation instead of picking one silently.",
+  "D027's added item would quote the button text and not say what is unknown (see d026_d027_validity).",
+  "The wrapper's final page keeps an unanswered question above a saveable result; two preference reasons cite it.",
+  "Comparison folds after corrections are large (11/21, 22/26, 24/32, 27/28 removed/added lines); P1's preference reason calls them hard to compare."
+ ],
+ "ranked_issues": [
+  {
+   "rank": 1,
+   "severity": "medium",
+   "issue": "Template v3 turns answering into looking up card lines chosen to match this agent's questions. All 5 substantive typed answers are card lines; 3 of 4 C/D first questions hit the first-view line, and the scheduled reveal then reverses that answer one turn later (P3.wrapper(C), P3.chat(D), P4.wrapper(D)). Card A's correction does not change the recommendation.",
+   "fix_or_caveat": "Caveat: tasks 2 and 3 show that the pages accept and use a typed answer and a correction, not that owners can answer the agent's questions or that corrections arise from reading the result. For a rerun, write card facts from the owner's situation rather than from past agent questions, reveal the change of mind after a fixed number of turns or after a result that reflects the first view, and make card A's correction change the approach."
+  },
+  {
+   "rank": 2,
+   "severity": "medium",
+   "issue": "'Do not make up details' still yields unknowns for everyday facts and on-the-spot decisions (chat app, Mac or Windows, phones and accounts, date format; count need, upload). The deliberate unknown was asked only in card B, so it does not control the unknown path. The scorer misses typed unknowns (1 of 8 by rule, 3 of 8 by content).",
+   "fix_or_caveat": "Caveat: report typed answers, typed unknowns and button unknowns separately. For a rerun, let participants answer persona-consistent everyday facts and make decisions as the persona would, place the deliberate unknown on a topic the agent reliably asks, and score unknowns by content."
+  },
+  {
+   "rank": 3,
+   "severity": "medium",
+   "issue": "D027 and D026 did not fire, so this record validates neither. From the code, a D027 item added after the button would read 'You said you do not know this: “I don't know.”' with no topic in Open decisions (app.js:130, 254; core.py:126, 268); the tests use a richer quote. A typed unknown in the wrapper is not covered by D027.",
+   "fix_or_caveat": "Caveat: the record shows 13 wrapper calls with no stopped step or downgrade, nothing about these safeguards. For the product: include the question text or factLabel(key) in the D027 item, test with the button's quote, and exercise both paths with a double or a targeted run before claiming them."
+  },
+  {
+   "rank": 4,
+   "severity": "medium (interpretation)",
+   "issue": "Chat preferred 4 of 4 with position and card balanced in aggregate. What remains is page stage and length: every wrapper final page shows a pending question above a result 1.6-4.1 times longer, every chat final page is a finished reply. 3 of 4 reasons are page-level; P4's contains a factual misreading.",
+   "fix_or_caveat": "Report it as the simulated readers' impression of the final pages, with the question-above-result layout and length as candidate product findings, not as an interface preference of owners. No T032 claim."
+  },
+  {
+   "rank": 5,
+   "severity": "low-medium",
+   "issue": "Inventions and persona/card mismatches: P4.wrapper(D).events[1] 'I live on my own' (contradicts the correction), P3.chat(D).events[0] bakery, persona 2 (phone only) and persona 1 (tablet) assigned the laptop card B.",
+   "fix_or_caveat": "Caveat when rating P4.wrapper(D) and P3.chat(D). For a rerun, check persona-card consistency or state device facts on the card."
+  },
+  {
+   "rank": 6,
+   "severity": "low-medium (interpretation)",
+   "issue": "Wrapper calls are about twice as slow and 30% costlier per condition, fully explained by output length; the simulation cannot show what waiting 45-110 s does to an owner.",
+   "fix_or_caveat": "Record as a product cost observation consistent with plan 8; do not treat simulated completion as evidence that the latency is acceptable."
+  },
+  {
+   "rank": 7,
+   "severity": "low-medium",
+   "issue": "Statelessness persists: duplicate download (P3.wrapper(C).events[3]-[4]) despite the browser line, and P1.wrapper(A) misrecords which question it declined, which carries into its hidden teach-back.",
+   "fix_or_caveat": "As before: add the outcome to the history entry or ask for notes after the outcome. Read P1.wrapper(A)'s hidden 'backup' answer as a notes error."
+  },
+  {
+   "rank": 8,
+   "severity": "medium (interpretation)",
+   "issue": "Hidden teach-back still measures notes: 8 of 8 cite the Downloads file, 1 of 8 recalls a recommendation, and card lines now arrive through notes as if from the page.",
+   "fix_or_caveat": "Read hidden answers as what the notes held; do not credit card restatements."
+  },
+  {
+   "rank": 9,
+   "severity": "low",
+   "issue": "Scoring asymmetry: the wrapper offers an inspect-only action (open_compare, used in 3 of 4); the chat's inspect is an agent call or a download. Supported by thinking in 8 of 8 but not comparable.",
+   "fix_or_caveat": "Do not compare inspect counts across interfaces."
+  },
+  {
+   "rank": 10,
+   "severity": "low",
+   "issue": "Carried: latent settled() and reveal bugs, no card_revealed flag or raw candidate (now needed to explain P3.wrapper(C)'s notice), complete control map (40 of 40, 0 help), fidelity remnants.",
+   "fix_or_caveat": "Fix before a run expected to have failures; store the raw candidate or adopted notices per call."
+  },
+  {
+   "rank": 11,
+   "severity": "low",
+   "issue": "Design confounds (fixed card pairs, persona = order, n=1 per cell, one run) and the same model family.",
+   "fix_or_caveat": "Stated limits."
+  }
+ ],
+ "verdict": {
+  "short": "Sound enough for the narrow D025 process gate. The owner's audit of this record can meet T011, if it records the caveats in ranked issues 1-4 (card-line answers and a scheduled one-turn reversal, unknowns on everyday facts and the by-content count of 3 of 8, D026 and D027 not exercised, preference driven by page stage and length). Make this v3 record the primary record.",
+  "primary_record": "2026-11-22 v3 (dda89ff) should be primary. It runs the current build, including D026 and D027; it exercises the typed wrapper answer 3 times without failure; most corrections change a stated requirement; it needs no score correction (40 of 40, 31 of 31 calls 200, exact accounting); and its provenance is verified. Cite the 2026-11-22 v2 record (726d903) for the only live D026 downgrade and its unnoticed notice, and the 2026-11-19 record (8d1f78f) for the invalid_output failure and recovery without Retry, which D027 is meant to prevent. Neither earlier record is better overall: 2026-11-19 invented 7 of 8 first answers and v2 answered 6 of 8 conditions only with I don't know.",
+  "detail": "This record fixes the two weaknesses the v2 audits ranked highest for coverage: typed answers, including on the wrapper, and corrections that reverse something the owner said. The price is that answers are card look-ups tuned to the agent, and that the reversal is scheduled one turn after the answer. The unknown path is still driven by card gaps, and neither safeguard fired. The structural weaknesses are unchanged: complete control map, notes-based hidden teach-back, static-page preference, stateless notes and the same model family. Nothing here is evidence of human comprehension or a basis for choosing between the interfaces (T032)."
+ },
+ "limits": [
+  "This is an AI audit. It is not the repository owner's audit and does not itself meet T011.",
+  "I read the record, simulate_sessions.py, page_driver.cjs (relevant lines and hash), core.py prepare() and adopt(), models.py normalized_topic and the State validator lines, app.js rendering of open questions and the I don't know call, template v3, D024-D027, the T038 note, the dda89ff diff, the v2 record's hashes and the previous validity audit. I recomputed the input hashes. I ran `.venv/bin/python -m pytest -q` (340 passed). I made no live model or simulator calls.",
+  "The card reveal was reconstructed from the code and agent_calls; payloads are not stored. The D027 legibility gap is predicted from code, not observed.",
+  "Judgements of which unknowns a real owner would know, and which answers copy card lines, are my reading; another reader could class P1.wrapper(A)'s count question or P2.wrapper(B)'s upload question differently.",
+  "Not-knowing counts in teach-back use my own text pattern and are not strictly comparable with the previous audit's counts.",
+  "I did not render the pages in a browser and did not rate teach-back answers against case facts.",
+  "I am the same model family as the product and the participants."
+ ]
+}

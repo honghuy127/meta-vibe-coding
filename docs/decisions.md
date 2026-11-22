@@ -604,9 +604,10 @@ no model-quality result or actual live UI flow.
   as an open question, but in the 2026-11-22 simulated run it did not. A provisional result
   that lists other open questions but omits the owner's unknown was refused, so the step
   stopped although the wrapper already holds that detail's key and the owner's own words.
-- Choice: adoption adds each missing owner unknown to the open decisions, worded as "You
-  said you do not know this" with the owner's quote, non-blocking, and tells the owner in
-  `review`. Nothing in the added question comes from the agent. A provisional result that
+- Choice: adoption adds each missing owner unknown to the open decisions, non-blocking,
+  worded as the question the owner answered followed by their quote (or the detail's key
+  when no question was asked, since "I don't know." alone does not say what is unknown),
+  and tells the owner in `review`. Nothing in the added question comes from the agent. A provisional result that
   still has no limitations stays not ready to save under D026.
 - Consequences: one more refusal becomes a weakening, as D022 already does for an unlisted
   question. The chat has no such state, so the two interfaces differ here by design (D024).
