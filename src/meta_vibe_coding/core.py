@@ -258,6 +258,16 @@ def adopt(state: State, candidate: Candidate, *, allow_question: bool = True) ->
         elif conflict is not None and (not answered or conflict != latest_turn):
             leave_out("it claims a conflict that your replies do not show")
             question = None
+    listed = {normalized_topic(q.topic) for q in assessment.open_questions}
+    missing_unknowns = [key for key in unknowns if key not in listed]
+    if missing_unknowns:
+        # The owner's own declaration is enough to keep a detail open; nothing here is the agent's (D027).
+        assessment = assessment.model_copy(deep=True)
+        for key in missing_unknowns:
+            assessment.open_questions.append(OpenQuestion(topic=key,
+                text=f"You said you do not know this: “{unknowns[key].quote}”",
+                blocks_recommendation=False, reason="Kept open because you said you do not know it."))
+            notices.append(f"Added “{key}” to the open decisions: you said you do not know it, and the agent did not list it.")
     if assessment.disposition == "provisional" and (not assessment.open_questions or not assessment.limitations):
         # D017: a saved provisional brief carries what it leaves open. Keep the advice, not the label (D026).
         missing = " and ".join(part for part, items in (("open decisions", assessment.open_questions),

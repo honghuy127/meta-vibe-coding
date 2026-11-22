@@ -596,6 +596,22 @@ no model-quality result or actual live UI flow.
   a result that cannot be saved; the owner then sees why and can request it again, at the
   cost of another call. Checked with doubles only.
 
+## D027: Keep each detail the owner does not know open in the wrapper itself
+
+- Date: 2026-11-22; status: accepted; decision owner: repository owner, who chose this
+  option on 2026-11-22. Amends D022's refusal list; D017's state rule is unchanged.
+- Context: the prompt asks the agent to list every detail the owner said they do not know
+  as an open question, but in the 2026-11-22 simulated run it did not. A provisional result
+  that lists other open questions but omits the owner's unknown was refused, so the step
+  stopped although the wrapper already holds that detail's key and the owner's own words.
+- Choice: adoption adds each missing owner unknown to the open decisions, worded as "You
+  said you do not know this" with the owner's quote, non-blocking, and tells the owner in
+  `review`. Nothing in the added question comes from the agent. A provisional result that
+  still has no limitations stays not ready to save under D026.
+- Consequences: one more refusal becomes a weakening, as D022 already does for an unlisted
+  question. The chat has no such state, so the two interfaces differ here by design (D024).
+  Checked with doubles only.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

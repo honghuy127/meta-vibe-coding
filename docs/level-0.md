@@ -391,7 +391,7 @@ not establish population-level usability.
 
 Sessions under [D024](decisions.md#d024-offer-the-compared-chat-workflow-as-a-second-interface-for-owner-sessions)
 compare the wrapper (`/`) and the transcript-only chat (`/chat.html`) within each
-participant, using the [two-interface template](../artifacts/l0-adult-session-template-v2.json):
+participant, using the [two-interface template](../artifacts/l0-adult-session-template-v3.json):
 two fictional idea cards, counterbalanced order, a fresh server per condition, and
 first teach-back answers given with the page hidden. Preference is recorded as
 feedback, not comprehension.

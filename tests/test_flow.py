@@ -504,8 +504,28 @@ def test_a_provisional_result_must_keep_each_owner_unknown_open():
     assert {q["topic"] for q in body["assessment"]["open_questions"]} == {"operations.budget"}
     adopt(state, Candidate.model_validate(body))
     body["assessment"]["open_questions"] = [{"topic": "scope", "text": "Scope is open.", "blocks_recommendation": False, "reason": "Fictional."}]
-    with pytest.raises(ValueError, match="owner does not know"):
-        adopt(state, Candidate.model_validate(body))
+    adopted = adopt(state, Candidate.model_validate(body))
+    added = [q for q in adopted.assessment.open_questions if q.topic == "operations.budget"]
+    assert added and "I don't know the budget." in added[0].text and not added[0].blocks_recommendation
+    assert adopted.assessment.disposition == "provisional"
+    assert any("Added “operations.budget” to the open decisions" in n for n in adopted.review.downgrades)
+    # The state rule itself still holds for anything that reaches validation.
+    payload = adopted.model_dump()
+    payload["assessment"]["open_questions"] = payload["assessment"]["open_questions"][:1]
+    with pytest.raises(ValidationError, match="owner does not know"):
+        State.model_validate(payload)
+
+
+def test_an_owner_unknown_is_added_even_when_the_agent_lists_nothing():
+    state = State(raw_intent="A tool. I don't know the budget.", facts={
+        "goal": {"value": "A tool.", "status": "confirmed", "source_turn_ids": ["t0"]},
+        "operations.budget": {"value": None, "status": "unknown", "source_turn_ids": ["t0"]}},
+        owner_unknowns={"operations.budget": {"source_turn_id": "t0", "quote": "I don't know the budget."}})
+    body = result(state, facts=state.facts, disposition="provisional").model_dump()
+    body["assessment"].update(open_questions=[], limitations=[])
+    adopted = adopt(state, Candidate.model_validate(body))
+    assert [q.topic for q in adopted.assessment.open_questions] == ["operations.budget"]
+    assert adopted.assessment.disposition == "needs_answer", "Still no limitations, so D026 applies"
 
 
 def test_ready_results_are_not_held_to_the_provisional_rule():

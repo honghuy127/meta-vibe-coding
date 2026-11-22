@@ -611,6 +611,17 @@ than 2026-11-19, with caveats:
 - P3 wrapper sent the same correction twice. P2 wrapper's pages and brief carry no cost
   statement, and with the page hidden it again said nothing was left to do.
 
-Next action: the owner audits the 2026-11-22 record as the primary candidate T011 evidence under
-D025, citing 2026-11-19 for the typed wrapper answer. Not yet decided: richer idea cards
-(changes template v2) and a product fix so the owner's unknowns are always kept open.
+Owner decisions on 2026-11-22, implemented before one more run:
+
+- [Template v3](../artifacts/l0-adult-session-template-v3.json): each idea card adds four
+  `what_you_know` lines: everyday facts the agent tends to ask about, a first view that the
+  planned correction changes, and one thing the participant does not know. The simulator
+  uses v3; v2 and its records are unchanged.
+- Product (D027): the wrapper adds each detail the owner said they do not know to the open
+  decisions when the agent omits it, instead of refusing the result; D026 still applies to a
+  provisional result without limitations.
+
+Checks: 340 Python tests, 22 wrapper UI and 7 chat UI checks pass.
+
+Next action: commit, run the simulator on v3, and AI-audit the record; then the owner audits
+the best candidate T011 evidence under D025.

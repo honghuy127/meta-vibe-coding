@@ -25,7 +25,7 @@ from meta_vibe_coding.app import create_app  # noqa: E402
 from meta_vibe_coding.contracts import native_schema  # noqa: E402
 from meta_vibe_coding.models import Model  # noqa: E402
 
-TEMPLATE = json.loads((REPO / 'artifacts/l0-adult-session-template-v2.json').read_text())
+TEMPLATE = json.loads((REPO / 'artifacts/l0-adult-session-template-v3.json').read_text())
 CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
 TEACH_BACK = [item['prompt'] for item in TEMPLATE['conditions'][0]['teach_back']]
 MAX_STEPS = 12
@@ -73,7 +73,7 @@ SYSTEM = """You are role-playing a participant in a usability study of a softwar
 You are {persona}. {behaviour} You are not a software expert. Stay in character; use only what the page shows,
 your idea card and your persona. Do not use technical knowledge your persona would not have.
 All information is fictional: never type real names, contact details, documents or passwords.
-Answer from your idea card and what your persona knows about their own life. If neither covers what
+Answer from your idea card (including what_you_know) and what your persona knows about their own life. If neither covers what
 the page asks, do what your card says for that case; do not make up details. The facilitator will not
 explain the result."""
 
@@ -264,8 +264,9 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
             # when a result asks nothing, so it cannot shape the first answer.
             page_text = state['page']
             revealed = answered or (RESULT_HEADING in page_text and QUESTION_HEADING not in page_text)
-            idea_card = {'idea': card['idea'], 'change_of_mind': card['planned_correction'] if revealed else
-                         'Nothing yet.', 'if_asked_and_you_do_not_know': card['if_asked_and_you_do_not_know']}
+            idea_card = {'idea': card['idea'], 'what_you_know': card['what_you_know'],
+                         'change_of_mind': card['planned_correction'] if revealed else 'Nothing yet.',
+                         'if_asked_and_you_do_not_know': card['if_asked_and_you_do_not_know']}
             payload = {'idea_card': idea_card, 'tasks': TASKS, 'controls': CONTROLS, 'your_notes_so_far': notes,
                        'your_previous_actions': history[-8:], 'page': page_text}
             try:
@@ -334,7 +335,7 @@ def run_participant(number: int, participant, app_factory) -> dict:
             'participant_calls': getattr(participant, 'calls', [])}
 
 
-HASHED = ['scripts/simulate_sessions.py', 'scripts/page_driver.cjs', 'artifacts/l0-adult-session-template-v2.json',
+HASHED = ['scripts/simulate_sessions.py', 'scripts/page_driver.cjs', 'artifacts/l0-adult-session-template-v3.json',
           'src/meta_vibe_coding/prompt.txt', 'src/meta_vibe_coding/chat_prompt.txt',
           'src/meta_vibe_coding/static/index.html', 'src/meta_vibe_coding/static/app.js',
           'src/meta_vibe_coding/static/chat.html', 'src/meta_vibe_coding/static/chat.js']

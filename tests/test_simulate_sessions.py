@@ -55,6 +55,7 @@ class ScriptedParticipant:
         assert 'available_actions' not in payload and 'download' not in payload['tasks'], 'Tasks never name controls'
         done = [h['action'] for h in previous]
         assert payload['idea_card']['if_asked_and_you_do_not_know'] == 'Say you do not know.', 'The card says what to do when unsure'
+        assert len(payload['idea_card']['what_you_know']) == 4, 'The card gives facts to answer from'
         if 'answer' not in done:
             assert payload['idea_card']['change_of_mind'] == 'Nothing yet.', 'The change of mind must not shape the first answer'
         last = previous[-1] if previous else {}
