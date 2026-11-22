@@ -1,0 +1,366 @@
+{
+ "kind": "independent-validity-audit",
+ "audits": "artifacts/2026-11-22-simulated-owner-sessions.json",
+ "run_git_head": "726d903bcbf44a498474badacc1bf28349f86a3c",
+ "reviewer": "Independent AI auditor (Claude), read-only; not the repository owner's audit",
+ "simulated": true,
+ "event_index_convention": "P<n>.<interface>(<card>).events[i] = participants[n-1].conditions[k].events[i], 0-based, as stored in the record. Line numbers refer to files at 726d903, which match the working tree.",
+ "previous_issues_recheck": {
+  "source": "artifacts/2026-11-19-simulated-owner-sessions-ai-audit-validity.json ranked_issues 1-11, against commit 726d903 (git show 726d903; docs/work-board.md T038 note, 'Fixes on 2026-11-22'). That commit changed adoption (D026, core.py:261-267), the idea card payload (simulate_sessions.py:267-268) and SYSTEM (simulate_sessions.py:76-78). Between 8d1f78f and 726d903, page_driver.cjs, app.js, chat.js, index.html, chat.html, both prompts and template v2 are unchanged (git diff --stat 8d1f78f 726d903).",
+  "input_hashes_check": "All 9 input_hashes in the record equal SHA-256 of `git show 726d903:<path>` and of the working tree (18 of 18 match). The commit time is 2026-11-22T12:42:23Z, the run started at 12:42:33Z and finished at 12:59:57Z. git_dirty is false. The record itself is untracked and excluded by --untracked-files=no (simulate_sessions.py:362).",
+  "items": [
+   {
+    "rank": 1,
+    "issue": "False negative: settled() accepts only Retry after a failure, so an answer that failed and was assessed by a later non-Retry call scores False.",
+    "status": "not fixed (latent)",
+    "evidence": "settled() is unchanged (simulate_sessions.py:227-236; line 232 still returns None for any non-Retry action after the start). No agent call failed in this record (30 of 30 product_calls have status 200 and usage, none has `failure` or `server_log`), so the bug did not fire. The D026 downgrade in P3.wrapper(C) returned status_after 'finished', so settled() treated it as a success, which is correct.",
+    "residual": "The bug will return on the next failure. The fix suggested in the previous audit still applies."
+   },
+   {
+    "rank": 2,
+    "issue": "Template deviation: the card's 'Say you do not know.' was never passed, and SYSTEM invited plausible invention.",
+    "status": "fixed, with an overshoot (see new issue 1)",
+    "evidence": "simulate_sessions.py:267-268 now passes if_asked_and_you_do_not_know in idea_card. SYSTEM (76-78) says 'Answer from your idea card and what your persona knows about their own life ... do not make up details'. tests/test_simulate_sessions.py:57 asserts the field. In the 2026-11-19 record 7 of 8 first answers were typed and invented facts. Here the first reply to the page's first question is i_dont_know in 7 of 8 conditions. The only typed first answer, P1.chat(B).events[1] ('The receipts are printed by the shops, not handwritten. I do not know whether my scans are JPG or PDF files.'), is a partial answer that reads printed shop receipts from general knowledge and declines the rest. None of the 8 first answers invents a fact about the owner's situation.",
+    "residual": "Invention persists in describe_idea, in small ways: P1.chat(B).events[0] adds 'names like \"scan0042\"' and 'I scan my receipts'; P4.wrapper(D).events[0] says 'our appliances' (the card says 'my household appliances'). 'fictional' is still pasted into the idea in P1.wrapper(A).events[0] and P3.wrapper(C).events[0]."
+   },
+   {
+    "rank": 3,
+    "issue": "The card reveal sets when the correction happens.",
+    "status": "not fixed (stated as not changed in the T038 note)",
+    "evidence": "In 8 of 8 conditions the correction is events[2], the first turn after the first answer or i_dont_know revealed the card (simulate_sessions.py:266, 291). In 7 of 8 a question was open on the page at events[2] and the participant corrected instead of answering it. In P3.wrapper(C).events[2] the page showed the D026 'not ready to save' result, and the correction (scheduled by the card) masked the D026 recovery path (see d026_validity). Corrections copy the card verbatim in 7 of 8 conditions and near-verbatim in P4.chat(C).events[2], against 5 verbatim and 2 near-verbatim before.",
+    "residual": "correct_requirement still shows that the correction box works when an owner is told to use it."
+   },
+   {
+    "rank": 4,
+    "issue": "The preference judges two static final pages with different content.",
+    "status": "not fixed (stated as not changed)",
+    "evidence": "simulate_sessions.py:327-330 is unchanged. Chat was preferred by P1 (second), P2 (first) and P3 (second); the wrapper by P4 (second). The preferred page came second in 3 of 4. Reasons still mix the page with the advice and the idea. P3 compares upkeep and cost content ('managing who gets access, removing people who leave'). P4 judges the plan ('one shared folder for photos and one shared list'). P2 says the wrapper page 'asked me about file types and laptop details I can't answer', which is the content of card B's open decisions. Wrapper final pages are 6.7-14.7k characters and chat final pages 4.2-5.0k. No Developer View was left open this time, so the P4 factual error from the last record does not recur.",
+    "residual": "Report it as an impression of which final page reads more easily, not as an interface preference."
+   },
+   {
+    "rank": 5,
+    "issue": "The hidden teach-back measures notes, not memory; the browser download line feeds it.",
+    "status": "not fixed",
+    "evidence": "The browser line is still added to history (simulate_sessions.py:296) and to every later view (page_driver.cjs:116). The hidden answer to 'What must you maintain or recover?' cites engineering-brief.json in Downloads in 8 of 8 conditions (6 of 8 before). The hidden answer to 'What is recommended, and why?' recalls the recommendation only in P3.chat(D) ('a shared cloud folder plus a shared spreadsheet'); the other 7 restate the idea or say they did not note it. Hidden answers that say 'don't know', 'not sure' or similar: 27 of 40 (22 of 40 in the 2026-11-19 record). Page-shown answers: 11 of 40 (13 of 40 before). The new rule therefore did not raise not-knowing when the page is shown.",
+    "residual": "When rating, read hidden answers as what the notes held."
+   },
+   {
+    "rank": 6,
+    "issue": "The CONTROLS glossary plus the action enum is a complete control map.",
+    "status": "not fixed (stated as not changed)",
+    "evidence": "CONTROLS (simulate_sessions.py:91-102) and the Step enum (52-57) are unchanged. In 8 of 8 conditions describe_idea, answer_question, correct_requirement, inspect_updated_view and save_brief are all True (40 of 40), with help_requests 0 and actions_with_no_effect 0. The glossary line 'i_dont_know: press I don't know' now also lines up with the card's new rule; see new issue 1."
+   },
+   {
+    "rank": 7,
+    "issue": "The failed agent call has no usage.",
+    "status": "not fixed (not exercised)",
+    "evidence": "app.py:91-96 still replies without usage when adoption or validation fails. No call failed in this record. The D026 downgrade is a successful adoption, so P3.wrapper(C).product_calls[1] has usage (13.0 s, cost 0.0380). Product cost totals 1.801 over 30 calls; participant cost 0.075 over 68 calls."
+   },
+   {
+    "rank": 8,
+    "issue": "The card reveal is not recorded for each event; a blank answer would reveal the card.",
+    "status": "not fixed",
+    "evidence": "simulate_sessions.py:291 still sets `answered` on any non-refused UNLOCKS_CARD action, without checking agent_calls. No card_revealed field or stored payload exists. I reconstructed the reveal from the code: every first answer or i_dont_know (events[1]) had agent_calls 1, so the card showed 'Nothing yet.' at events[0] and [1] and the change of mind from events[2] in 8 of 8. No first answer contains the correction. Thinking confirms it: P1.wrapper(A).events[1] notes 'Change of mind: card says nothing yet'; P3.chat(D).events[2] 'My notes said the change was \"Nothing yet,\" but the card is the authority'."
+   },
+   {
+    "rank": 9,
+    "issue": "Persona realism only partly improved.",
+    "status": "partly fixed (not targeted by 726d903)",
+    "evidence": "Wrapper sequences: P1.wrapper(A) and P4.wrapper(D) are describe_idea, i_dont_know, correct, download, finish. P2.wrapper(B) adds open_compare. P3.wrapper(C) re-sends its correction (new issue 4). The button-trier (P4) no longer opens the Developer View, and the careful reader (P1) never unfolds anything. P3 still raises cost in every action turn (for example P3.wrapper(C).events[1-5]). The skimmer (P2) keeps short notes and says 'I skimmed' in the hidden teach-back. Participants misattribute the tasks to the card: P1.wrapper(A).events[3] 'My card says the next step is to save the brief'; P1.chat(B).events[3] 'my card says I have already answered one question'."
+   },
+   {
+    "rank": 10,
+    "issue": "Fidelity remnants: placeholders, invented 'Notice:'/'Status:' labels, 'I don't know' disabled state, browser line.",
+    "status": "not fixed",
+    "evidence": "page_driver.cjs is byte-identical to 8d1f78f (hash match). Labels at page_driver.cjs:95 and 98; '[Button: I don't know]' without a disabled state at 101; browser line at 116. Placeholders at index.html:8 and 18 and chat.html:8 and 18 are still not shown. P2.chat(A).events[5] downloaded again although the page it saw already showed the browser line, so the line did not prevent repetition."
+   },
+   {
+    "rank": 11,
+    "issue": "Design confounds (fixed card order, persona = order, n=1 per cell, one stochastic run) and the same model family.",
+    "status": "not fixed (stated limit)",
+    "evidence": "Template v2 counterbalancing is unchanged. The product is claude-sonnet-5-5 and the participants claude-haiku-5-5 (record header)."
+   }
+  ],
+  "summary": "Of the 11 prior issues: 1 fixed with an overshoot (2), 1 partly fixed (9), 4 not fixed and stated as unchanged or as limits (3, 4, 6, 11), 4 not fixed (5, 8, 10, and 7, which was not exercised) and 1 latent (1). Only issue 2 was targeted by 726d903 besides D026."
+ },
+ "fidelity": {
+  "summary": "The driver and pages are unchanged since 8d1f78f, so the earlier findings stand. The new D026 state renders as the page controller shows it.",
+  "findings": [
+   {
+    "severity": "ok",
+    "finding": "The D026 result renders faithfully in P3.wrapper(C).events[2].page_seen: the '[needs answer]' label, the two-word advice, the notice under 'Check these: the agent's updates that were not accepted as given', '[Folded section: Compare with the last result (27 removed or reworded, 3 added)]', '[Button: Download brief (disabled)]' with 'To save a brief, press “Show a provisional result”.', and '[Button: Show a provisional result]' under the idea. The first screen (retention and allowance notices, storage notice, footer) is complete in events[0] in 8 of 8 conditions. No status_after is 'running' or 'stopped'."
+   },
+   {
+    "severity": "low",
+    "finding": "The earlier remnants are unchanged: no placeholders, the invented 'Notice: ' and 'Status: ' labels, no disabled state on 'I don't know', and the browser line kept in every later view (page_driver.cjs:95, 98, 101, 116)."
+   },
+   {
+    "severity": "low",
+    "finding": "The wrapper page never shows the owner's own replies after they are sent; only the idea and the agent's reading of them appear. A stateless participant who writes notes before seeing the outcome can therefore miss that its correction landed, which is what happened in P3.wrapper(C).events[3] (new issue 4). This is faithful to the page, so it is a product observation more than a driver defect."
+   }
+  ]
+ },
+ "leakage_and_bias": {
+  "summary": "The new wording removed the invented first answers, and no first answer leaks the change of mind. It also swung first answers from typed facts to the I don't know button. Taking each question in turn, the swing is justified under the rules: no question was answered by the card, only one was partly answerable from the persona, and three of the questions target the withheld change of mind. But the swing changes what 'Answer a consequential question' measures and leaves the wrapper's typed-answer path unexercised.",
+  "answered_only_i_dont_know_review": [
+   {
+    "condition": "P1.wrapper(A)",
+    "event": "events[1]",
+    "question": "How do you and the group message each other today ..., and does everyone in the group use it?",
+    "answerable": "partly, from the persona",
+    "judgement": "Mild overcorrection. The card is silent, but the persona 'uses email and a tablet', so 'I use email; I don't know whether everyone does' would follow the rules. The thinking misquotes the card: 'My card says to press \"I don't know\"'. The card says 'Say you do not know.'"
+   },
+   {
+    "condition": "P2.chat(A)",
+    "event": "events[1]",
+    "question": "How do your runners already communicate with each other today ..., and does everyone already use it?",
+    "answerable": "no",
+    "judgement": "Justified. The persona 'uses only a phone' says nothing about the group's channel. The typed text 'I don't know.' is ignored because i_dont_know is not a typed action (simulate_sessions.py:103)."
+   },
+   {
+    "condition": "P2.wrapper(B)",
+    "event": "events[1]",
+    "question": "Roughly how many receipts are in the folder now, and how often do you add new ones?",
+    "answerable": "no",
+    "judgement": "Justified by the card and persona, although a real owner would know roughly. The cause is card sparseness, not the wording."
+   },
+   {
+    "condition": "P3.wrapper(C)",
+    "event": "events[1]",
+    "question": "Should the list be visible to anyone on the internet, only to people with a link, or only to club members you've invited? And will opinions show members' names?",
+    "answerable": "no; the first part is the withheld change of mind",
+    "judgement": "Justified by design. The card idea ('so new members can browse it') only hints at the audience. The answer arrives one turn later as the 'change of mind', which the participant frames as resolving its unknown: 'I said I did not know who can see things, so I'm changing that now' (events[2])."
+   },
+   {
+    "condition": "P3.chat(D)",
+    "event": "events[1] and events[3]",
+    "question": "events[1]: paper or digital, and who besides you needs to find them? events[3]: which phones and cloud services do you and your partner use?",
+    "answerable": "no; the second part of events[1] is the withheld change of mind",
+    "judgement": "Justified. The participant's own describe_idea said 'warranty papers', which might have allowed a partial 'mostly paper', but the card says 'documents'. events[3] came after the correction and unlocked Download; it was not the first answer."
+   },
+   {
+    "condition": "P4.wrapper(D)",
+    "event": "events[1]",
+    "question": "When something breaks, who besides you might need to find these records, for example a partner or family member ...?",
+    "answerable": "no; it is the withheld change of mind",
+    "judgement": "Justified by design, unrealistic as behaviour. An owner whose partner needs access would know it when asked. The participant pressed I don't know and then supplied the partner at events[2]."
+   },
+   {
+    "condition": "P1.chat(B) and P4.chat(C) (false)",
+    "event": "P1.chat(B).events[1]; P4.chat(C).events[1] and [3]",
+    "question": "File type and printed text; who can edit; whether prospective members see comments",
+    "answerable": "partly",
+    "judgement": "P1.chat(B).events[1] is the best rule-following answer in the record: it answers the part it can and declines the rest. P4.chat(C).events[1] is a justified i_dont_know, and P4.chat(C).events[3] is a typed answer derived from the correction, not invented."
+   }
+  ],
+  "findings": [
+   {
+    "severity": "ok",
+    "finding": "No change-of-mind leak before the first answer in 8 of 8 conditions (previous_issues_recheck item 8). No first answer invents facts about the owner's situation."
+   },
+   {
+    "severity": "medium",
+    "finding": "Over-steering is through the sparse cards rather than the wording. The cards give the idea and nothing else, so under 'do not make up details' almost every agent question is unanswerable. Three cues line up: the card's 'Say you do not know.', the glossary's 'i_dont_know: press I don't know' (simulate_sessions.py:94) and task 2's 'Answer at least one question'. Together they make the button the cheapest way to complete task 2. Only 1 of 8 first replies was a partial typed answer, and the wrapper received no typed answer in any condition (0 of 4); the chat received 2 (P1.chat(B).events[1] and P4.chat(C).events[3]). In the 2026-11-19 record the split was the reverse (7 typed first answers, 1 i_dont_know)."
+   },
+   {
+    "severity": "medium (interface comparison)",
+    "finding": "The swing biases what the interfaces are compared on. Wrapper conditions exercise only the unknown path, where the wrapper already shows a provisional result with Download enabled beside its first question (P3.wrapper(C).events[1], P1.wrapper(A).events[1]). Chat conditions need a further provisional or i_dont_know call to unlock Download (P1.chat(B).events[3], P2.chat(A).events[3], P3.chat(D).events[3], P4.chat(C).events[4]). The wrapper's typed-answer path, where the 2026-11-19 invalid_output failure happened, was not re-tested. P4's preference reason for the wrapper cites exactly this path: 'asked one question I could answer with \"I don't know\" and still get a result'."
+   },
+   {
+    "severity": "low-medium (teach-back)",
+    "finding": "The participant's own unknown is now an easy, correct answer to 'What is your next action or unresolved decision?' (hidden: P1.wrapper(A), P1.chat(B), P4.chat(C); shown: P2.chat(A), P4.chat(C)). The answers to 'Who can access which information?' rest only on the card's correction where the access question got I don't know. With the page shown, not-knowing did not rise (11 of 40 against 13 of 40). Hidden not-knowing rose from 22 to 27 of 40, which also reflects the hidden prompt's own 'Say so if you do not know' (simulate_sessions.py:302)."
+   },
+   {
+    "severity": "medium",
+    "finding": "The card reveal still sets the correction's timing (8 of 8 at events[2]). In cards C and D the correction supplies the very fact the agent asked about at events[1] (P3.wrapper(C), P3.chat(D), P4.wrapper(D)), so these tasks test 'an unknown later settled', not 'a stated requirement corrected'. Cards A and B do change a stated requirement."
+   }
+  ]
+ },
+ "d026_validity": {
+  "summary": "D026 fired once, in P3.wrapper(C), along the intended code path. No saved brief lacks open questions or limitations. The agent's empty provisional result after the owner's I don't know is a compliance failure against an existing prompt rule, not a missing rule. The record shows that D026 prevents a stopped step. It does not show that an owner understands or recovers from the downgrade, because the participant corrected immediately and never mentioned the notice. D026 also covers only one of the two provisional refusals.",
+  "path": [
+   "P3.wrapper(C).events[1]: i_dont_know on the visibility question. prepare() (core.py:118-125) records the topic fact as unknown with 'The owner does not know yet.' and adds owner_unknowns. The page at events[1] had shown a full provisional result with '[Button: Download brief]' enabled.",
+   "P3.wrapper(C).product_calls[1]: status 200, usage (13.0 s, 2122 output tokens), server_calls_left 5, no failure and no server_log. The agent returned provisional with no open questions and no limitations, against prompt.txt:69-71 ('A provisional result lists its open questions and limitations. Every fact the owner said they do not know appears in open_questions with the fact key as its topic.').",
+   "core.py:261-267 changed the disposition to needs_answer and added the notice 'Marked this result as not ready to save: the agent called it provisional but listed no open decisions and limitations, which a saved brief must carry.' For needs_answer, the State validator's provisional checks (models.py:182-188) do not apply, so adoption succeeded.",
+   "P3.wrapper(C).events[2].page_seen: '[needs answer]', no '## One thing that could change the solution' section, advice reduced to 'Shared spreadsheet.' / 'Simple.' / 'Low-stakes content.', 'access visibility: unknown — The owner does not know yet.' only under Assumptions and unknowns, the notice, 'Compare with the last result (27 removed or reworded, 3 added)', Download disabled and the export hint. This is the only occurrence of 'not ready to save' in the record.",
+   "P3.wrapper(C).events[2]: the participant sent the card's correction. Its thinking ('I said I did not know who can see things, so I'm changing that now ...') does not mention the notice, the disabled Download or the empty advice. product_calls[2] returned a full provisional result (events[3].page_seen) whose open decisions include the remaining unknowns."
+  ],
+  "saved_briefs_check": "All 8 conditions downloaded a brief, and all 8 contain the correction text. The 4 wrapper briefs are provisional with non-empty open_questions and limitations: P1.wrapper(A) 3 open questions/5 limitations (including the owner unknown group.current_channel), P2.wrapper(B) 2/5 (including receipts.count_per_batch), P3.wrapper(C) 2/3 (editing.who_updates, content.member_opinions; the visibility unknown was settled by the correction), P4.wrapper(D) 1/3. The 4 chat briefs (chat-brief-1) are provisional and list the owner's unknown among their open questions, for example P2.chat(A) 'What channel does the group use today? (owner does not know; not to be re-asked)'. The chat schema has no limitations field and D017 does not govern it.",
+  "product_prompt_question": "The instruction exists (prompt.txt:26-27 and 69-71), so this is not a missing instruction. The agent ignored it once in 13 wrapper calls here, and once in the 2026-11-19 run (that time after a typed answer). The candidate was also degenerate, with two-word bullets, after a call that had produced a full result. Without the raw output I cannot tell whether the agent misread 'I don't know' as a reason to drop content. A deterministic fix would be more robust than the prompt: before the D026 check, append each owner unknown missing from open_questions, as core.py:238-246 already does for an unasked question. That would have kept the result provisional and saveable. The limitations gap cannot be filled deterministically.",
+  "odd_observations": [
+   "The owner's I don't know turned a saveable provisional result (events[1], Download enabled) into an unsaveable needs_answer result (events[2], Download disabled). The label says 'needs answer', but the page shows no question to answer. The owner's only routes are 'Show a provisional result' or a correction.",
+   "The notice sits under the technical heading 'Check these: the agent's updates that were not accepted as given'. The participant did not mention it, so its legibility is untested.",
+   "D026's recovery path ('Show a provisional result can ask again') was not exercised. The card reveal, triggered by the same i_dont_know, sent the participant to correct instead.",
+   "D026 covers only the empty case. A provisional result that has some open questions and limitations but omits an owner unknown is still refused by models.py:187-188, as tests/test_flow.py:498-508 asserts. That gives invalid_output and a stopped step, the class of failure D026 was meant to soften.",
+   "The same correction was sent twice in a row (P3.wrapper(C).events[2] and [3], identical text). See new issue 4."
+  ]
+ },
+ "persona_realism": {
+  "summary": "Similar to the last record. Personas differ more in style than in action, and the new rule made all four personas equally inclined to not know.",
+  "evidence": [
+   "In 7 of 8 conditions all four personas pressed I don't know on the first question, whatever their trait. Only the careful reader (P1.chat(B)) gave a partial typed answer.",
+   "Cost worry: P3 raises cost or extra work in every action turn in both conditions, and in the finish text of P3.wrapper(C).events[5] ('I did not see any cost figures on the page').",
+   "Skimming: P2's notes are the shortest. P2's hidden teach-back says 'I only skimmed the provisional result'. P2 downloaded twice (P2.chat(A).events[4-5]).",
+   "Trying buttons: P4 did not open the Developer View in either condition this time. The careful reader (P1) never opened a folded section. P2 opened the comparison (P2.wrapper(B).events[3]).",
+   "Card copying: 7 of 8 corrections are verbatim. Describe_idea copies the card verbatim in P1.wrapper(A), P2.wrapper(B) and P3.wrapper(C), with small embellishments elsewhere.",
+   "Statelessness shows: P3.wrapper(C) re-sent a correction that had already landed; P2.chat(A) downloaded again after the page showed the saved file."
+  ]
+ },
+ "scoring": {
+  "summary": "task_results() gives 40 of 40 tasks True. Every score is correct by its rules, and none needs a correction for the owner's audit. Two scores rest on weak evidence.",
+  "edge_cases": [
+   {
+    "case": "answered_only_i_dont_know true in 6 of 8",
+    "detail": "True for P1.wrapper(A), P2.chat(A), P2.wrapper(B), P3.wrapper(C), P3.chat(D) and P4.wrapper(D). False for P1.chat(B) (typed at events[1]) and P4.chat(C) (typed at events[3], after the correction). The owner should record 'Answer a consequential question' as completed through 'I don't know' in those 6, which the template allows ('Say you do not know'), and note that a typed answer was not exercised.",
+    "in_record": true
+   },
+   {
+    "case": "inspect_updated_view credited by an action showing the update was not perceived",
+    "detail": "In P3.wrapper(C), inspect is satisfied by the re-sent correction at events[3], whose thinking says 'The page still shows the old result'. events[4] does describe the update ('The updated result now shows a public list of titles with comments kept in a separate members-only file'), so the owner can confirm inspection there.",
+    "in_record": true
+   },
+   {
+    "case": "inspect_updated_view satisfied by a download",
+    "detail": "In P1.wrapper(A).events[3] and P4.wrapper(D).events[3], the only action after the correction is download. Both thinking texts describe the updated result ('the tool advice now says only invited or approved people should see the location'; 'The result now covers my partner adding from their own phone'), so inspection is supported.",
+    "in_record": true
+   },
+   {
+    "case": "D026 downgrade scored as settled",
+    "detail": "status_after is 'finished' at P3.wrapper(C).events[1], so settled() counts the i_dont_know as answered although the result was downgraded. That is correct for the task (the reply reached the agent and the page updated), but answer_question does not show that a saveable result followed.",
+    "in_record": true
+   },
+   {
+    "case": "save_brief and correct_requirement content",
+    "detail": "Checked by hand: all 8 downloaded briefs contain the correction text and were taken after the corrected result. P2.chat(A) has two downloads; both are the same brief.",
+    "in_record": "verified ok"
+   },
+   {
+    "case": "Latent: failure then non-Retry action, blank answer revealing the card",
+    "detail": "Both are unchanged in code (simulate_sessions.py:232, 291) and did not occur.",
+    "in_record": false
+   }
+  ],
+  "teach_back_scoring": "There are no ratings. With few invented facts, the case facts for each condition are now mostly the card plus the participant's unknowns. 'I don't know' is a correct answer to 'What costs are still unknown?' and often to 'unresolved decision'. Do not credit an unknown as understanding the result. Hidden answers are what the notes held."
+ },
+ "record_integrity": {
+  "summary": "Sound. Provenance is pinned and verified, labels are consistent, there is no personal data, and calls and events account for each other exactly.",
+  "checks": [
+   {
+    "check": "provenance",
+    "result": "pass",
+    "detail": "git_head 726d903, git_dirty false, and 9 of 9 input_hashes match both 726d903 and the working tree. The run started 10 s after the commit. The hashes do not cover core.py and models.py, where D026 lives, but a clean tree at that HEAD does."
+   },
+   {
+    "check": "labels",
+    "result": "pass",
+    "detail": "kind 'simulated-owner-sessions', decision D025, simulated true, limits 'Simulation only ... no human participant, consent or comprehension evidence.' Each participant has simulated true, persona and behaviour."
+   },
+   {
+    "check": "personal data",
+    "result": "pass",
+    "detail": "There are no email addresses, local paths, real names or credentials. Long digit runs are floats or the dates 2026-11-22 and 2025-03-04. The 4 'password' matches are product advice ('Sharing a single password makes recovery and removal harder')."
+   },
+   {
+    "check": "product_calls vs events",
+    "result": "pass",
+    "detail": "Every describe_idea, answer, i_dont_know, correct and provisional event has agent_calls 1; download and open_compare have 0. len(product_calls) equals the sum of agent_calls in every condition (3, 4, 4, 3, 4, 4, 5, 3; 30 in total). server_calls_left falls by one from 6 in each. All 30 calls have status 200 and usage, and none has failure or server_log. Total product cost is 1.801."
+   },
+   {
+    "check": "participant_calls",
+    "result": "pass",
+    "detail": "68 = 48 Step (equal to the action events) + 16 TeachBack + 4 Preference. There are no participant_format_error events, and the longest condition took 7 steps (MAX_STEPS 12)."
+   },
+   {
+    "check": "missing fields",
+    "result": "gap (low)",
+    "detail": "There is no Claude Code CLI version, no per-event card_revealed flag or payload, no raw agent candidate (so the D026 candidate is known only from the page and the notice), and no owner-rating fields. input_tokens (2-10) is still not meaningful."
+   }
+  ]
+ },
+ "product_observations_not_validity": [
+  "D026 replaced a full, saveable provisional result with a two-line needs_answer result after the owner said I don't know (P3.wrapper(C).events[1-2]). The page then showed '[needs answer]' with no question.",
+  "The agent omitted an owner unknown from a provisional result in 1 of 13 wrapper calls, against an explicit prompt rule. Adding owner unknowns to open_questions deterministically would cover both this case and the still-refused partial case (models.py:187-188).",
+  "An identical consecutive correction was accepted and charged without notice (P3.wrapper(C).product_calls[3]). The result barely changed, and the comparison fold disappeared at events[4].",
+  "The export hint was followed in 3 of 4 chat conditions through provisional, and in P3.chat(D) through I don't know. No participant asked the facilitator."
+ ],
+ "ranked_issues": [
+  {
+   "rank": 1,
+   "severity": "medium",
+   "issue": "The fix for invented answers overshot into near-universal 'I don't know'. 7 of 8 first replies are the button, 6 of 8 conditions answered only with it, and the wrapper received 0 typed answers. Taking each question in turn, the button was justified (one mild persona case, P1.wrapper(A)). The cause is cards that carry no facts, together with a rule that matches a button label. 'Answer a consequential question' now mostly measures pressing a button, and the wrapper's typed-answer path (the 2026-11-19 failure) is untested.",
+   "fix_or_caveat": "Caveat in the owner's audit: record the task as completed through 'I don't know' in 6 conditions, and state that typed answers were exercised only in chat. For a rerun: give each card 2-3 owner facts that likely questions can draw on (channel, volume, paper or digital), keep 'Say you do not know' for the rest, and report typed and unknown answers separately. Optionally tell participants to answer the parts they can."
+  },
+  {
+   "rank": 2,
+   "severity": "medium",
+   "issue": "D026 was exercised but only half validated. It prevented a stopped step, and no saved brief lacks open questions or limitations. But the participant never noticed the notice or the disabled Download, the recovery path was not used, and the page showed '[needs answer]' with no question. D026 also leaves the partial case (owner unknown missing from non-empty open questions) refused.",
+   "fix_or_caveat": "Caveat: the record shows D026 keeps the session moving, not that an owner understands it. The owner's D026 review should consider appending owner unknowns to open_questions before the check (core.py:238-246 pattern), which would have kept this result saveable, and covering the models.py:187-188 case."
+  },
+  {
+   "rank": 3,
+   "severity": "medium",
+   "issue": "The card reveal still schedules the correction (8 of 8 at events[2]). For cards C and D the 'change of mind' supplies the fact the agent had just asked about and the participant had declined, so it tests an unknown later settled, not a stated requirement corrected. Here it also masked the D026 recovery path.",
+   "fix_or_caveat": "State the limit. For a rerun: reveal the change of mind after the first result that follows an answer and asks nothing new, or after a fixed number of turns; and make the C and D corrections change something the owner stated."
+  },
+  {
+   "rank": 4,
+   "severity": "low-medium",
+   "issue": "The stateless participant re-sent a correction that had landed (P3.wrapper(C).events[2-3]). The notes it wrote before acting said 'Task 3 now', and its thinking said 'The page still shows the old result'. That cost one agent call, and the inspect score rests on that action.",
+   "fix_or_caveat": "Confirm inspection from events[4] thinking. For a rerun: add the outcome to the history entry (for example the assessment counter or 'the page changed'), or ask for notes after the outcome is shown."
+  },
+  {
+   "rank": 5,
+   "severity": "medium (interpretation)",
+   "issue": "Preference unchanged in design. Chat was preferred 3 of 4, the second page 3 of 4. The reasons mix page and content, and P4's reason for the wrapper cites the I don't know path that issue 1 inflates.",
+   "fix_or_caveat": "Report it as an impression of the final pages, not an interface preference, as before."
+  },
+  {
+   "rank": 6,
+   "severity": "medium (interpretation)",
+   "issue": "The hidden teach-back still measures notes. 8 of 8 hidden 'maintain or recover' answers cite the Downloads file, and 1 of 8 hidden answers recalls the recommendation.",
+   "fix_or_caveat": "As before: read hidden answers as what the notes held; optionally drop or label the browser line in history."
+  },
+  {
+   "rank": 7,
+   "severity": "low-medium",
+   "issue": "The control map makes completion near-certain (40 of 40 tasks, 0 help, 0 no-effect actions).",
+   "fix_or_caveat": "Keep the caveat that completion shows the page allowed the step."
+  },
+  {
+   "rank": 8,
+   "severity": "low",
+   "issue": "Latent scorer and reveal bugs (settled() after a failure; a blank answer reveals the card), and no per-event reveal flag or raw agent candidate.",
+   "fix_or_caveat": "Fix before a run expected to have failures. Store card_revealed and, optionally, the adopted notices per call."
+  },
+  {
+   "rank": 9,
+   "severity": "low",
+   "issue": "Persona flattening and copying. Every persona says I don't know alike, 7 of 8 corrections are verbatim, small embellishments remain in describe_idea, and tasks are misattributed to the card.",
+   "fix_or_caveat": "Caveat that persona differences are not evidence about different users."
+  },
+  {
+   "rank": 10,
+   "severity": "low",
+   "issue": "Fidelity remnants (placeholders, invented labels, disabled 'I don't know', persistent browser line); the wrapper does not echo sent replies, which is faithful but contributes to issue 4.",
+   "fix_or_caveat": "Small driver fixes; none changed a score here."
+  },
+  {
+   "rank": 11,
+   "severity": "low",
+   "issue": "Design confounds and the same model family.",
+   "fix_or_caveat": "Stated limits. Make no comparative claim about the interfaces (T032)."
+  }
+ ],
+ "verdict": {
+  "short": "Sound enough for the narrow D025 purpose. The owner's audit of this record can meet T011 as a process gate, provided it records that 6 of 8 conditions answered only with 'I don't know' (no typed wrapper answer), that D026 was exercised but its recovery and legibility were not, and the caveats in issues 3-6. It is a somewhat better candidate than the 2026-11-19 record, but not strictly better.",
+  "detail": "This record is better in that it follows the template's 'Say you do not know' rule, invents no owner facts in first answers, and needs no score correction (40 of 40 correct by rule, no failed call, exact accounting). It shows D026 working in a live run without a stopped step, and its provenance is pinned and verified. It is worse in coverage. The typed-answer path is barely exercised (2 chat, 0 wrapper), so the wrapper failure mode from 2026-11-19 was not retested. The D026 page was never acted on as intended. One correction was a stateless duplicate. The structural weaknesses are unchanged: scheduled corrections, a complete control map, notes-based hidden teach-back and a static-page preference. I recommend the owner audit this record as the primary one and cite the 2026-11-19 record (with its corrected answer_question) for the typed-answer path. Nothing here is human comprehension evidence or a basis for choosing between the interfaces."
+ },
+ "limits": [
+  "This is an AI audit. It is not the repository owner's audit and does not itself meet T011.",
+  "I read the record, simulate_sessions.py, page_driver.cjs (via its hash and the relevant lines), app.py's advance path, core.py prepare() and adopt(), the models.py State validator, prompt.txt, chat_prompt.txt, template v2 idea cards, D024-D026, the T038 note, the 726d903 diff and the previous validity audit. I recomputed the input hashes. I ran `.venv/bin/python -m pytest -q` (339 passed). I made no live model or simulator calls.",
+  "The card reveal was reconstructed from the code and page_seen, because payloads are not stored. The D026 candidate is inferred from the rendered page and the notice, because raw agent output is not stored.",
+  "Judgements of whether a question was answerable from the card or persona are my reading of the persona strings; another reader could class P1.wrapper(A) or P3.chat(D) differently.",
+  "I did not render the pages in a browser, and I did not rate teach-back answers against case facts.",
+  "I am the same model family as the product and the participants."
+ ]
+}

@@ -586,3 +586,31 @@ Fixes on 2026-11-22, at the owner's request, before any further run:
   prompt asks for answers from the card and persona only, without made-up details.
 
 Checks: 339 Python tests, 22 wrapper UI and 7 chat UI checks pass.
+
+The simulator ran again on 2026-11-22 at 726d903 with a clean tree
+([record](../artifacts/2026-11-22-simulated-owner-sessions.json)), followed by two
+separate-context AI audits
+([outcomes](../artifacts/2026-11-22-simulated-owner-sessions-ai-audit-outcomes.json),
+[validity](../artifacts/2026-11-22-simulated-owner-sessions-ai-audit-validity.json)). All 40
+tasks were met with no failed agent call, help request or refused action. All 8 corrections
+reached the result and the brief, and first answers with invented details fell from 7 of 8 to
+1 of 8. Page-shown teach-back: 37 correct and 3 partly correct. The preference went to chat in
+3 of 4 sessions, which the cards explain about as well. Both audits call it a better candidate
+than 2026-11-19, with caveats:
+
+- "I don't know" was the first answer in 7 of 8 conditions, and the wrapper got no typed
+  answer. The audits differ on how many were justified, since the cards give few facts. The
+  typed wrapper answer that failed on 2026-11-19 was therefore not retested; cite that record
+  for that path.
+- D026 fired once (P3 wrapper, after "I don't know"), and that session went on to save a
+  brief. The participant did not notice the notice, the page showed "needs answer" with no
+  question, and the agent had not listed the owner's unknown, against the prompt. A
+  provisional result that has open questions but omits the owner's unknown is still refused.
+- In cards C and D the change of mind supplies the fact the participant had just declined, so
+  those corrections test filling an unknown more than changing a requirement.
+- P3 wrapper sent the same correction twice. P2 wrapper's pages and brief carry no cost
+  statement, and with the page hidden it again said nothing was left to do.
+
+Next action: the owner audits the 2026-11-22 record as the primary candidate T011 evidence under
+D025, citing 2026-11-19 for the typed wrapper answer. Not yet decided: richer idea cards
+(changes template v2) and a product fix so the owner's unknowns are always kept open.

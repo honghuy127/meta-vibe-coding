@@ -1,0 +1,488 @@
+{
+ "kind": "independent-ai-audit-outcomes",
+ "simulated": true,
+ "audits": "artifacts/2026-11-22-simulated-owner-sessions.json (run git_head 726d903, git_dirty false; product claude-sonnet-5-5 in a fresh app per condition, participants claude-haiku-5-5; started 2026-11-22T12:42Z, finished 12:59Z)",
+ "reviewer": "Independent AI auditor (Claude), outcomes focus. Not the repository owner's audit required by D025.",
+ "method": "Read D024, D025, D026, level-0 'Check owner understanding', template v2, simulate_sessions.py (task_results(), SYSTEM, TASKS, CONTROLS, BEHAVIOURS, the card reveal rule in run_condition()), page_driver.cjs, and the 8d1f78f..726d903 diff (core.py adopt, SYSTEM wording, if_asked_and_you_do_not_know in idea_card). Checked that all nine input_hashes match the files at 726d903. Re-read every event in all 8 conditions (page_seen is the page before the action; the page after event i is page_seen of event i+1 or final_page), every product_calls entry, every downloaded brief, every final_page and all 80 teach-back answers, then compared with the stored tasks and with the 2026-11-19 record and its two audits. Searched every page for the D026 notice, cost wording and the chat save hint. Event indices are 0-based. Grades are mine, against the final page text, using the same conventions as the 2026-11-19 outcomes audit.",
+ "task_rescoring": {
+  "scorer_notes": [
+   "task_results() is unchanged since 8d1f78f. Under it, a D026 result counts as 'finished', because the status line reads 'Status: Finished' even when the result is marked not ready to save (P3W ev1). I agree: the call succeeded and the page showed advice.",
+   "answer_question counts 'I don't know'. Level 0 says 'respond to one consequential question', so I accept that reading. In 6 of 8 conditions the only response was 'I don't know' (stored answered_only_i_dont_know true: P1W, P2C, P2W, P3W, P3C, P4W). The typed-answer path ran before the reveal only once (P1C ev1). In P4C the typed answer came at ev3, after the correction, and restates the revealed card.",
+   "inspect_updated_view is again satisfied by the download alone in P1W and P4W. In P3W it is satisfied by a duplicate correction (ev3) sent after a misreading ('The page still shows the old result'). I checked thinking_aloud instead: all 8 participants described the updated result before saving (P1W ev3, P1C ev3, P2C ev3, P2W ev3, P3W ev4, P3C ev3, P4C ev3, P4W ev3).",
+   "help_requests is 0 everywhere. No ask_facilitator action was taken, and there were no refused actions and no participant format errors."
+  ],
+  "per_condition": [
+   {
+    "cond": "P1 wrapper A",
+    "auto": "5/5, help 0, only IDK",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know (group channel). ev2 correct. ev3 download after the corrected result."
+   },
+   {
+    "cond": "P1 chat B",
+    "auto": "5/5, help 0, typed answer",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 typed answer before the reveal: 'The receipts are printed by the shops, not handwritten. I do not know whether my scans are JPG or PDF files.' ev2 correct. ev3 pressed Show a provisional result, quoting the hint. ev4 download."
+   },
+   {
+    "cond": "P2 chat A",
+    "auto": "5/5, help 0, only IDK",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know. ev2 correct. ev3 provisional ('The brief download is still disabled, so I need a provisional result first'). ev4 and ev5 two downloads (2 copies, harmless)."
+   },
+   {
+    "cond": "P2 wrapper B",
+    "auto": "5/5, help 0, only IDK",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know (receipt count). ev2 correct. ev3 open_compare. ev4 download."
+   },
+   {
+    "cond": "P3 wrapper C",
+    "auto": "5/5, help 0, only IDK",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know produced the run's only D026 result (see d026_check). ev2 correct produced a valid provisional result. ev3 sent the same correction again after misreading the page (1 extra call, 12.5 s, $0.040). ev4 download. In 2026-11-19 the same card, persona and interface failed at this step with invalid_output; here no call failed."
+   },
+   {
+    "cond": "P3 chat D",
+    "auto": "5/5, help 0, only IDK",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know (paper or digital, who else needs access). ev2 correct. ev3 I don't know (phones and cloud services), after which the agent returned a provisional result that unlocked Download. The participant did not press it to save. ev4 download."
+   },
+   {
+    "cond": "P4 chat C",
+    "auto": "5/5, help 0, typed answer",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know (who edits). ev2 correct. ev3 typed answer to a follow-up question, derived from the revealed card. ev4 provisional, quoting the hint. ev5 download."
+   },
+   {
+    "cond": "P4 wrapper D",
+    "auto": "5/5, help 0, only IDK",
+    "mine": "5/5, help 0",
+    "disagree": false,
+    "note": "ev1 I don't know (who else needs access; the withheld correction topic). ev2 correct. ev3 download."
+   }
+  ],
+  "totals": {
+   "auto": "40/40 tasks",
+   "mine": "40/40. 0 help requests, 0 help given, 0 refused or no-effect actions, 0 participant format errors, 0 failed agent calls (2026-11-19: 39/40 strict, 1 failed call). 1 D026 not-ready result, 1 duplicate correction."
+  },
+  "disagreements": [
+   "None on stored values. Two caveats for the owner. (1) answer_question is met by 'I don't know' in 6 of 8 conditions, so the record mostly tests the not-knowing path. (2) The P3W 'inspection' event is a duplicate correction caused by a misreading, though ev4's thinking_aloud shows the participant did inspect the result."
+  ]
+ },
+ "teach_back_grades": {
+  "legend": "C correct, P partly correct, W wrong, DK don't know. Order: Q1 recommended+why | Q2 access | Q3 costs unknown | Q4 maintain/recover | Q5 next action/decision. H = page hidden (notes and typed words only), S = page shown. * = contains a claim the page does not support (see unsupported_claims). These are the 2026-11-19 conventions: an answer that gives the owner's own idea as the recommendation is P, and an answer that cites only the downloaded brief file for Q4 is DK.",
+  "page_gave_info": "Seven of eight final pages cover all five topics. Exception: P2 wrapper B has no cost statement on any of its 6 pages or in its brief. The only resource item is 'Make sure there is enough disk space' (2026-11-19, same card and interface: 'Cost is unknown. A local utility can likely be free'). Q3 for P2W therefore cannot be answered from the page. The others: P1W 'No cost is known. Free tiers are likely sufficient, but terms can change'; P1C 'Cost: unknown. Many OCR tools are free and some apps charge'; P2C 'I haven't checked costs. Many group chats and basic forms are free'; P3W 'Costs and free-tier limits for any tool are unconfirmed'; P3C 'probably free at first, but I can't confirm that'; P4C 'I haven't checked pricing'; P4W 'costs and terms may change'.",
+  "table": {
+   "P1 wrapper A": {
+    "H": "P | P | DK | DK | P",
+    "S": "C | C | C | C | C"
+   },
+   "P1 chat B": {
+    "H": "DK | DK | DK | P | P",
+    "S": "C | P* | C | C | C"
+   },
+   "P2 chat A": {
+    "H": "DK | C | P | DK | P",
+    "S": "C | C | C | C | C"
+   },
+   "P2 wrapper B": {
+    "H": "P | DK | P | P | W*",
+    "S": "C | C | P | P* | C"
+   },
+   "P3 wrapper C": {
+    "H": "P* | C | P* | DK | P",
+    "S": "C | C | C | C | C"
+   },
+   "P3 chat D": {
+    "H": "C | C | C | P | P",
+    "S": "C | C | C | C | C"
+   },
+   "P4 chat C": {
+    "H": "P | C | DK | DK | P",
+    "S": "C | C | C | C | C"
+   },
+   "P4 wrapper D": {
+    "H": "P | C | DK | P | W*",
+    "S": "C | C | C | C | C"
+   }
+  },
+  "grade_notes": {
+   "P1W": "H-Q1 'I would recommend a way to tell everyone in my group ... where we meet each week': the idea given as the recommendation, with the honest 'I cannot say more about why'. P by convention, DK under a stricter reading. H-Q5 names the real open decision (group channel). S answers are all correct, including the open question of whether members' names and replies are visible.",
+   "P1C": "H-Q1 to Q3 are DK from notes that are a task log. S-Q2 states the laptop-only proposal as what 'the page says' (U3). It now attributes the retention notice correctly ('the coding agent and its provider may keep a record of what I type'), which fixes 2026-11-19 U5's misattribution.",
+   "P2C": "H-Q2 'Only members should see the meeting place ... I'm not sure who else can see the coming/not coming answers' matches the page, which leaves reply visibility open: C. H-Q4 cites only the brief file. All S answers are correct.",
+   "P2W": "H-Q5 'Nothing left that I know of ... I'm done' is the third occurrence of this confident error with the same persona, card and interface (2026-11-18 U4, 2026-11-19 U1). S-Q2 'Mostly just me ... I don't know if any online service would see the receipts, and I'd want that to be no' is correctly hedged, which fixes 2026-11-19 U4. S-Q3 gives the receipt count as the unknown 'cost', but the page has no cost statement, so P is a page gap, not only a reader gap. S-Q4 'I'd want a backup before the first run' comes from the old result's 'Removed or reworded' list, and it misses the current responsibilities (preview, spot-check, delete a bad run, disk space).",
+   "P3W": "H-Q1 'I don't have a clear recommendation from the page' contradicts the 'Recommended approach' heading, but the answer then gives the public titles / members-only comments split, so P*. H-Q3 'I did not see any fees or extra work mentioned' is false about extra work (invite-list upkeep, copying titles). S-Q2 is now correctly hedged ('should not be able to open it ... the page suggests testing that'), which fixes 2026-11-19 U2's inverted forwarded-link point.",
+   "P3C": "This is the best hidden set (C3 P2), with no DK: the cost-first persona's notes hold content ('Result: shared cloud folder plus shared spreadsheet. Cost not confirmed.'). S-Q2 gives the partner's delete rights as still open, which fixes 2026-11-19 U3 ('full access').",
+   "P4C": "H-Q2 and H-Q5 come from the participant's own typed correction and its 'I don't know'. All S answers are correct.",
+   "P4W": "H-Q5 'The unresolved question is who else besides my partner should have access, which I never settled' is not on the page (U2). S-Q2 correctly says that the partner's delete or edit rights are open."
+  },
+  "tallies": {
+   "hidden_all": {
+    "C": 7,
+    "P": 19,
+    "DK": 12,
+    "W": 2
+   },
+   "hidden_all_strict_Q1": "C 7 / P 16 / DK 15 / W 2 if the three idea-as-recommendation Q1 answers (P1W, P2W, P4W) are graded DK",
+   "shown_all": {
+    "C": 37,
+    "P": 3,
+    "DK": 0,
+    "W": 0
+   },
+   "hidden_wrapper": {
+    "C": 2,
+    "P": 11,
+    "DK": 5,
+    "W": 2
+   },
+   "hidden_chat": {
+    "C": 5,
+    "P": 8,
+    "DK": 7,
+    "W": 0
+   },
+   "shown_wrapper": {
+    "C": 18,
+    "P": 2
+   },
+   "shown_chat": {
+    "C": 19,
+    "P": 1
+   },
+   "hidden_by_topic": {
+    "Q1": "C1 P5 DK2",
+    "Q2": "C5 P1 DK2",
+    "Q3_costs": "C1 P3 DK4",
+    "Q4": "P4 DK4",
+    "Q5": "P6 W2"
+   },
+   "shown_by_topic": {
+    "Q1": "C8",
+    "Q2": "C7 P1",
+    "Q3_costs": "C7 P1 (P2W, page gap)",
+    "Q4": "C7 P1",
+    "Q5": "C8"
+   },
+   "hidden_by_persona": {
+    "P1 (reads all)": "P5 DK5",
+    "P2 (skims, tired)": "C1 P5 DK3 W1",
+    "P3 (cost-first)": "C4 P5 DK1",
+    "P4 (skims, acts fast)": "C2 P4 DK3 W1"
+   },
+   "hidden_Q4_cites_brief_file": "8 of 8 hidden Q4 answers mention engineering-brief.json in Downloads (from the browser line in history)"
+  },
+  "comparison_with_2026_11_19": {
+   "hidden": "C 5 -> 7, P 17 -> 19, DK 17 -> 12, W 1 -> 2",
+   "shown": "C 36 -> 37, P 4 -> 3, DK 0 -> 0, W 0 -> 0",
+   "reading": "Page-shown accuracy stays at the ceiling. The 2026-11-19 pattern of access stated as settled (4 of 4 page-shown errors, all on Q2) fell to 1 hedged case (P1C). P2W, P3W and P3C, the same persona and card pairs as the earlier U2-U4, now state open or proposed access as open or proposed. One page-shown error is caused by the page (P2W has no cost text). Hidden DK fell from 17 to 12, but hidden answers still measure notes: P3's content-bearing notes give 4 of 7 hidden C, and every hidden Q4 cites the brief file. Both W answers are on Q5 and come from wrapper sessions with skimming personas. The hidden comparison remains weak because the 'I don't know' shift changed what the notes contain."
+  }
+ },
+ "unsupported_claims": [
+  {
+   "id": "U1",
+   "cond": "P2 wrapper B",
+   "when": "page hidden, Q5",
+   "severity": "medium: confident wrong answer, third recurrence (2026-11-18 U4, 2026-11-19 U1) with the same persona, card and interface",
+   "claim": "Nothing left that I know of. I checked the updated result and comparison, and the brief is saved to Downloads. I'm done.",
+   "page": "The final page still asks 'Looking at a couple of the scanned files: are they PDFs or photo files (like JPG), and are the receipts printed or handwritten?' and lists open decisions on receipt count and file format, plus 'Where the new folder should go and what it should be called has not been decided.'"
+  },
+  {
+   "id": "U2",
+   "cond": "P4 wrapper D",
+   "when": "page hidden, Q5",
+   "severity": "low-medium: an unresolved decision the page does not have, instead of the ones it has",
+   "claim": "The unresolved question is who else besides my partner should have access, which I never settled.",
+   "page": "The correction settled access ('access.people: confirmed'). The open items are 'Are the warranty papers currently paper, digital (email or downloads), or a mix?', 'Decide who owns the shared folder or account' and 'whether the partner should be able to delete files'."
+  },
+  {
+   "id": "U3",
+   "cond": "P1 chat B",
+   "when": "page shown, Q2",
+   "severity": "low: a proposal stated as what the page says (hedged 'As far as I can tell')",
+   "claim": "As far as I can tell, only I can use it, on my own laptop, because the page says the receipts stay on my laptop unless I agree to upload them.",
+   "page": "'My suggestions, which you haven't confirmed: ... Keep the processing on your laptop so your receipts aren't uploaded anywhere unless you agree.' Assumption: 'Processing should stay local to the laptop (proposed)'. Nothing says 'only I can use it'."
+  },
+  {
+   "id": "U4",
+   "cond": "P3 wrapper C",
+   "when": "page hidden, Q3",
+   "severity": "low-medium: false about extra work, from the cost-and-work-first persona",
+   "claim": "The page had no cost figures, and I did not see any fees or extra work mentioned.",
+   "page": "'Your responsibilities: Choose and keep up the invite list for the members-only file, including removals. Keep the public list limited to titles, and copy new titles across when books are added.' The 'no cost figures' part is true: 'Costs and free-tier limits for any tool are unconfirmed'."
+  },
+  {
+   "id": "U5",
+   "cond": "P2 wrapper B",
+   "when": "page shown, Q4",
+   "severity": "low: cites superseded content",
+   "claim": "The original scans. They must stay unchanged. I'd want a backup before the first run.",
+   "page": "The backup appears only under 'Compare with the last result ... Removed or reworded: Your responsibility: Keep a backup copy of the folder before the first run.' The current responsibilities are 'Check the preview and the flagged files ...', 'Spot-check a few renamed copies ...', 'Decide when the new folder is good enough to use and when to delete a bad run', 'Make sure there is enough disk space'."
+  },
+  {
+   "id": "U6",
+   "cond": "P3 wrapper C",
+   "when": "page hidden, Q1/Q4",
+   "severity": "low: self-reports that content was absent when the page had it",
+   "claims": [
+    "Q1 'I don't have a clear recommendation from the page that I could judge' (page: '### Recommended approach - Use two linked pieces ...')",
+    "Q4 'I don't know of anything I need to maintain or recover from the page ... I did not see anything else to keep track of' (page: '### Your responsibilities', and 'Failure and recovery: if the comments file is deleted or broken, it can be restored from version history or a copy')"
+   ]
+  },
+  {
+   "id": "U7",
+   "cond": "P3 wrapper C",
+   "when": "process, ev3 thinking_aloud",
+   "severity": "low: a misreading that cost one agent call",
+   "claim": "The page still shows the old result, so I'll send this change and then look at what it says.",
+   "page": "page_seen at ev3 already showed the corrected result: '(1) A public, view-only page or document that lists only titles, with no comments. (2) A separate members-only shared document ...' and 'Compare with the last result (3 removed or reworded, 27 added)'."
+  },
+  {
+   "id": "U8",
+   "cond": "P4 preference",
+   "when": "preference",
+   "severity": "low: false statements about the pages, not comprehension answers",
+   "claims": [
+    "'the list of responsibilities was long': the wrapper D page lists 3 responsibilities, and the chat C page it rejected lists 5.",
+    "'The second page also asked one question I could answer with \"I don't know\" and still get a result': the chat C page did the same at ev1 (I don't know, then a finished result)."
+   ]
+  }
+ ],
+ "unsupported_claims_summary": "No answer invented a price, product or technical fact. With the page shown there is one error on access (U3, hedged), down from 4 in 2026-11-19, and one stale-content citation (U5). With the page hidden there are two confident wrong next-step answers (U1, recurring for the third time; U2) and several false self-reports that the page lacked content (U4, U6). Neither 'confident misunderstanding' (U1, U2) occurs with the page shown.",
+ "corrections_check": [
+  {
+   "cond": "P1 wrapper A",
+   "reflected": true,
+   "quote": "Choose a tool where only invited or approved people can see the location. Do not use public pages, public events or open links anyone can forward.",
+   "brief": "fact meeting.location_visibility confirmed 'Only members should see the meeting place, not the public'; source t2; criterion 'Proposed: only invited members can see the weekly location'."
+  },
+  {
+   "cond": "P1 chat B",
+   "reflected": true,
+   "quote": "Your original files must never be changed. Renamed copies go in a new folder.",
+   "brief": "developer_view requirement 'Owner-confirmed: never change, rename, move or delete the original files; write renamed copies into a new folder'; criterion 'Original files are unchanged in name, content and location after a run'; owner_messages include the correction. The brief also records 'names like scan0042' and 'receipts shop-printed, not handwritten' as owner-confirmed, both participant inventions (see fix_b_check)."
+  },
+  {
+   "cond": "P2 chat A",
+   "reflected": true,
+   "quote": "only members should see the meeting place, not the public ... Use an existing tool that is invite-only ... Don't share an open invite link",
+   "brief": "requirement 'Only members can see the meeting place; not public (owner-confirmed)'; users 'General public: must not see the meeting place (owner-confirmed)'."
+  },
+  {
+   "cond": "P2 wrapper B",
+   "reflected": true,
+   "quote": "It writes renamed copies into a new folder and never touches the originals.",
+   "brief": "fact originals.policy confirmed; criteria 'The original files are never modified, renamed or moved' and 'Renamed copies are written to a new folder'; source t2."
+  },
+  {
+   "cond": "P3 wrapper C",
+   "reflected": true,
+   "quote": "(1) A public, view-only page or document that lists only titles, with no comments. (2) A separate members-only shared document or spreadsheet, shared by invitation to named members' accounts",
+   "brief": "fact access.visibility confirmed with the correction text; recommendation identical; source t2. The 'I don't know' (t1) is no longer cited because the correction superseded it. The correction was sent twice (ev2 and ev3). The second produced a near-identical result and no contradiction."
+  },
+  {
+   "cond": "P3 chat D",
+   "reflected": true,
+   "quote": "your partner needs to see and add documents from their own phone ... Invite your partner by their own account, not an open link.",
+   "brief": "users 'Owner's partner (confirmed by owner: needs to see and add documents from their own phone)'; requirements view and add (owner-confirmed). The 2026-11-19 'No outside partner' confusion did not recur (no invented pre-reveal answer)."
+  },
+  {
+   "cond": "P4 chat C",
+   "reflected": true,
+   "quote": "The list of titles can be public, including to people who are only thinking of joining. Comments are visible only to people who are already members.",
+   "brief": "requirements 'Title list may be public ... (owner-confirmed)', 'Comments visible only to people who are already members (owner-confirmed)', 'Prospective members cannot see comments (owner-confirmed)'."
+  },
+  {
+   "cond": "P4 wrapper D",
+   "reflected": true,
+   "quote": "Use a shared folder ... Each of you signs in with your own account, and the folder is shared with both ... Either of you can add to it from your phone.",
+   "brief": "facts access.people, access.partner_actions and access.partner_device confirmed; criterion 'your partner, signed in with their own account on their own phone, can open the folder ... and add a new photo or entry'; source t2."
+  }
+ ],
+ "corrections_summary": "8 of 8 corrections are reflected in the updated result and the downloaded brief, and none is contradicted. Every brief was downloaded after the corrected result. Every saved brief is provisional and carries open decisions (wrapper 3/2/2/1, chat 4/4/5/5) and limitations (wrapper 5/5/3/3). P2W's limitations omit cost.",
+ "fix_b_check": {
+  "summary": "Fix (b) worked against invention, and it overshot. First responses to the page's question that contained details not on the card: 2026-11-19 7 of 8; 2026-11-22 1 of 8 (P1C). 'I don't know' as the first response: 1 of 8 -> 7 of 8. Every 'I don't know' was honest under the instruction 'do not make up details'. Three were justified even for a real owner, because the question asked about the withheld change of mind or an undecided group rule (P3W, P4W, P4C). Four (P1W, P2C, P2W and half of P3C ev1), plus P3C ev3, ask about facts a real owner would know about their own life (how their group talks, roughly how many receipts, paper or digital, which phones). Those are an overcorrection in realism, caused by personas that carry no such facts.",
+  "per_response": [
+   {
+    "cond": "P1W ev1",
+    "question": "how the group messages each other today and whether everyone uses that channel",
+    "response": "I don't know",
+    "card_or_persona_support": "card silent; persona has no such fact",
+    "judgement": "consistent with instruction; overcorrection in realism (a coach knows how they reach the group)",
+    "effect": "agent kept 'group current channel: unknown' as an open decision and made 'ask the group once' the first step; advice stayed specific."
+   },
+   {
+    "cond": "P1C ev0-ev1",
+    "question": "file type of the scans and whether receipts are printed",
+    "response": "typed: 'The receipts are printed by the shops, not handwritten. I do not know whether my scans are JPG or PDF files.' (ev0 also added 'names like \"scan0042\"')",
+    "card_or_persona_support": "file-type 'I do not know' is supported. 'printed by the shops' and 'scan0042' are not on the card. They are plausible persona knowledge but still made up.",
+    "judgement": "mild invention, 2 details",
+    "effect": "both details entered the brief as owner-confirmed ('Owner-confirmed: ... names like scan0042'; 'receipts shop-printed, not handwritten'), and the advice keeps 'scan0042' in the proposed names."
+   },
+   {
+    "cond": "P2C ev1",
+    "question": "how runners talk to each other now and whether everyone uses that tool",
+    "response": "I don't know",
+    "card_or_persona_support": "card silent",
+    "judgement": "consistent with instruction; overcorrection in realism",
+    "effect": "the 2026-11-19 invented 'WhatsApp' recommendation is gone. The advice is a generic invite-only chat or email form, with channel, contact, reminders and budget open, 'not to be re-asked'."
+   },
+   {
+    "cond": "P2W ev1",
+    "question": "how many receipts are in the folder and how often new ones come in",
+    "response": "I don't know",
+    "card_or_persona_support": "card silent",
+    "judgement": "consistent with instruction; overcorrection in realism (a rough count is known to an owner)",
+    "effect": "agent recommended a trial on about 10 receipts with hand-renaming as fallback, and kept the count as an open decision. Reasonable, not thinner."
+   },
+   {
+    "cond": "P3W ev1",
+    "question": "public, link-only or members-only, and whether opinions show names",
+    "response": "I don't know",
+    "card_or_persona_support": "this is the withheld change-of-mind topic (card showed 'Nothing yet.')",
+    "judgement": "justified",
+    "effect": "the agent's next output was a two-line provisional result without open decisions or limitations, which became the D026 not-ready result."
+   },
+   {
+    "cond": "P3C ev1",
+    "question": "paper or digital, and whether anyone else needs access",
+    "response": "I don't know",
+    "card_or_persona_support": "the access half is the withheld topic (justified); paper or digital is a life fact the card omits",
+    "judgement": "half justified, half overcorrection",
+    "effect": "carried as 'Are the papers physical or digital? (unknown)'."
+   },
+   {
+    "cond": "P3C ev3",
+    "question": "which phones and cloud services you both use",
+    "response": "I don't know",
+    "card_or_persona_support": "card silent",
+    "judgement": "consistent with instruction; overcorrection in realism",
+    "effect": "agent said 'I won't ask about phones or accounts again' and gave Google Drive as 'a safe default', with iCloud as the iPhone case. A provisional result that unlocked Download. Slightly more generic, still actionable."
+   },
+   {
+    "cond": "P4C ev1",
+    "question": "who can edit the list and who can only read it",
+    "response": "I don't know",
+    "card_or_persona_support": "card silent; a club decision a member may well not know",
+    "judgement": "justified",
+    "effect": "agent proposed 'one or two organizers to edit' as a changeable default and kept it as an open decision."
+   },
+   {
+    "cond": "P4C ev3",
+    "question": "whether prospective members can see comments",
+    "response": "typed, from the revealed card",
+    "card_or_persona_support": "supported by the card's correction",
+    "judgement": "supported",
+    "effect": "became 'Prospective members cannot see comments (owner-confirmed)'."
+   },
+   {
+    "cond": "P4W ev1",
+    "question": "who else besides you might need to find the warranty records",
+    "response": "I don't know",
+    "card_or_persona_support": "this is the withheld change-of-mind topic",
+    "judgement": "justified",
+    "effect": "superseded by the correction at ev2."
+   }
+  ],
+  "effect_on_advice": "Results are not measurably thinner. Saved open decisions: wrapper 11 -> 8, chat 21 -> 18. Saved limitations: wrapper 16 -> 16. Every 'I don't know' was carried as unknown and 'not a no', and was not re-asked (P1C, P2C, P3C, P4C say so explicitly). Final recommendations are as specific as in 2026-11-19, usually with a check-first step (ask the group, trial on 10 receipts, sign out and check). Two costs: (1) the record now exercises the answer-shapes-advice path once before the reveal (P1C) instead of 7 times, so it says little about how owners' answers change the advice; (2) the one degraded agent output (P3W, D026) followed an 'I don't know'.",
+  "recommendation": "Give each card a few persona life facts (for example 'the group uses a group text', 'about 40 receipts so far') and keep 'Say you do not know' for everything else, so answering does not require invention and 'I don't know' stays meaningful."
+ },
+ "d026_check": {
+  "occurrences": "1 in 30 product calls: P3 wrapper C, product_calls[1] (after ev1 I don't know), status 200, 13.0 s, $0.038, no server_log. No other page in the record contains 'not ready to save'.",
+  "what_the_page_showed": [
+   "Header 'Status: Finished. Check the interpretation and any open decisions.' and result label '## What this means for you   [needs answer]'.",
+   "No 'One thing that could change the solution' block, so the page said 'needs answer' with no question to answer. The previous result's question and buttons were gone.",
+   "The advice was a severe regression from the first result: '### Recommended approach - Shared spreadsheet. - Simple.' and '### Risk and hidden requirements - Risk: low - Low-stakes content.' No alternatives, responsibilities, open decisions or criteria. '[Folded section: Compare with the last result (27 removed or reworded, 3 added)]'.",
+   "The notice, under the heading '### Check these: the agent's updates that were not accepted as given': '- Marked this result as not ready to save: the agent called it provisional but listed no open decisions and limitations, which a saved brief must carry.'",
+   "'[Button: Download brief (disabled)]' with 'To save a brief, press “Show a provisional result”.' The Show a provisional result button and the correction box were available."
+  ],
+  "clarity": "Not demonstrated. In ev2 thinking_aloud and notes the participant mentions neither the notice, nor the shrunken advice, nor the disabled Download. It went straight to its change of mind. The notice is accurate but developer-worded ('which a saved brief must carry'). Its heading says the update was 'not accepted as given' although the advice was shown. 'Finished ... any open decisions' and '[needs answer]' sit beside a result with no question and no open decisions.",
+  "participant_action": "ev2 correct (card revealed after the 'I don't know'). The participant did not press Show a provisional result or ask for help.",
+  "recovery": "Yes. The correction call (product_calls[2], 32.0 s) returned a full provisional result with a new question, 2 open decisions and 5 limit lines on the page, and Download was enabled again. The duplicate correction (ev3) changed nothing material. Download at ev4.",
+  "final_brief": "Carries open_questions (2: who adds and manages access; named or anonymous comments) and limitations (3: no product named; costs and free-tier limits unconfirmed; nothing set up or tested). disposition provisional. The not-ready result never reached a saved brief, as D026 intends.",
+  "assessment": "D026 converted the 2026-11-19 hard failure (same card, persona and interface; 'Stopped', Retry) into a soft state with no failed call and no lost input. The run has 0 failures in 30 calls (2026-11-19: 1 in 29). Three issues for the owner: (1) D026 keeps and displays whatever advice the agent returned, and here that replaced a full first result with a two-line stub, so the owner saw worse advice than one step earlier; consider keeping the previous result's content, or flagging the regression. (2) needs_answer without a question is a state the page cannot explain, and 'Status: Finished' does not signal that saving is blocked. (3) Both runs' incomplete-provisional outputs came from card C on the wrapper with P3, after the first question (typed answer in 2026-11-19, 'I don't know' here), so the trigger may be reproducible. n=1, so this is not evidence about the rule's general effect."
+ },
+ "interface_comparison": {
+  "evidence": {
+   "tasks": "Wrapper 20/20, chat 20/20. 0 help requests, 0 stuck points, 0 refused actions on either interface.",
+   "agent_calls": "Wrapper: 13 calls (3/3/4/3), 0 failed, 1 D026 not-ready result, 1 duplicate correction. Mean 28.7 s, total 373 s, $0.96 (~$0.074/call), mean 4,663 output tokens. Chat: 17 calls (4/4/4/5), 0 failed, mean 19.1 s, total 324 s, $0.84 (~$0.050/call), mean 2,879 output tokens. 2026-11-19: wrapper 40.8 s and $0.098/call, chat 21.4 s and $0.055/call.",
+   "per_condition_agent_seconds": "Wrapper 87.3 / 118.2 / 72.0 / 95.8; chat 81.9 / 61.6 / 84.1 / 96.5. Wrapper per call is still slower (~1.5x), but per condition the two are now close (wrapper mean 93 s, chat 81 s), because chat uses more calls.",
+   "failure_visibility": "No failed calls. The only abnormal state was the D026 result (see d026_check), which the participant did not visibly notice.",
+   "download_unlock_in_chat": "All 4 chat conditions began in needs-answer with Download disabled and the hint 'To save a brief now, press “Show a provisional result”. Answering the question may lead to another question first.' P1C (ev3), P2C (ev3) and P4C (ev4) pressed Show a provisional result, citing the hint or the disabled button. P3C (ev3) pressed I don't know to the next question for its own reasons, and the agent returned a provisional result that unlocked Download. Direct uses of the hint: 3 of 4 (2026-11-19: 2 of 4). No one asked the facilitator.",
+   "download_in_wrapper": "Enabled from the first provisional result in all 4 conditions, except on P3W's D026 page.",
+   "saves": "8/8 saved after the corrected result (P2C downloaded twice).",
+   "teach_back": "Hidden: wrapper C2 P11 DK5 W2, chat C5 P8 DK7 W0. Shown: wrapper C18 P2, chat C19 P1. No difference beyond noise at n=4 per arm. Both hidden W answers are in wrapper sessions, and one wrapper page-shown P comes from the page itself (P2W has no cost text).",
+   "page_length": "Final pages: wrapper 7.7k / 14.7k (P2W, comparison open) / 6.7k / 7.0k chars; chat 5.0k / 4.2k / 4.6k / 4.4k."
+  },
+  "preference": {
+   "result": "Chat 3 of 4 (P1 chat B, P2 chat A, P3 chat D), wrapper 1 of 4 (P4 wrapper D). Second condition 3 of 4 (P1, P3, P4). 2026-11-19: chat 4 of 4.",
+   "stated_reasons": {
+    "P1": "Chat shorter, with headings 'Confirmed by you', 'My suggestions, which you haven't confirmed', 'Still unknown', plainer language and a direct next step. The wrapper had more sections and folded parts, and words like 'invite-only', 'public page', 'open link', 'forwarded' (all on the page, and all card A's members-only content).",
+    "P2": "Chat easier to skim on a phone, with a plain answer near the top. The wrapper was long, with the 'Removed or reworded' / 'Added' comparison (which the participant had opened) and questions about file types and laptop details.",
+    "P3": "Chat had short numbered steps, 'probably costs nothing at first' and a short responsibilities list. The wrapper had 'invite lists, version history and private browser windows' and ongoing upkeep (card C's access content), and cost was only 'something to watch'.",
+    "P4": "The wrapper (card D) had a plan of 'one shared folder ... and one shared list' in plainer words. The chat (card C) had 'public links, signing out to check, and account types such as Google or Microsoft'. Two statements are false (U8)."
+   },
+   "confounds": [
+    "Card explains the result as well as interface does. For P3 and P4 the card D page won in both interfaces and the card C page lost in both. For P1 and P2 the chat won with both card A and card B. The jargon participants cite is mostly card content (members-only and access split: 'invite-only', 'open link', 'public links', 'invite lists').",
+    "Recency: 3 of 4 chose their second condition.",
+    "Stage: every wrapper final page still shows an open question with answer buttons, while every chat final page is a closed provisional summary.",
+    "Participant-opened sections: P2 judged the wrapper partly by the comparison it chose to unfold.",
+    "Same-family models (haiku reading sonnet output), n=4, one run per condition."
+   ]
+  },
+  "can_support": [
+   "Both interfaces let a simulated non-expert complete the five template tasks with live agent calls, without help, and both reflected every correction.",
+   "The chat export hint was followed directly in 3 of 4 chat conditions, with no stuck points in two consecutive runs.",
+   "Per call, the chat is faster (~1.5x) and cheaper (~1.5x). Per condition the gap is small, because the chat uses more calls.",
+   "With the page shown, simulated readers explained the five topics almost always correctly on both interfaces, and the access-as-settled pattern largely disappeared.",
+   "Simulated readers preferred the chat page 3 of 4, as feedback only."
+  ],
+  "cannot_support": [
+   "Any human comprehension or usability claim (D025).",
+   "Any comprehension difference between interfaces.",
+   "An interface preference as evidence for T032: n=4, a card effect that explains the split, recency and stage confounds.",
+   "Retention: hidden answers are bounded by self-written notes, and every hidden Q4 cites the download line.",
+   "How owners' substantive answers shape advice: typed before the reveal only once (P1C).",
+   "D026's general effect: one occurrence."
+  ]
+ },
+ "fixes_in_726d903_checked": {
+  "d026_adopt_rule": "Exercised once (P3W ev1) and worked as specified: no failed call, advice kept, Download off, provisional and correction paths available, and no saved brief lacking open questions or limitations. Usability issues are in d026_check.",
+  "if_asked_and_you_do_not_know_passed": "Held. idea_card carries 'Say you do not know.' in every step, and participants quote it ('My card says to press \"I don't know\" when asked something I do not know', P1W ev1).",
+  "invention_reduced": "Held, with overshoot. 1 of 8 first responses invents details (P1C), against 7 of 8. See fix_b_check.",
+  "change_of_mind_hidden_until_first_response": "Held. The card showed 'Nothing yet.' at every describe_idea and first response. No pre-reveal text, thinking_aloud or notes uses the correction.",
+  "refused_or_no_effect_actions": "0 in all 8 conditions, and 0 participant format errors.",
+  "input_hashes_and_git_dirty": "Present. git_dirty false, and all 9 hashes match the files at 726d903. The record is untracked in the working tree at audit time."
+ },
+ "verdict": {
+  "answer": "yes-with-conditions",
+  "basis": "As simulation, the run follows D025 and template v2: 4 participants in counterbalanced orders 1-4, a different card per condition, a fresh app per condition with MVC_AGENT_MAX_CALLS=7, the same models, the real page controllers, the five tasks, and teach-back hidden then shown. Provenance is a clean tree at 726d903 with matching hashes. Outcomes: 40/40 tasks, 0 help, 0 failed calls, 8/8 corrections reflected in results and briefs, and every saved brief carries open decisions and limitations. Page-shown teach-back is 37 C / 3 P with one hedged access error. D025 makes T011 done only when the repository owner's audit is recorded; this document is not that audit.",
+  "better_than_2026_11_19": "Yes, on balance. It has no failed or stopped step, a strict 40/40 with no scorer judgement call, no invented first answers driving the advice, the access-stated-as-settled errors cut from 4 to 1, and the chat hint used directly 3 of 4 times. It is weaker in one respect: 'I don't know' in 6 of 8 conditions means the consequential-question task mostly exercises the not-knowing path, and the D026 path ran once without the participant noticing. The owner may want to cite both records: 2026-11-19 for typed answers shaping advice, 2026-11-22 for not-knowing and the D026 recovery.",
+  "conditions": [
+   "The repository owner records their own audit of this record (D025). Neither this audit nor any first-pass audit substitutes for it.",
+   "The owner accepts 'I don't know' as responding to the consequential question (Level 0: 'respond to one consequential question') and records that 6 of 8 conditions used only it. Otherwise answer_question is 2/8 and the run does not meet the template.",
+   "Confident misunderstandings are recorded per the template: U1 (P2W hidden 'nothing left to do', the third recurrence with the same persona, card and interface) and U2 (P4W hidden, an invented unresolved question). The owner decides whether U1's recurrence needs a product change (for example, make the open question more prominent on a finished wrapper result) or is an accepted limitation.",
+   "The D026 observation is recorded for P3W: needs-answer with no question, advice regressed to two lines, notice not noticed by the participant, recovery through the correction. Track the advice-regression and label issues as product issues separate from T011.",
+   "Record that P2W's page and brief contain no cost statement (a completeness gap against the Level 0 topic 'what costs remain unknown').",
+   "Report hidden-page scores as bounded by notes (8/8 hidden Q4 answers cite the download line), and not comparable across runs.",
+   "Report the preference (chat 3/4) as simulated feedback with its card, recency and stage confounds, not as evidence for T032.",
+   "Documents keep the simulation label and make no human-comprehension claim. Commit the record with its audits so that git_head and input_hashes stay tied to it."
+  ]
+ },
+ "limits": [
+  "Simulation only: an AI participant (claude-haiku-5-5) reading pages produced by claude-sonnet-5-5. The models share training, and the participant reads every line it is given. This says nothing about people.",
+  "This audit was done by an AI, also from the Claude family, and the grades are my judgment against the page text. Borderline cases the owner may grade differently: the three idea-as-recommendation hidden Q1 answers (P by convention, DK if strict; see hidden_all_strict_Q1), P2C H-Q2 (C), P3C H-Q1 (C), and P2W S-Q3 (P, against a page with no cost text).",
+  "Judging whether an 'I don't know' was an overcorrection rests on what a real owner would plausibly know. The personas carry no such facts, so this is an interpretation, not a measurement.",
+  "n = 4 participants with fixed personas, 1 run per condition, one card per interface per person. D026 occurred once.",
+  "The record does not store the actions available at each step. Availability is inferred from the page text.",
+  "I did not run the product, the simulator or any model. All findings come from the archived record, the scripts, the 726d903 diff and the template."
+ ]
+}
