@@ -613,6 +613,26 @@ no model-quality result or actual live UI flow.
   question. The chat has no such state, so the two interfaces differ here by design (D024).
   Checked with doubles only.
 
+## D028: Open a conflict when the agent changes a confirmed fact without citing the new reply
+
+- Date: 2026-11-23; status: accepted; decision owner: repository owner, who chose this
+  option on 2026-11-23. Extends D022's weakening; its state rules are unchanged.
+- Context: in the 2026-11-22 v3 simulated run (P3 wrapper, card C) the owner corrected
+  who may read the list, and the agent changed `audience.readers` without citing that
+  reply. D022 kept the earlier confirmed "anyone online", so the brief carried two
+  contradictory confirmed facts, and the notice said the owner had not replied although
+  they had. Seen once in five simulated runs.
+- Choice: the wrapper still keeps the owner's confirmed fact. When the owner did give a new
+  substantive reply that the agent did not cite, it also adds a non-blocking open question
+  naming both values, the agent's labelled as the agent's proposal, unless the agent already
+  lists that topic, and reports it in `review`. The kept-record notice now names its cause:
+  no reply since, the latest reply already confirmed the fact, or the agent did not link
+  its change to the latest reply.
+- Consequences: no owner confirmation is weakened and no agent reading becomes a
+  confirmation; the contradiction reaches the brief as an open decision instead of two
+  settled facts. The owner still has to resolve it with a correction. Checked with doubles
+  only.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

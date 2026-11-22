@@ -643,15 +643,16 @@ audits make this the primary candidate, with caveats:
 - Product: in P3 wrapper (card C) the agent changed `audience.readers` without citing the
   owner's latest reply, so the wrapper kept the earlier confirmed "anyone online" next to the
   corrected access fact, and the notice wrongly said there was no new reply. The brief carries
-  both. Not yet decided: rewording that notice, and whether such a kept fact should become an
-  assumption.
+  both. Decided on 2026-11-23 (D028): the notice now names its cause, and such a conflict is
+  added to the open decisions while the owner's confirmed fact stays.
 - P4 wrapper invented "I live on my own" against card D's partner correction, and it reached
   the brief as a limitation. Three page-shown answers call an unconfirmed cost free, and P1
   wrapper's page never says any cost is unknown.
 
 After the audit, D027's added open question names the question the owner answered, since a
-button reply quotes only "I don't know."; checks: 341 Python tests, 22 wrapper UI and 7 chat UI
-checks pass.
+button reply quotes only "I don't know.". On 2026-11-23 D028 was implemented; checks: 345
+Python tests, 22 wrapper UI and 7 chat UI checks pass. D026, D027 and D028 are checked with
+doubles only; no simulated run has exercised D027 or D028.
 
 Next action: the owner audits the v3 record as the primary candidate T011 evidence under D025,
 citing the 2026-11-22 v2 record for the one live D026 case and 2026-11-19 for a failed call and

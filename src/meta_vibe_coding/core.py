@@ -90,6 +90,12 @@ def advice_changes(previous: Assessment | None, current: Assessment) -> tuple[li
     return [line for line in before if line not in after], [line for line in after if line not in before]
 
 
+def shown_value(value) -> str:
+    """A fact value as short owner-readable text."""
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    return text if len(text) <= 300 else text[:299] + "…"
+
+
 def substantive(text: str) -> bool:
     # English phrases only: a bare unknown in another language is not recognized here.
     return text.strip().lower().rstrip(".! ") not in {
@@ -176,6 +182,7 @@ def adopt(state: State, candidate: Candidate, *, allow_question: bool = True) ->
     unknowns = state.owner_unknowns.copy()
     facts = dict(candidate.facts)
     kept = set()
+    conflicts = {}  # key -> the agent's uncited change to a confirmed fact after a new reply (D028)
     # After the first result, a new confirmed fact needs the owner's latest substantive reply.
     # Otherwise renaming a key could turn the agent's reading of old text into a confirmation.
     first_result = state.assessment is None and state.previous_assessment is None
@@ -195,9 +202,14 @@ def adopt(state: State, candidate: Candidate, *, allow_question: bool = True) ->
         if previous.status != "confirmed" and fact.status == "confirmed" and (
                 not substantive_reply or latest_turn not in fact.source_turn_ids):
             problem = "it was marked confirmed without a new answer from you"
-        elif meaning_changed and previous.status == "confirmed" and (
-                not fresh_reply or latest_turn not in fact.source_turn_ids or latest_turn in previous.source_turn_ids):
-            problem = "it changed something you confirmed without a new reply from you"
+        elif meaning_changed and previous.status == "confirmed" and not fresh_reply:
+            problem = "it changed something you confirmed, and you have not replied since"
+        elif meaning_changed and previous.status == "confirmed" and latest_turn in previous.source_turn_ids:
+            problem = "it changed something your latest reply already confirmed, with nothing newer from you"
+        elif meaning_changed and previous.status == "confirmed" and latest_turn not in fact.source_turn_ids:
+            problem = "the agent changed something you confirmed but did not link the change to your latest reply"
+            if substantive_reply:
+                conflicts[key] = fact
         elif evidence and fact.status != "unknown" and (
                 fact.status not in {"confirmed", "not_applicable"} or not substantive_reply
                 or latest_turn not in fact.source_turn_ids
@@ -259,6 +271,19 @@ def adopt(state: State, candidate: Candidate, *, allow_question: bool = True) ->
             leave_out("it claims a conflict that your replies do not show")
             question = None
     listed = {normalized_topic(q.topic) for q in assessment.open_questions}
+    unlisted_conflicts = [key for key in conflicts if key not in listed]
+    if unlisted_conflicts:
+        # Keep the owner's confirmation, but carry the conflict into the result and brief (D028).
+        assessment = assessment.model_copy(deep=True)
+        for key in unlisted_conflicts:
+            assessment.open_questions.append(OpenQuestion(topic=key,
+                text=(f"Your earlier answer is recorded as “{shown_value(state.facts[key].value)}”. After your latest "
+                      f"reply the agent proposed “{shown_value(conflicts[key].value)}” but did not link it to that "
+                      "reply. Which is right?"),
+                blocks_recommendation=False,
+                reason="Kept open because the agent's update conflicts with what you confirmed."))
+            notices.append(f"Added “{key}” to the open decisions: the agent's update conflicts with what you confirmed.")
+        listed |= set(unlisted_conflicts)
     missing_unknowns = [key for key in unknowns if key not in listed]
     if missing_unknowns:
         # The owner's own declaration is enough to keep a detail open; nothing here is the agent's (D027).

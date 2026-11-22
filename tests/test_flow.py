@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from meta_vibe_coding.app import create_app
 from meta_vibe_coding.core import FlowError, adopt, export_brief, model_input, prepare, reserve_call
-from meta_vibe_coding.models import AdvanceRequest, Candidate, Fact, Question, State, Turn, Usage
+from meta_vibe_coding.models import AdvanceRequest, Candidate, Fact, Question, State, Turn, Usage, normalized_topic
 
 
 def result(state, *, question=None, facts=None, disposition="ready"):
@@ -591,3 +591,69 @@ def test_review_reports_changed_scalars_and_stays_out_of_the_export():
     assert any(line.startswith("Recommendation (do not build)") for line in updated.review.added_advice)
     assert "review" not in export_brief(updated)
     assert prepare(AdvanceRequest(state=updated, request_id="next")).review is None
+
+
+GOAL = {"value": "Fictional idea", "status": "confirmed", "source_turn_ids": ["t0"]}
+
+
+def readers(value, sources):
+    return {"value": value, "status": "confirmed", "source_turn_ids": sources}
+
+
+def kept_notes(state):
+    return [n for n in state.review.downgrades if n.startswith("Kept the earlier record")]
+
+
+def test_an_uncited_change_after_a_new_reply_keeps_the_fact_and_opens_the_conflict():
+    from meta_vibe_coding.core import export_brief, prepare
+    from meta_vibe_coding.models import AdvanceRequest
+    state = State(raw_intent="Fictional idea")
+    first = adopt(state, result(state, facts={"goal": GOAL, "audience.readers": readers("Anyone online", ["t0"])},
+                                disposition="provisional"))
+    pending = prepare(AdvanceRequest(state=first, request_id="r2", answer="Actually only members should see the comments."))
+    body = result(pending, facts={"goal": GOAL, "audience.readers": readers("Members only", ["t0"])},
+                  disposition="provisional")
+    adopted = adopt(pending, body)
+    assert adopted.facts["audience.readers"].value == "Anyone online", "The owner's confirmation stays"
+    assert kept_notes(adopted) == ["Kept the earlier record for “audience.readers”: the agent changed something you "
+                                   "confirmed but did not link the change to your latest reply."]
+    conflict = [q for q in adopted.assessment.open_questions if q.topic == "audience.readers"]
+    assert len(conflict) == 1 and not conflict[0].blocks_recommendation
+    assert "“Anyone online”" in conflict[0].text and "agent proposed “Members only”" in conflict[0].text
+    assert any(q["topic"] == "audience.readers" for q in export_brief(adopted)["open_questions"]), "The brief carries it"
+
+
+def test_a_conflict_the_agent_already_lists_is_not_added_twice():
+    from meta_vibe_coding.core import prepare
+    from meta_vibe_coding.models import AdvanceRequest
+    state = State(raw_intent="Fictional idea")
+    first = adopt(state, result(state, facts={"goal": GOAL, "audience.readers": readers("Anyone online", ["t0"])},
+                                disposition="provisional"))
+    pending = prepare(AdvanceRequest(state=first, request_id="r2", answer="Actually only members should see the comments."))
+    body = result(pending, facts={"goal": GOAL, "audience.readers": readers("Members only", ["t0"])},
+                  disposition="provisional").model_dump()
+    body["assessment"]["open_questions"].append({"topic": "Audience.Readers", "text": "Who reads it?",
+                                                 "blocks_recommendation": False, "reason": "Fictional."})
+    adopted = adopt(pending, Candidate.model_validate(body))
+    assert [q.text for q in adopted.assessment.open_questions if normalized_topic(q.topic) == "audience.readers"] == ["Who reads it?"]
+
+
+def test_a_change_to_a_confirmed_fact_without_any_new_reply_says_so_and_opens_nothing():
+    state = State(raw_intent="Fictional idea")
+    first = adopt(state, result(state, facts={"goal": GOAL, "audience.readers": readers("Anyone online", ["t0"])},
+                                disposition="provisional"))
+    adopted = adopt(first, result(first, facts={"goal": GOAL, "audience.readers": readers("Members only", ["t0"])},
+                                  disposition="provisional"))
+    assert kept_notes(adopted) == ["Kept the earlier record for “audience.readers”: it changed something you "
+                                   "confirmed, and you have not replied since."]
+    assert not [q for q in adopted.assessment.open_questions if q.topic == "audience.readers"]
+
+
+def test_a_change_to_a_fact_the_latest_reply_already_confirmed_says_so():
+    from meta_vibe_coding.models import Turn
+    state = State(raw_intent="Fictional idea", turns=[Turn(id="t1", text="Anyone online can read it.")],
+                  facts={"goal": GOAL, "audience.readers": readers("Anyone online", ["t1"])})
+    adopted = adopt(state, result(state, facts={"goal": GOAL, "audience.readers": readers("Members only", ["t1"])},
+                                  disposition="provisional"))
+    assert kept_notes(adopted) == ["Kept the earlier record for “audience.readers”: it changed something your latest "
+                                   "reply already confirmed, with nothing newer from you."]
