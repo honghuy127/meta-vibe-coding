@@ -577,6 +577,25 @@ no model-quality result or actual live UI flow.
   call these results simulated and must not claim human comprehension. Simulated
   participants use the owner's account quota alongside the product's calls.
 
+## D026: Mark an incomplete provisional result as not ready to save instead of refusing it
+
+- Date: 2026-11-22; status: implemented at the repository owner's request to fix the
+  failure below; the specific rule awaits the owner's review. Amends D022's refusal list;
+  D017's state rule is unchanged.
+- Context: in the 2026-11-19 simulated run, a wrapper answer call failed with
+  `invalid_output` because the agent called its result provisional but omitted open
+  questions or limitations ("Provisional results require open questions and limitations").
+  The owner saw a stopped step although the result was otherwise usable, and the run-1
+  wrapper failures may have had the same cause.
+- Choice: adoption keeps such a result and changes its disposition to `needs_answer`,
+  telling the owner in `review` which part the agent did not list. The advice is shown,
+  Download stays off, and Show a provisional result can ask again. A provisional result
+  without open questions and limitations is still never a valid state, so no saved brief
+  lacks them.
+- Consequences: one more refusal becomes a weakening. A provisional request can now end in
+  a result that cannot be saved; the owner then sees why and can request it again, at the
+  cost of another call. Checked with doubles only.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

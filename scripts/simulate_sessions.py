@@ -73,8 +73,9 @@ SYSTEM = """You are role-playing a participant in a usability study of a softwar
 You are {persona}. {behaviour} You are not a software expert. Stay in character; use only what the page shows,
 your idea card and your persona. Do not use technical knowledge your persona would not have.
 All information is fictional: never type real names, contact details, documents or passwords.
-If the page asks something your card does not cover, answer briefly and plausibly as your persona,
-or say you do not know. The facilitator will not explain the result."""
+Answer from your idea card and what your persona knows about their own life. If neither covers what
+the page asks, do what your card says for that case; do not make up details. The facilitator will not
+explain the result."""
 
 # The facilitator's words: what to do, never which control does it.
 TASKS = """The facilitator's tasks for this part, at your own pace:
@@ -264,7 +265,7 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
             page_text = state['page']
             revealed = answered or (RESULT_HEADING in page_text and QUESTION_HEADING not in page_text)
             idea_card = {'idea': card['idea'], 'change_of_mind': card['planned_correction'] if revealed else
-                         'Nothing yet.'}
+                         'Nothing yet.', 'if_asked_and_you_do_not_know': card['if_asked_and_you_do_not_know']}
             payload = {'idea_card': idea_card, 'tasks': TASKS, 'controls': CONTROLS, 'your_notes_so_far': notes,
                        'your_previous_actions': history[-8:], 'page': page_text}
             try:

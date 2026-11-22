@@ -565,3 +565,24 @@ Revisions from those audits on 2026-11-19, at the owner's request, for any furth
 Not changed: the fixed card order and one persona per order (template v2 design), and the
 same model family for product and participants; both stay stated limits. Checks: 337
 Python tests, 22 wrapper UI and 7 chat UI checks pass.
+
+The revised simulator ran on 2026-11-19 at 8d1f78f with a clean tree
+([record](../artifacts/2026-11-19-simulated-owner-sessions.json)), followed by two
+separate-context AI audits
+([outcomes](../artifacts/2026-11-19-simulated-owner-sessions-ai-audit-outcomes.json),
+[validity](../artifacts/2026-11-19-simulated-owner-sessions-ai-audit-validity.json)). All 8
+conditions saved a brief with no help request; the change of mind never appeared before the
+first answer; one of 29 agent calls failed, a wrapper answer with `invalid_output`, and the
+participant then corrected without Retry, so strict scoring gives 39 of 40 tasks (both audits
+read that answer as completed). All four participants preferred the chat, confounded by card
+and page stage. Both audits found the record usable with caveats, including that 7 of 8 first
+answers invented details because the card's "say you do not know" was never shown.
+
+Fixes on 2026-11-22, at the owner's request, before any further run:
+
+- Product (D026): a provisional result without open questions or limitations is kept as not
+  ready to save, with a notice, instead of failing the step.
+- The idea card now carries its "if asked and you do not know" rule, and the participant
+  prompt asks for answers from the card and persona only, without made-up details.
+
+Checks: 339 Python tests, 22 wrapper UI and 7 chat UI checks pass.

@@ -258,6 +258,13 @@ def adopt(state: State, candidate: Candidate, *, allow_question: bool = True) ->
         elif conflict is not None and (not answered or conflict != latest_turn):
             leave_out("it claims a conflict that your replies do not show")
             question = None
+    if assessment.disposition == "provisional" and (not assessment.open_questions or not assessment.limitations):
+        # D017: a saved provisional brief carries what it leaves open. Keep the advice, not the label (D026).
+        missing = " and ".join(part for part, items in (("open decisions", assessment.open_questions),
+                                                       ("limitations", assessment.limitations)) if not items)
+        assessment = assessment.model_copy(update={"disposition": "needs_answer"})
+        notices.append(f"Marked this result as not ready to save: the agent called it provisional but listed no {missing}, "
+                       "which a saved brief must carry.")
     data = state.model_dump()
     new_facts = {key: fact.model_dump() for key, fact in facts.items()}
     if not same_json(new_facts, data["facts"]):

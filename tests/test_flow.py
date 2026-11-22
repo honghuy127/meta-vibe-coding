@@ -462,7 +462,7 @@ def test_assessed_reply_count_cannot_claim_future_or_unreviewed_input():
     with pytest.raises(ValidationError): State.model_validate(payload)
 
 
-def test_an_empty_provisional_result_is_refused_and_the_fuller_one_stays_outdated():
+def test_an_empty_provisional_result_is_kept_but_cannot_be_saved():
     from meta_vibe_coding.core import export_brief, prepare
     from meta_vibe_coding.models import AdvanceRequest
     state = State(raw_intent="Fictional idea")
@@ -471,11 +471,28 @@ def test_an_empty_provisional_result_is_refused_and_the_fuller_one_stays_outdate
     pending = prepare(AdvanceRequest(state=fuller, request_id="r1", answer="More detail."))
     empty = result(pending, disposition="provisional").model_dump()
     empty["assessment"].update(acceptance_criteria=[], open_questions=[], limitations=[])
-    with pytest.raises(ValidationError, match="open questions and limitations"):
-        adopt(pending, Candidate.model_validate(empty))
-    assert pending.assessment is None and pending.previous_assessment == fuller.assessment
+    adopted = adopt(pending, Candidate.model_validate(empty))
+    assert adopted.assessment.disposition == "needs_answer"
+    assert any("listed no open decisions and limitations" in note for note in adopted.review.downgrades)
+    assert adopted.review.removed_advice, "The owner sees what the emptier result dropped"
     with pytest.raises(FlowError):
-        export_brief(pending)
+        export_brief(adopted)
+    # The state rule itself is unchanged: a provisional result without them is never valid.
+    payload = adopted.model_dump()
+    payload["assessment"]["disposition"] = "provisional"
+    with pytest.raises(ValidationError, match="open questions and limitations"):
+        State.model_validate(payload)
+
+
+@pytest.mark.parametrize("missing", ["open_questions", "limitations"])
+def test_a_provisional_result_missing_either_part_is_marked_not_ready_to_save(missing):
+    state = State(raw_intent="Fictional idea")
+    body = result(state, disposition="provisional").model_dump()
+    body["assessment"][missing] = []
+    adopted = adopt(state, Candidate.model_validate(body))
+    assert adopted.assessment.disposition == "needs_answer"
+    part = "open decisions" if missing == "open_questions" else "limitations"
+    assert [n for n in adopted.review.downgrades if f"listed no {part}," in n]
 
 
 def test_a_provisional_result_must_keep_each_owner_unknown_open():
