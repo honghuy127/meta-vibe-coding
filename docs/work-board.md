@@ -656,4 +656,6 @@ doubles only; no simulated run has exercised D027 or D028.
 
 Next action: the owner audits the v3 record as the primary candidate T011 evidence under D025,
 citing the 2026-11-22 v2 record for the one live D026 case and 2026-11-19 for a failed call and
-its recovery.
+its recovery. An unfilled [owner audit worksheet](../artifacts/2026-11-22-simulated-owner-sessions-v3-owner-audit-worksheet.json)
+lists each task, each teach-back answer with the AI grade and a proposed rating, the AI caveats,
+and the owner's open decisions; every owner field is empty.

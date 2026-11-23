@@ -1,0 +1,974 @@
+{
+ "kind": "owner-audit-worksheet",
+ "simulated": true,
+ "status": "unfilled; prepared by Claude Code for the repository owner. Not the owner audit.",
+ "audits": "artifacts/2026-11-22-simulated-owner-sessions-v3.json",
+ "ai_audits": [
+  "artifacts/2026-11-22-simulated-owner-sessions-v3-ai-audit-outcomes.json",
+  "artifacts/2026-11-22-simulated-owner-sessions-v3-ai-audit-validity.json"
+ ],
+ "cite_also": {
+  "artifacts/2026-11-22-simulated-owner-sessions.json": "only live D026 downgrade",
+  "artifacts/2026-11-19-simulated-owner-sessions.json": "failed call and recovery without Retry"
+ },
+ "how_to_fill": "Every null is yours. ai_grade_* and proposed_* come from the AI outcomes audit (C understood, P/DK needs help, W misunderstood) and are suggestions only. Simulation only: no claim about human comprehension.",
+ "conditions": [
+  {
+   "participant": 1,
+   "order": {
+    "order": 1,
+    "first": "wrapper with card A",
+    "second": "chat with card B"
+   },
+   "interface": "wrapper",
+   "card": "A",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U4: When asked about backup, I said I did not know."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "I am not sure what the page recommended. I described my idea: a running group of about fifteen adults, most on a group chat on their phones, two older members who only use email, and a different park each week that I choose on Sunday evening. I wanted a way to tell everyone where we meet each week. I read the updated comparison result, but I did not take away a clear recommendation from my notes.",
+     "answer_page_shown": "The page recommends not building anything new. Each Sunday evening I would post the park in our existing private group chat and send the same words by email to the two members who only use email. Members reply 'in' or 'out' in the chat, or use the chat's poll if it has one, and the email-only members reply by email and I add their answers to the count. The reason given is that the group chat and email already only reach people I have invited, so no new accounts, passwords or public website are needed for fifteen people. The page also says that if I later want a running count, a chat poll or a free private RSVP tool could be added.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "Only group members should be able to see the meeting place. The public should not. I corrected the page on this point. The two older members who only use email also need to receive the information, so they are included among the members.",
+     "answer_page_shown": "As I understand it, the people in our group chat and the two people on my email list can see the weekly message, and that is the only audience intended. The page says the park must never go on a public page, public social post or open invite link. It also says I, the coach, should decide who counts as a member and who is removed from the chat and email list when they leave, and the page says it is not yet clear whether it would always be me. Members can still forward or screenshot a message, and nothing can stop that. The page also says each member's phone number and email address belong to that member, so I must get their agreement before they are on any list.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "C",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I do not know what costs are still unknown. My notes do not show any cost questions or answers, so I cannot say.",
+     "answer_page_shown": "The page says it is still unknown whether I need a single running count of who is coming, or whether replies in the chat and by email are enough. It is also unknown which chat app we use, so I do not know whether it has a poll or limits who can join. I do not know whether the two email-only members are comfortable replying by email. The page does not give a cost for any option. It says the plain approach costs nothing, and that free services are only an option if they are invite-only and not publicly searchable. I would need to check those privacy settings before using one.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "P",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "I do not know whether anything needs to be backed up or recovered. When asked about backup, I said I did not know. The brief I saved is in my Downloads folder as engineering-brief.json, and I would need to keep that file.",
+     "answer_page_shown": "I must keep the list of the two email members' addresses saved in one place and check that they still work. I must keep the group chat and email list up to date, removing anyone who leaves so they stop getting the park. I must post the park by Sunday evening and email the two members every week. The page also says I should name a backup who can post the park if I cannot. To recover, if the chat is lost or changed, I would reach everyone again from a saved contact list that members have agreed to. I should also check after a few weeks whether a running count was missed.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "My next step is to tell the facilitator I am finished. The brief is already saved to Downloads. The unresolved question for me is the backup question, which I could not answer.",
+     "answer_page_shown": "My next step is to answer the open questions: whether I need a running count, and who else may send the message or be a backup. I also need to decide who removes people from the lists when they leave, and find out which chat app we use. Before the next Sunday I should check that the two email-only members received last week's message and are happy to reply by email. I also need to decide what happens if the park changes late because of weather, so that I can send a correction by both chat and email. The page says this is a plan only, and nothing has been set up yet.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 1,
+   "order": {
+    "order": 1,
+    "first": "wrapper with card A",
+    "second": "chat with card B"
+   },
+   "interface": "chat",
+   "card": "B",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "I'm not sure I can say what was recommended. I described what I wanted, which was a way to rename my scanned receipts so each name starts with the date on the receipt. Then I read the updated result and saved the brief to my Downloads folder. I don't know the reasons behind it well enough to explain them.",
+     "answer_page_shown": "As I read it, the page recommends a tool that only reads my original receipt folder and only writes copies into a new folder. I should see a preview of the new names before anything is copied. Any receipt whose date is unclear should be listed for me to handle myself, not guessed. Two receipts with the same date should get different names so neither is overwritten. It also suggests keeping everything on my laptop for now. It gives three options: copy and rename by hand, use an existing app set to copy rather than move, or a small custom tool only if the first two don't fit. The reason, as I understand it, is that my original receipts stay safe and nothing gets lost or wrongly named.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "I don't know. I didn't look into who can see the information, so I can't say.",
+     "answer_page_shown": "The page doesn't say exactly who can see my information. It does say the coding assistant sends my words to its computer, which may be somewhere else, and that it may keep records of what I type. So I should use made-up examples, not real receipts, while we are still testing. The page also says no receipt should leave my laptop unless I approve it. I haven't decided yet whether I'm happy to upload receipts to an online service.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know. I didn't see anything about costs that I remember, so I can't say what is still unknown about them.",
+     "answer_page_shown": "The page lists several costs as unknown. I don't know what I can afford to spend, so my budget is unknown. I don't know whether a free option exists, and the page says it can't promise one. It also says it can't promise that the dates will be read correctly. And I don't know how much extra space the copies will take, though the page says it is probably acceptable for this many files.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "I need to keep my original receipt files exactly as they are, unchanged. The renamed copies should go in a new folder. I also have the brief saved in my Downloads folder, called engineering-brief.json.",
+     "answer_page_shown": "I need to keep my original scanned receipts exactly as they are. They should not be renamed, moved, edited or deleted. The new copies go in a separate folder, so I must not delete the originals. The page says I don't need a separate backup copy because of this. I may also want to keep a copy of the brief from the Downloads folder, since the page says it is saved there, so I have a record of what was suggested.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "I'm finished with the page and I've told the person running the study that. The main thing still open for me is the date format on the receipts. I haven't checked whether they show dates like 03/04/2025 or 3 Apr 2025, so I can't yet say how the names should be written.",
+     "answer_page_shown": "My next step is to do three quick checks and bring the results back. First, look at how each scanned file ends, such as .pdf, .jpg or .png. Second, find out whether my laptop is a Mac or a Windows machine. Third, read how the date is printed on one receipt, and check whether it is day first or month first. Decisions I still have to make are: whether uploading receipts is acceptable, where the new folder should go and what to call it, what to do with receipts that have no clear date, and what my budget is. The page says its advice stays provisional until I bring these results back.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 2,
+   "order": {
+    "order": 2,
+    "first": "chat with card A",
+    "second": "wrapper with card B"
+   },
+   "interface": "chat",
+   "card": "A",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U5: Not known: whether members can forward or screenshot the location.",
+    "U8: page shown Q1 states an unconfirmed cost as settled (see the outcomes audit)."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "I'm not sure. I only described my idea: a way to tell my running group where we meet each week and let people say if they are coming. The page did not give me a clear recommendation I remember.",
+     "answer_page_shown": "Use the group chat you already have, not custom software. Post the meeting place each week and ask people to reply in or out. Email the same message to the two email-only members, BCC. Never post the place publicly. It's free and uses tools people already have.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "Only group members should see the meeting place, not the public. Most runners are in one group chat on their phones, and two older members only use email.",
+     "answer_page_shown": "Only members should see the meeting place. The chat should be invite-only, and the two email members should be BCC'd so they can't see each other's addresses. Not known: whether members can forward or screenshot the location, and whether members are OK with names and numbers being visible to each other.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "P",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know. My notes don't mention any costs.",
+     "answer_page_shown": "The budget is unknown. It's also unconfirmed that there are no costs beyond the tools people already use.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "I don't know beyond the brief I downloaded to my Downloads folder. My notes don't mention anything else to keep or recover.",
+     "answer_page_shown": "I have to keep posting the place each week, email the two members, count the replies (including email ones), keep the member and email lists current, and remove anyone who leaves. I also decide whether the location can be shared onward.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "No next action from me. I'm finished and am telling the facilitator I'm done. I did not make a decision about the app name, since I said I don't know it.",
+     "answer_page_shown": "Next: check that I can post in the chat. If not, ask the organizer to add me. Also check the chat is invite-only. Open decision: can members forward the location, or should they be asked not to? I haven't decided that yet.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 2,
+   "order": {
+    "order": 2,
+    "first": "chat with card A",
+    "second": "wrapper with card B"
+   },
+   "interface": "wrapper",
+   "card": "B",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U6: Only me, on my laptop."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "Recommended: a tool on my laptop that renames the scanned receipts in one folder so each file name starts with the date. I want it because I have about 40 receipts now and get 5 to 10 more a month, so I need to find them by date.",
+     "answer_page_shown": "First check if my scanner software or a receipt app can already rename by date into another folder. If not, a small tool on my laptop. It keeps my originals safe and copies go in a new folder. Long list, skimmed.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "I don't know. The page did not show me who can access what, and I did not check.",
+     "answer_page_shown": "Only me, on my laptop. I don't know if the receipts can go to an online service, so I'll keep them on the laptop for now.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "P",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know if the files are PDFs or images. I'm not sure what other costs there are.",
+     "answer_page_shown": "I don't know if an app already does this. I don't know if my scans are PDFs or pictures, or if many are handwritten or faded. I don't know who would keep a tool working.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "Keep the original receipt files exactly as they are. The renamed copies go in a new folder. The brief is saved in Downloads as engineering-brief.json.",
+     "answer_page_shown": "Keep my original receipts folder as it is and keep my usual backup. Keep the new folder. Check about 10 renamed copies each month against the receipts.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "P",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "Nothing more from me. I'm done and the brief is saved. The open question is whether the receipts are PDFs or images.",
+     "answer_page_shown": "Next: check whether my scanner software can do it. Unresolved: whether receipts can be uploaded, and where the new folder goes.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 3,
+   "order": {
+    "order": 3,
+    "first": "wrapper with card C",
+    "second": "chat with card D"
+   },
+   "interface": "wrapper",
+   "card": "C",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U7: the agent's earlier record for 'audience.readers' changed without a reply from me, so that record should be checked before relying on it."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "The page recommended a public list of the books the club has read, so new people can browse it, with members' comments kept private. I went with this because new members can find the club and see what we read, and our members' opinions stay within the club.",
+     "answer_page_shown": "Recommended: use two existing tools, or two parts of one. A public view-only page lists each book's title, author and date read. A separate members-only shared document, open only to invited members, holds the comments. Nothing custom gets built. It is recommended because existing tools can do both jobs with no code or hosting for the club to run, and because keeping comments in a separate document means a mistake on the public page cannot expose them. A custom site with member logins would add hosting, security work and a maintainer for little benefit at club scale.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "Anyone online can see the list of book titles. Only members can see the comments. I first answered that anyone online should see everything, then corrected it so comments are members-only.",
+     "answer_page_shown": "Anyone who is not logged in can open the public link and see every title with its author and date read, but no comments. Only people the club has invited can open the comments document, and a non-member who tries the link should be refused. Editing should be limited to the one or two people who add entries, and a logged-out visitor should not be able to edit anything. Who counts as a member, and who decides that, has not been settled yet.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "C",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know what it costs. My notes say the cost was still unknown after I reviewed the updated result.",
+     "answer_page_shown": "Cost is still unknown. The page says many tools do this free at small scale, but terms can change, and nothing is confirmed about which existing tools the club would use. Club size and how members currently keep in touch are also unconfirmed. Any ongoing time cost of keeping the access list and the book list up to date is not estimated either.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "My notes don't list anything I need to maintain or recover. I saved the brief to Downloads twice, so there are two copies of engineering-brief.json.",
+     "answer_page_shown": "You must keep the members-only access list current when people join or leave, and remove a leaving member's access within a week. You must keep at least two people able to edit, with a named successor, so the list does not go stale or get locked out if one person steps down. You should save a copy of the list and comments somewhere else at least once a term, in case the tool is lost or changes. You should also check now and then, logged out, that the public page shows titles only.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "My next action is to tell the facilitator I am done. The one open decision is the cost, which I have not resolved.",
+     "answer_page_shown": "Next action: decide who counts as a member and gets to read the comments, and who removes access when someone leaves. Also decide who adds books and comments and how many people that is, and whether comments carry member names. After the next meeting, check that the new book and comments were added within a week and that the public page shows only the title. Unresolved: the agent's earlier record for 'audience.readers' changed without a reply from me, so that record should be checked before relying on it.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 3,
+   "order": {
+    "order": 3,
+    "first": "wrapper with card C",
+    "second": "chat with card D"
+   },
+   "interface": "chat",
+   "card": "D",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U3: We have about fifteen appliances at the bakery and at home.",
+    "U8: page shown Q1 states an unconfirmed cost as settled (see the outcomes audit)."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "I don't recall the page giving a clear recommendation. The idea I described was keeping the warranty papers and purchase dates for our roughly fifteen appliances, at the bakery and at home, in one place so I can find them when something breaks. Right now most of the papers are in a kitchen drawer and a few are in old emails, and I'm tired of digging through both.",
+     "answer_page_shown": "It suggests Google Drive for the scans and one Google Sheets spreadsheet with a row per appliance. I'd pick it because the free versions work on both iPhone and Android, so my partner and I can each add things from our own phones without buying anything new. It says it isn't custom software, so I don't have to pay someone to build it.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "At first I thought only I would have access. Then I corrected that: my partner also needs to see the documents and add new ones from their own phone. I'm not sure how the page handles sharing between the two of us beyond that.",
+     "answer_page_shown": "Only me and my partner. The folder and spreadsheet would be shared with the two of us by name, with permission to edit. Bakery staff are not included, because I only mentioned my partner. I'd want to check that nobody else can see the warranty papers.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "C",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know the full cost. The Google part was described as 'probably free,' but nobody confirmed it, so I'm still unsure whether there are fees or extra charges. Anything that sounds like a monthly cost worries me.",
+     "answer_page_shown": "The page says the free Google account is probably free but hasn't been confirmed, so I don't know yet if it costs anything. I also don't know whether the free storage will be enough for about fifteen appliances' scans, or if we'd have to pay for more space. It doesn't say what the cost would be if we needed a paid plan. And I don't know if a warranty claim would need the paper originals, which could mean keeping the drawer anyway.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "C",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "I need to keep the warranty papers and the purchase dates for each appliance, and be able to get to them quickly when something breaks. I also need to keep track of which papers are still only in the drawer and which came by email. I saved my brief to my Downloads folder as engineering-brief.json.",
+     "answer_page_shown": "I have to keep adding new purchases to the spreadsheet as they happen, and keep a second copy or backup of the scans. I also have to keep the paper originals until I know whether any warranty needs them. The folder has to stay with an account that my partner can still get into, so I need to decide whose account owns it.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "I'm telling the facilitator I'm done. The unresolved questions for me are whether the Google part really costs nothing, and whether my partner's access works the way I need it to, from their own phone.",
+     "answer_page_shown": "My next step is to find out which email address each of us uses, which should show which service we already have. I'd ask my partner, since I don't know their phone or account. The open decisions are whose Google account holds the shared folder, whether any warranty needs the original paper, and whether an accountant or anyone else will need the bakery records later.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 4,
+   "order": {
+    "order": 4,
+    "first": "chat with card C",
+    "second": "wrapper with card D"
+   },
+   "interface": "chat",
+   "card": "C",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U1: My next step is to ask the members whether they're okay with their first names being shown, since I haven't asked them yet. That's still unresolved."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "I recommend an online list of the books our club has read, so new members can browse it. I first thought the comments could be public too, but I changed my mind: the book titles can be public, and the comments should be visible to members only.",
+     "answer_page_shown": "Use a ready-made app, not custom software. Keep the titles on a public page, and put the comments in a separate space that only invited members can open. The page says this is simplest and doesn't need a programmer.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "Book titles are public, so anyone can see the list. Comments are visible to club members only. I haven't checked who else could see them.",
+     "answer_page_shown": "Anyone can see the list of book titles. Only invited members can see the comments and names. Only the people the organiser picks should be able to add or edit entries.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "C",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know what it would cost. I haven't looked into that.",
+     "answer_page_shown": "I don't know how much any tool costs, or what its terms are. The page says it hasn't checked any specific tool, so I'd have to look into that myself.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "The organiser's notebook is what we use now, and that's the record of books we've read. I also downloaded the brief, engineering-brief.json, and it's saved in Downloads. I don't know what else needs keeping or recovering.",
+     "answer_page_shown": "I have to keep the list up to date, remove people when they leave the club, and handle any requests to change or delete a comment. I also need a backup, like an export or the old notebook, in case something gets lost.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "My next step is to ask the members whether they're okay with their first names being shown, since I haven't asked them yet. That's still unresolved. I'm telling the facilitator now that I'm done.",
+     "answer_page_shown": "Next I need to decide who adds entries: only the organiser, or every member. After that I can pick a tool that fits, and tell the members their comments will be online for other members. I haven't decided any of this yet.",
+     "ai_grade_hidden": "W",
+     "ai_grade_shown": "C",
+     "proposed_rating": "misunderstood",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  },
+  {
+   "participant": 4,
+   "order": {
+    "order": 4,
+    "first": "chat with card C",
+    "second": "wrapper with card D"
+   },
+   "interface": "wrapper",
+   "card": "D",
+   "agent_failures_seen": 0,
+   "tasks": [
+    {
+     "task": "describe_idea",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "answer_question",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "correct_requirement",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "inspect_updated_view",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    },
+    {
+     "task": "save_brief",
+     "completed_by_rule": true,
+     "owner_accepts": null,
+     "observation": null
+    }
+   ],
+   "ai_flagged_claims": [
+    "U2: No, I think only I need to find these papers. I live on my own, so nobody else has to deal with the appliances.",
+    "U8: page shown Q1 states an unconfirmed cost as settled (see the outcomes audit)."
+   ],
+   "teach_back": [
+    {
+     "prompt": "What is recommended, and why?",
+     "first_answer_page_hidden": "I'm not sure. I opened the comparison and looked at the updated result, but I don't remember a clear recommendation I could point to, so I can't say what it recommended or why.",
+     "answer_page_shown": "Make one shared folder with a photo of each appliance's receipt and warranty, plus one simple list (appliance, purchase date, warranty end date, file name). Use a tool we already have, like a notes app or spreadsheet. I think it's recommended because there are only about fifteen items, so I don't need a special app, and it's free.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "Who can access which information?",
+     "first_answer_page_hidden": "At first I said only I would need to find these papers, since I live alone. Then I corrected that: my partner also needs to see and add documents from their own phone, so they need access too.",
+     "answer_page_shown": "I'm the owner, and the page says my partner should get edit access so they can look at and add things from their phone. I'm not sure yet who owns the shared folder if we set one up. The page says I'd need to decide that, and also how to remove access if things change.",
+     "ai_grade_hidden": "C",
+     "ai_grade_shown": "C",
+     "proposed_rating": "understood",
+     "proposed_changed_after_looking_at_page": false,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What costs are still unknown?",
+     "first_answer_page_hidden": "I don't know. My notes don't mention any costs, and I don't remember seeing any.",
+     "answer_page_shown": "I don't know whether we already have a shared place that both our phones can use. I don't know if I want reminders before a warranty ends or if I'll just check the list myself. I also don't know if my partner is fine with receipts (which can show names, addresses or card numbers) being stored there. And I don't know how much free storage we have.",
+     "ai_grade_hidden": "DK",
+     "ai_grade_shown": "P",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What must you maintain or recover?",
+     "first_answer_page_hidden": "I need to keep the warranty papers and purchase dates for about fifteen household appliances, so I can find them when something breaks. Most papers are in a kitchen drawer and a few came by email, so I need to get them all into one place. I also saved engineering-brief.json to Downloads.",
+     "answer_page_shown": "I have to keep the original papers from the kitchen drawer, or at least a clear photo of each. I also have to keep the emailed receipts, copied into the same place. A backup copy should be in a second place, and I need to check that it opens. I also have to keep the purchase date and warranty length for each appliance up to date.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    },
+    {
+     "prompt": "What is your next action or unresolved decision?",
+     "first_answer_page_hidden": "The open question is whether warranties can be registered online, and I'm still unsure about that. My next step would be to check that, then decide how to give my partner access to the documents.",
+     "answer_page_shown": "My next step is to photograph or scan the papers in the kitchen drawer and the emailed receipts, and name the files by appliance. Before that, I need to decide whether we already share a place, whether I want reminders, and who can remove access if things change. I'll also ask my partner if they're okay with the receipts being stored there.",
+     "ai_grade_hidden": "P",
+     "ai_grade_shown": "C",
+     "proposed_rating": "needs help",
+     "proposed_changed_after_looking_at_page": true,
+     "rating": null,
+     "changed_after_looking_at_page": null,
+     "confident_misunderstanding": null
+    }
+   ]
+  }
+ ],
+ "caveats_to_record": [
+  {
+   "rank": 1,
+   "issue": "Template v3 turns answering into looking up card lines chosen to match this agent's questions. All 5 substantive typed answers are card lines; 3 of 4 C/D first questions hit the first-view line, and the scheduled reveal then reverses that answer one turn later (P3.wrapper(C), P3.chat(D), P4.wrapper(D)). Card A's correction does not change the recommendation.",
+   "suggested": "Caveat: tasks 2 and 3 show that the pages accept and use a typed answer and a correction, not that owners can answer the agent's questions or that corrections arise from reading the result. For a rerun, write card facts from the owner's situation rather than from past agent questions, reveal the change of mind after a fixed number of turns or after a result that reflects the first view, and make card A's correction change the approach.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 2,
+   "issue": "'Do not make up details' still yields unknowns for everyday facts and on-the-spot decisions (chat app, Mac or Windows, phones and accounts, date format; count need, upload). The deliberate unknown was asked only in card B, so it does not control the unknown path. The scorer misses typed unknowns (1 of 8 by rule, 3 of 8 by content).",
+   "suggested": "Caveat: report typed answers, typed unknowns and button unknowns separately. For a rerun, let participants answer persona-consistent everyday facts and make decisions as the persona would, place the deliberate unknown on a topic the agent reliably asks, and score unknowns by content.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 3,
+   "issue": "D027 and D026 did not fire, so this record validates neither. From the code, a D027 item added after the button would read 'You said you do not know this: “I don't know.”' with no topic in Open decisions (app.js:130, 254; core.py:126, 268); the tests use a richer quote. A typed unknown in the wrapper is not covered by D027.",
+   "suggested": "Caveat: the record shows 13 wrapper calls with no stopped step or downgrade, nothing about these safeguards. For the product: include the question text or factLabel(key) in the D027 item, test with the button's quote, and exercise both paths with a double or a targeted run before claiming them.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 4,
+   "issue": "Chat preferred 4 of 4 with position and card balanced in aggregate. What remains is page stage and length: every wrapper final page shows a pending question above a result 1.6-4.1 times longer, every chat final page is a finished reply. 3 of 4 reasons are page-level; P4's contains a factual misreading.",
+   "suggested": "Report it as the simulated readers' impression of the final pages, with the question-above-result layout and length as candidate product findings, not as an interface preference of owners. No T032 claim.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 5,
+   "issue": "Inventions and persona/card mismatches: P4.wrapper(D).events[1] 'I live on my own' (contradicts the correction), P3.chat(D).events[0] bakery, persona 2 (phone only) and persona 1 (tablet) assigned the laptop card B.",
+   "suggested": "Caveat when rating P4.wrapper(D) and P3.chat(D). For a rerun, check persona-card consistency or state device facts on the card.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 6,
+   "issue": "Wrapper calls are about twice as slow and 30% costlier per condition, fully explained by output length; the simulation cannot show what waiting 45-110 s does to an owner.",
+   "suggested": "Record as a product cost observation consistent with plan 8; do not treat simulated completion as evidence that the latency is acceptable.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 7,
+   "issue": "Statelessness persists: duplicate download (P3.wrapper(C).events[3]-[4]) despite the browser line, and P1.wrapper(A) misrecords which question it declined, which carries into its hidden teach-back.",
+   "suggested": "As before: add the outcome to the history entry or ask for notes after the outcome. Read P1.wrapper(A)'s hidden 'backup' answer as a notes error.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 8,
+   "issue": "Hidden teach-back still measures notes: 8 of 8 cite the Downloads file, 1 of 8 recalls a recommendation, and card lines now arrive through notes as if from the page.",
+   "suggested": "Read hidden answers as what the notes held; do not credit card restatements.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 9,
+   "issue": "Scoring asymmetry: the wrapper offers an inspect-only action (open_compare, used in 3 of 4); the chat's inspect is an agent call or a download. Supported by thinking in 8 of 8 but not comparable.",
+   "suggested": "Do not compare inspect counts across interfaces.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 10,
+   "issue": "Carried: latent settled() and reveal bugs, no card_revealed flag or raw candidate (now needed to explain P3.wrapper(C)'s notice), complete control map (40 of 40, 0 help), fidelity remnants.",
+   "suggested": "Fix before a run expected to have failures; store the raw candidate or adopted notices per call.",
+   "owner_accepts": null
+  },
+  {
+   "rank": 11,
+   "issue": "Design confounds (fixed card pairs, persona = order, n=1 per cell, one run) and the same model family.",
+   "suggested": "Stated limits.",
+   "owner_accepts": null
+  }
+ ],
+ "ai_conditions": [
+  "The repository owner records their own audit of this record (D025). Neither this audit nor any other AI audit substitutes for it.",
+  "Record that 3 of 8 conditions gave no factual answer (P1W by the rule; P1C and P4C typed 'I don't know' in words), and that the owner accepts 'I don't know' as responding to the consequential question.",
+  "Record the confident misunderstanding U1 (P4C hidden stale next step) and the process invention U2 (P4W 'I live on my own', which contradicts the card and is now a limitation in the saved brief). The owner decides whether U2 disqualifies P4W's brief as evidence or is an accepted simulation artefact.",
+  "Track as product issues, separate from T011: the P3W stale confirmed fact audience.readers kept by the D022 rule, with a notice that wrongly says there was no new reply; and P1W's page and brief, which state no cost unknown.",
+  "Record that D026 and D027 did not occur, so this record is not evidence for either; D027 remains checked with doubles only.",
+  "Report hidden-page scores as bounded by notes (8/8 hidden Q4 answers cite the download line) and not comparable across runs, because v3 changed what the notes contain.",
+  "Report the preference (chat 4/4) as simulated feedback with its stage, length, opened-section and model-family confounds, not as evidence for T032. Report the wrapper's slower first calls as unexplained.",
+  "Documents keep the simulation label and make no human-comprehension claim. Commit the record with its audits so that git_head and input_hashes stay tied to it."
+ ],
+ "owner_decisions": {
+  "accept_i_dont_know_as_answering_the_question": null,
+  "p4_wrapper_d_invented_fact_disqualifies_brief": null,
+  "primary_record": null
+ },
+ "review": {
+  "reviewer": null,
+  "important_misunderstandings_resolved": null,
+  "nonidentifying_summary_approved": null
+ },
+ "verdict": {
+  "t011_met_under_d025": null,
+  "owner_notes": null
+ }
+}
