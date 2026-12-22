@@ -453,3 +453,40 @@ test('A response to another request stops the step instead of leaving it running
   assert.equal(ui.el('retry').hidden, false);
   assert.equal(ui.el('result').hidden, true);
 });
+
+test('When the idea is over and still needs an answer, the page offers no way that cannot work', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result('Where will you use it?', 'needs_answer')));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => ({...failed(body), error: {code: 'limit', message: 'Time limit.', next_action: 'Start a new idea.', retry: false}}));
+  await ui.answer('On my laptop.');
+  assert.equal(ui.el('provisional').hidden, true);
+  assert.equal(ui.el('clarification').hidden, true);
+  assert.match(ui.el('export-hint').textContent, /No brief can be saved.*reached its limit/);
+  assert.match(ui.el('submitted').textContent, /not used.*On my laptop/);
+});
+
+test('Without an agent call left, a correction stays in the box and the brief can be saved', async () => {
+  const ui = await page();
+  ui.replies.push((body) => ({...answered(body, result(null, 'ready')), server_calls_left: 0}));
+  await ui.start('Fictional idea');
+  const sent = ui.calls.length;
+  await ui.correct('Members only.');
+  assert.equal(ui.calls.length, sent);
+  assert.equal(ui.el('correction').value, 'Members only.');
+  assert.match(ui.el('status').textContent, /Nothing was sent: no agent call is left/);
+  assert.equal(ui.el('download').disabled, false);
+});
+
+test('Input the server limit stopped is said to be kept, before and after a restart', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => ({...failed(body), server_calls_left: 0, error: {code: 'server_limit', message: 'Fictional limit.', next_action: 'Restart.', retry: false}}));
+  await ui.correct('Members only.');
+  assert.match(ui.el('submitted').textContent, /is kept and will be used.*Members only/);
+  const restarted = await page(ui.storage, {server_calls_left: 3});
+  await settle();
+  assert.match(restarted.el('submitted').textContent, /is kept and will be used.*Members only/);
+  assert.equal(restarted.el('retry').hidden, false);
+});

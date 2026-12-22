@@ -121,7 +121,8 @@ function showExportHint() {
   let text = '';
   if (session && !pending && !brief && !$('result').hidden) {
     if ($('disposition').textContent.startsWith('Outdated')) text = 'Saving a brief is off until your latest input has a result.';
-    else if (serverCallsLeft === 0 || session.calls_used >= ideaLimit) text = 'No brief can be saved: this result still needs an answer, and no agent call is left.';
+    else if (failure?.code === 'limit') text = 'No brief can be saved: this result still needs an answer, and this idea has reached its limit.';
+    else if (serverCallsLeft === 0 || ideaOver()) text = 'No brief can be saved: this result still needs an answer, and no agent call is left.';
     // Answering can bring another question, so the reliable way to a brief comes first.
     else if (!$('provisional').hidden) text = $('clarification').hidden ? 'To save a brief, press “Show a provisional result”.'
       : 'To save a brief now, press “Show a provisional result”. Answering the question may lead to another question first.';
@@ -129,6 +130,7 @@ function showExportHint() {
   $('export-hint').textContent = text;
   $('export-hint').hidden = !text;
 }
+const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
 const NO_CALLS = 'No agent call is left. Whoever runs this app must restart it; then reload this page and press Retry.';
 function showFailure() {
   const noCalls = serverCallsLeft === 0 && failure?.retry !== false;  // Another idea can use up the allowance.
@@ -141,7 +143,7 @@ function showFailure() {
   const text = unsent?.answer ?? failure.kept ?? waiting;
   if (text) {
     $('submitted').hidden = false;
-    $('submitted').textContent = failure.retry === false
+    $('submitted').textContent = text === failure.kept  // Otherwise the session holds it for a later attempt.
       ? `Your last input was not used and is not in the brief. Copy it if you need it: “${text}”`
       : `Your last input is kept and will be used on the next attempt: “${text}”`;
   }
@@ -175,8 +177,8 @@ function render() {
     section('Assumptions, not confirmed by you', view.assumptions);
     section('Open decisions', view.open_questions);
     section('What a solution should satisfy', view.acceptance_criteria);
-    if (current) showQuestion(result.question);
-    $('provisional').hidden = !current || serverCallsLeft === 0 || session.calls_used >= ideaLimit
+    if (current) showQuestion(ideaOver() ? null : result.question);  // It stays in the open decisions.
+    $('provisional').hidden = !current || serverCallsLeft === 0 || ideaOver()
       || (!result.question && view.disposition !== 'needs_answer');
     if (current && view.disposition !== 'needs_answer') {
       // The brief is the current structured reply and the owner's own messages, nothing else.
@@ -190,6 +192,11 @@ function render() {
 }
 function canSend() {
   if (pending) return false;
+  if (serverCallsLeft === 0 && !unsent) {
+    // The server would refuse it, and the last brief would stay locked until a restart.
+    status('Nothing was sent: no agent call is left. Whoever runs this app must restart it; then reload this page.', 'stopped');
+    return false;
+  }
   if (!unsent) return true;
   // Sending something else would silently drop the kept input.
   status(`Your last input has not been used yet. ${serverCallsLeft === 0 ? NO_CALLS : 'Press Retry to send it, or start a new idea.'}`, 'stopped');
