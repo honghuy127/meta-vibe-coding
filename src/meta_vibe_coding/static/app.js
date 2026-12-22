@@ -35,6 +35,13 @@ function unsaved(reason) {
   $('unsaved').textContent = reason ? `${reason} A reload would lose this idea. Download a brief to keep it.` : '';
   $('unsaved').hidden = !reason;
 }
+function conflict(copy) {
+  // Writing now would bring back an idea deleted in another tab, or replace what was entered there.
+  unsaved(copy?.session?.started_at === session.started_at
+    ? 'This idea was also changed in another tab. That version is the saved one, not this one.'
+    : copy ? 'Another tab started a new idea, so this one is no longer saved in this browser.'
+      : 'This idea was deleted from this browser, for example in another tab.');
+}
 function save() {
   let stored = null;
   try {
@@ -47,11 +54,7 @@ function save() {
       storedRevision = null;
       unsaved('');
     } else if (storedRevision !== null && !ours) {
-      // Writing now would bring back an idea deleted in another tab, or replace what was entered there.
-      unsaved(copy?.session?.started_at === session.started_at
-        ? 'This idea was also changed in another tab. That version is the saved one; the latest step here is not saved.'
-        : copy ? 'Another tab started a new idea, so this one is no longer saved in this browser.'
-          : 'This idea was deleted from this browser, for example in another tab.');
+      conflict(copy);
     } else {
       const revision = crypto.randomUUID();
       localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, lastProvisional, revision}));
@@ -65,6 +68,13 @@ function save() {
     unsaved(session ? 'This browser did not save the latest step.' : '');
   }
 }
+// The browser tells the other tabs when one of them writes, also while nothing happens on this page.
+globalThis.addEventListener?.('storage', () => {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (session && storedRevision !== null && revisionOf(raw) !== storedRevision) conflict(JSON.parse(raw));
+  } catch (error) { /* the next save reports storage that cannot be read */ }
+});
 function restore() {
   try {
     const raw = localStorage.getItem(STORE);
@@ -148,10 +158,11 @@ function showFailure() {
   const last = session?.conversation[session.conversation.length - 1];
   const waiting = last?.role === 'owner' && session.conversation.length > 1 ? last.text : null;
   const text = unsent?.answer ?? failure.kept ?? waiting;
+  const lost = text === failure.kept || (!unsent && (ideaOver() || failure.code === 'too_long'));
   if (text) {
     $('submitted').hidden = false;
-    $('submitted').textContent = text === failure.kept  // Otherwise the session holds it for a later attempt.
-      ? `Your last input was not used, so this result does not take it into account. Copy it if you need it: “${text}”`
+    $('submitted').textContent = lost  // Otherwise the session holds it for a later attempt.
+      ? `Your last input was not used${session.result ? ', so this result does not take it into account' : ''}. Copy it if you need it: “${text}”`
       : `Your last input is kept and will be used on the next attempt: “${text}”`;
   }
 }
@@ -259,8 +270,8 @@ async function send(answer = null, provisional = false, resend = false) {
   render();
 }
 function dropUnusable() {
-  // An idea past its own limit can never use new input. Holding on to it would lock the last brief.
-  if (failure?.code !== 'limit' || session.result || !previous) return;
+  // Input past the idea's limit, or too long to send, can never be used. Holding on to it would lock the last brief.
+  if (!['limit', 'too_long'].includes(failure?.code) || session.result || !previous) return;
   const answeredTo = session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
   const kept = [...session.conversation.slice(answeredTo).map((turn) => turn.text), failure.kept].filter(Boolean).join('\n');
   session = {...session, conversation: session.conversation.slice(0, answeredTo), result: previous};
@@ -279,7 +290,15 @@ $('idea-form').addEventListener('submit', async (event) => {
     const started = await api('/api/chat/start', {idea: $('idea').value.trim()});
     if (currentRequest !== startId) return;
     storedRevision = null;  // A new idea replaces whatever idea this browser held.
-    session = started; previous = null; unsent = null; failure = null; setPending(false); render();
+    session = started; previous = null; unsent = null; failure = null; setPending(false);
+    if (serverCallsLeft === 0) {
+      // Keep the idea, so that it can be sent after the restart that the page asks for.
+      unsent = {answer: null, provisional: false};
+      failure = {code: 'server_limit', message: 'Your idea was not sent to the agent yet.', retry: true};
+      save(); showFailure(); showUsage(); render();
+      return;
+    }
+    render();
     // The idea itself is the first owner message, so the first request carries no answer.
     await send(null, false);
   } catch (error) { if (currentRequest === startId) { setPending(false); status(error.message, 'stopped'); } }

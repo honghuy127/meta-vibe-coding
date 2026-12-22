@@ -12,10 +12,11 @@ OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
 time, corrects anything, and saves a JSON brief for a developer. Agent execution is disabled by
-default. Level 0 is not accepted yet, and no real person's understanding has been measured. On 2026-12-22 the
-[acceptance cases](artifacts/2026-12-22-acceptance-cases-v9.json) ran once with a simulated operator: 5 of 10
-results pass with both AI reviewers, so Level 0 is [not ready](docs/work-board.md#t044-acceptance-cases).
-The defects are fixed in the code and the prompt, but no agent has run with the new prompt yet.
+default. Level 0 is not accepted yet, and no real person's understanding has been measured. In the latest run of the
+[acceptance cases](artifacts/2026-12-22-acceptance-cases-v10.json), with a simulated operator, 9 of 10 results
+pass with both AI reviewers. Level 0 is [not ready](docs/work-board.md#t045-second-run-of-the-acceptance-cases):
+one case fails, and no simulated owner has done the whole task on this version. The defects found are
+fixed, but the last prompt change has not run with an agent.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the
@@ -132,7 +133,8 @@ unanswered or nothing is confirmed. Other words may or may not answer it; the ag
 exist. It cannot tell whether they support the statement or whether a later message replaced
 them**, which is why the page shows the words beside each statement.
 
-The app stops the process group at the deadline and never resumes another session, retries by
+At the deadline the app stops the agent and every process of its group, or says that one may still be
+running. It never resumes another session, retries by
 itself, or switches agents. Five questions and seven assessments are allowed per idea; only a
 request that started an agent process counts. The last available call asks for a provisional result,
 because a question could no longer be answered ([D023](docs/decisions.md#d023-keep-the-session-in-the-browser-and-count-only-started-calls)).
@@ -188,7 +190,8 @@ Subprocess checks need permission to launch and terminate their process groups.
 They cover the reply schema, quote checking, revised answers, recovery, limits and stale
 responses. They cannot judge recommendation quality or owner understanding.
 
-Two scripts under `scripts/` use live agents and are evaluation tools, not product.
+Three scripts under `scripts/` use live agents and are evaluation tools, not product.
+`acceptance_cases.py` runs one [acceptance case](artifacts/l0-acceptance-cases-v11.json) through the real page controller.
 `simulate_sessions.py` lets simulated non-experts use the real page controller on the idea cards of
 the [session template](artifacts/l0-session-template-v4.json). `handoff_test.py` is the T040 test;
 its frozen plan names the removed wrapper. Run them only when those calls are authorized. The
@@ -202,7 +205,7 @@ are not retained, so those attempts cannot be replayed exactly from this checkou
 
 The current idea is saved in this browser's local storage, so a reload restores
 it; starting a new idea deletes it. One idea is saved at a time: if another tab starts a new one, or the
-browser refuses to save, the page says that a reload would lose the idea. Nothing is stored on the server. A failure says
+browser refuses to save, the page says at once that a reload would lose the idea. Nothing is stored on the server. A failure says
 whether the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
 exports. If the browser stops accepting storage, the saved copy is removed, so a reload
 starts empty. Review the JSON before downloading: it includes all of your messages.

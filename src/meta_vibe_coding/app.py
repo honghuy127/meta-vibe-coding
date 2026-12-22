@@ -41,7 +41,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             if request.headers.get("content-type", "").split(";")[0] != "application/json":
                 return refused(415, "invalid_input", "Use application/json.")
             if len(await request.body()) > 128_000:
-                return refused(413, "invalid_input", "This is too large to send. Try a shorter entry.")
+                return refused(413, "too_long", "This is too long to send.")
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"

@@ -55,6 +55,9 @@ function failed(body) {
 
 let ideas = 0;  // Each started idea gets its own start time, as from the server.
 async function page(storage = new Map(), config = {}) {
+  const listeners = [];
+  (storage.tabs ??= []).push(listeners);
+  const changed = () => storage.tabs.filter((tab) => tab !== listeners).flat().forEach((handler) => handler());  // Not the tab that wrote.
   const elements = new Map(ids.map((id) => [id, new Element()]));
   const replies = [];
   const calls = [];
@@ -74,9 +77,9 @@ async function page(storage = new Map(), config = {}) {
     }
     throw new Error(`Unexpected path: ${path}`);
   };
-  const localStorage = {getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => { if (storage.full) throw new Error('Fictional full storage.'); storage.set(key, value); },
-    removeItem: (key) => storage.delete(key)};
-  const context = {structuredClone, crypto: webcrypto, fetch, confirm: () => true, Blob, localStorage, setTimeout,
+  const localStorage = {getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => { if (storage.full) throw new Error('Fictional full storage.'); storage.set(key, value); changed(); },
+    removeItem: (key) => { storage.delete(key); changed(); }};
+  const context = {structuredClone, crypto: webcrypto, fetch, confirm: () => true, Blob, localStorage, setTimeout, addEventListener: (type, handler) => listeners.push(handler),
     URL: {createObjectURL: (blob) => { downloads.push(blob); return 'blob:test'; }, revokeObjectURL() {}},
     document: {getElementById: (id) => elements.get(id), createElement: () => { const e = new Element(); e.click = () => {}; return e; }}};
   vm.runInNewContext(script, context, {filename: 'app.js'});
@@ -537,12 +540,13 @@ test('An entry refused as too large leaves room for a shorter one', async () => 
   const ui = await page();
   ui.replies.push((body) => answered(body, result(null)));
   await ui.start('Fictional idea');
-  ui.replies.push(() => response({code: 'invalid_input', error: 'Too large.',
-    failure: {code: 'invalid_input', message: 'Too large.', next_action: 'Check your entry.', retry: false}}, false));
+  ui.replies.push((body) => ({...failed(body), error: {code: 'too_long', message: 'Too long.', next_action: 'Send a shorter entry.', retry: false}}));
   await ui.correct('A long entry.');
   assert.match(ui.el('disposition').textContent, /without your last input/);
+  assert.equal(ui.el('download').disabled, false);
   ui.replies.push((body) => answered(body, result(null)));
   await ui.correct('Short.');
+  assert.doesNotMatch(JSON.stringify(ui.sent()), /A long entry/);
   assert.equal(ui.el('disposition').textContent, 'provisional');
   assert.doesNotMatch(ui.el('brief').textContent, /not_assessed/);
 });
@@ -558,4 +562,41 @@ test('A request refused at the limit also returns earlier input that has no resu
   await ui.correct('Add photos.');
   assert.equal(ui.el('download').disabled, false);
   assert.equal(JSON.parse(ui.el('brief').textContent).not_assessed.text, 'Members only.\nAdd photos.');
+});
+
+test('An idea started without an agent call left survives the restart the page asks for', async () => {
+  const ui = await page(new Map(), {server_calls_left: 0});
+  await ui.start('Fictional idea');
+  assert.equal(ui.calls.length, 1, 'Nothing is sent to the agent');
+  assert.match(ui.el('status').textContent, /not sent to the agent yet.*restart it; then reload this page and press Retry/);
+  const waiting = await page(ui.storage, {server_calls_left: 0});
+  assert.equal(waiting.el('retry').hidden, true);
+  const restarted = await page(ui.storage, {server_calls_left: 3});
+  assert.equal(restarted.el('original').textContent, 'Fictional idea');
+  restarted.replies.push((body) => answered(body, result(null)));
+  await restarted.el('retry').fire('click');
+  assert.equal(restarted.el('download').disabled, false);
+});
+
+test('A tab says at once that another tab replaced its idea', async () => {
+  const storage = new Map();
+  const [first, second] = [await page(storage), await page(storage)];
+  first.replies.push((body) => answered(body, result(null)));
+  await first.start('First idea');
+  assert.equal(first.el('unsaved').hidden, true);
+  second.replies.push((body) => answered(body, result(null)));
+  await second.start('Second idea');
+  assert.match(first.el('unsaved').textContent, /Another tab started a new idea.*Download a brief/);
+  assert.equal(second.el('unsaved').hidden, true);
+  await second.el('reset').fire('click');
+  assert.match(first.el('unsaved').textContent, /was deleted/);
+});
+
+test('Input that can never be used is not promised another attempt before the first result either', async () => {
+  const ui = await page();
+  ui.replies.push((body) => failed(body));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => ({...failed(body), error: {code: 'limit', message: 'Time limit.', next_action: 'Start a new idea.', retry: false}}));
+  await ui.correct('Members only.');
+  assert.equal(ui.el('submitted').textContent, 'Your last input was not used. Copy it if you need it: “Members only.”');
 });

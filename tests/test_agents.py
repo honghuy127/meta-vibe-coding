@@ -121,7 +121,8 @@ def test_an_oversized_conversation_stops_before_any_process_and_keeps_the_reply(
     with TestClient(create_app(wrapper)) as client:
         body = client.post("/api/chat", json={"session": session.model_dump(), "request_id": "oversized",
             "answer": "Only coworkers should see records."}).json()
-    assert body["error"]["code"] == "limit" and body["error"]["retry"] is False
+    assert body["error"]["code"] == "too_long" and body["error"]["retry"] is False
+    assert "shorter entry" in body["error"]["next_action"], "The idea is not over"
     assert body["session"]["calls_used"] == wrapper.calls == 0, "No process started, so no assessment is used"
     assert body["session"]["conversation"][-1]["text"] == "Only coworkers should see records."
 
@@ -336,6 +337,30 @@ def test_an_agent_that_cannot_be_stopped_is_reported_and_not_waited_for(monkeypa
         return time.perf_counter() - started
     assert asyncio.run(check()) < 0.9
     assert "could not be stopped" in caplog.text
+
+
+@pytest.mark.parametrize("refused", [True, False])
+def test_a_process_left_behind_by_the_agent_is_stopped_or_reported(monkeypatch, tmp_path, refused):
+    """The agent itself has ended, but one it started holds the output open past the deadline."""
+    real = os.killpg
+
+    def refuse(pid, signal):
+        raise PermissionError(1, "Operation not permitted")
+    if refused:
+        monkeypatch.setattr(process.os, "killpg", refuse)
+    monkeypatch.setattr(process, "STOP_SECONDS", 0.3)
+    child = "import time; time.sleep(3)"
+    script = f"import os, subprocess, sys; subprocess.Popen([sys.executable, '-c', '{child}']); open('group', 'w').write(str(os.getpgrp()))"
+    with pytest.raises(FlowError if refused else TimeoutError) as failed:
+        asyncio.run(process.run_cli([sys.executable, "-c", script], content="",
+            cwd=str(tmp_path), env={"PATH": os.defpath}, timeout=0.8))
+    group = int((tmp_path / "group").read_text())
+    if refused:
+        assert failed.value.code == "still_running"
+        real(group, 9)
+    else:
+        with pytest.raises(ProcessLookupError):
+            real(group, 0)
 
 
 def test_subprocess_creation_is_bounded_and_zero_budget_never_spawns(monkeypatch, tmp_path):

@@ -16,6 +16,7 @@ from .settings import Limits
 NEXT_ACTIONS = {
     "invalid_output": "Nothing was changed. Press Retry to ask the agent again.",
     "invalid_input": "Check your entry and send it again. If that fails too, start a new idea.",
+    "too_long": "Send a shorter entry. If that fails too, start a new idea.",
     "timeout": "Press Retry to ask the agent again.",
     "still_running": "Whoever runs this app should end the process named in its log before you press Retry.",
     "busy": "Wait for the running request to finish, then press Retry. This did not use an assessment.",
@@ -27,7 +28,7 @@ NEXT_ACTIONS = {
     "usage_limit": "Wait until the agent account's usage limit resets, then press Retry.",
     "agent_request": "Check the agent's model settings, then press Retry.",
 }
-NO_RETRY = {"limit", "server_limit", "disabled", "invalid_input"}
+NO_RETRY = {"limit", "server_limit", "disabled", "invalid_input", "too_long"}
 log = logging.getLogger("meta_vibe_coding")
 
 
@@ -55,7 +56,7 @@ class FlowError(Exception):
                 "stopped": self.code != "still_running"}
 
     def charged(self) -> bool:
-        return self.invoked if self.invoked is not None else self.code not in {"busy", "disabled", "limit", "server_limit"}
+        return self.invoked if self.invoked is not None else self.code not in {"busy", "disabled", "limit", "server_limit", "too_long"}
 
 
 def spent(session: ChatSession, limits: Limits) -> FlowError | None:

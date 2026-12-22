@@ -22,6 +22,18 @@ class CliFailure(FlowError):
         self.stdout = stdout
 
 
+async def end_group(pid: int) -> None:
+    """Return once no process of the group is left. The first process can end before the ones it started."""
+    while True:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            return
+        except PermissionError:
+            pass  # On macOS also for a group that has exited but is not reaped yet.
+        await asyncio.sleep(0.02)
+
+
 async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str], timeout: float,
                   capture: Callable[[bytes, bytes, int | None], None] | None = None,
                   on_start: Callable[[], None] | None = None) -> bytes:
@@ -64,11 +76,7 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
         stopped = True
         # Descendants must not survive a cancelled or timed-out request.
         try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            pass  # Usually gone: macOS reports PermissionError for a group that has exited but is not reaped yet.
-        try:
-            await asyncio.wait_for(process.wait(), STOP_SECONDS)
+            await asyncio.wait_for(asyncio.gather(end_group(process.pid), process.wait()), STOP_SECONDS)
         except TimeoutError:  # The signal was really refused. Say so instead of waiting for as long as it runs.
             stopped = False
             log.error("The agent process %s could not be stopped and may still be running.", process.pid)
@@ -77,5 +85,5 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
         await asyncio.gather(*readers, return_exceptions=True)
         if capture is not None:
             capture(bytes(outputs[0]), bytes(outputs[1]), process.returncode)
-        if not stopped and not isinstance(sys.exception(), asyncio.CancelledError):
+        if not stopped and isinstance(sys.exception(), Exception):  # A complete result, or a cancellation, stands.
             raise FlowError("still_running", "The agent did not finish and could not be stopped, so it may still be running. Your answers are retained.")

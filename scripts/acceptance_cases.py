@@ -15,7 +15,7 @@ from meta_vibe_coding import agents  # noqa: E402
 from meta_vibe_coding.app import create_app  # noqa: E402
 from meta_vibe_coding.models import IDEA_ASSESSMENTS, Model  # noqa: E402
 
-CASES_PATH = 'artifacts/l0-acceptance-cases-v10.json'
+CASES_PATH = 'artifacts/l0-acceptance-cases-v11.json'
 CASES = {case['id']: case for case in json.loads((sim.REPO / CASES_PATH).read_text())['cases']}
 BASE_QUESTIONS = 3  # answered before a variation, so that calls are left for it
 OWNER_STEPS = 6
@@ -104,11 +104,16 @@ def run_case(case: dict, app, operator, owner, record: dict) -> dict:
             record['variation'] = {'id': variation['id'], 'delivered_as': 'an answer to a question before the base result'}
         elif variation:
             facts = [fact for i, fact in enumerate(facts) if i not in variation['replaces']]
-            settle(act('correct', variation['text']), 1)
-            record['variation'] = {'id': variation['id'], 'delivered_as': 'a correction after the base result'}
-            result('after_variation')
+            before = len(driver.calls)
+            page = act('correct', variation['text'])
+            if len(driver.calls) == before:
+                record['variation'] = {'id': variation['id'], 'not_run': 'The page did not send it: ' + page.split('Status: ')[-1].splitlines()[0]}
+            else:
+                settle(page, 1)
+                record['variation'] = {'id': variation['id'], 'delivered_as': 'a correction after the base result'}
+                result('after_variation')
         calls = len(driver.calls)
-        read_as_owner(case, driver, owner, record, [step['text'] for step in steps if step['text']])
+        read_as_owner(case, driver, owner, record, [step['text'] for step in steps if step['text'] and step['agent_calls']])
         assert len(driver.calls) == calls, 'The owner must not send anything to the product'
     finally:
         driver.close()
@@ -156,6 +161,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', choices=['run'])
     parser.add_argument('--case', choices=sorted(CASES), required=True)
+    parser.add_argument('--without-variation', action='store_true', help='answer until the product asks nothing more')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--operator-model', default='claude-haiku-5-5')
     parser.add_argument('--product-model', default='claude-sonnet-5-6')
@@ -166,7 +172,7 @@ def main(argv=None) -> int:
 
     def git(*command):
         return subprocess.run(['git', *command], cwd=sim.REPO, capture_output=True, text=True).stdout.strip()
-    case = CASES[args.case]
+    case = {**CASES[args.case], **({'variation': None} if args.without_variation else {})}
     operator = Operator(args.operator_model)
     owner = sim.ModelParticipant(case['persona'], args.operator_model)
     record = {'started_at_utc': datetime.now(timezone.utc).isoformat(), 'git_head': git('rev-parse', 'HEAD'),

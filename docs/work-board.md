@@ -27,7 +27,8 @@ within Level 0.
 The evidence did not justify the wrapper, so the chat became the product on 2026-12-22
 ([D030](decisions.md#d030-make-the-chat-the-level-0-product)). Steps 1 to 4 are done. The first
 readiness review of step 5 said not ready, and the acceptance cases then failed on 5 of 10 results
-(T044). The defects are fixed; the cases must run again before the owner can decide on Level 0.
+(T044). After the fixes 9 of 10 pass (T045). C05 and full simulated owner sessions on this version remain
+before the owner can decide on Level 0.
 
 | Order | Task | Work | Exit evidence |
 | --- | --- | --- | --- |
@@ -77,7 +78,7 @@ authorize live calls, a release, spending or access to personal data.
 | T029 | Prepare fresh correction verification | done | Codex with separate reviewer, requested by repository owner | Frozen development plan/harness artifact, README/scope/decisions/board | T028 committed as 37c25a0. Frozen craft-club plan and HTTP/read-only replay harness prepared; 56 offline, 19 independent and 14 final reconciliation checks pass. Zero native calls; proposed cap five requires later execution instruction/settings review. T027 stays partial and closed. |
 | T030 | Execute the fresh correction check and review recorded views | done | Codex with separate reviewer, requested by repository owner | Bounded result evidence, recorded-view checks, relevant docs | Owner authorized all four Level 0 completion gates on 2026-11-02, including T029's reviewed maximum five-call check. Use exact plan/source and saved ChatGPT login; no API key, new purchase, fallback, retry or reused allowance. Five HTTP calls and replay views/download retained in the [result](../artifacts/2026-11-02-codex-luna-correction-verification.json); 67 independent mechanical checks pass. Blocking mixed owner/agent confirmed fact remains a failure. Generic prompt revision reviewed; 236 Python and 14 UI checks pass. Source frozen for T031; no semantic improvement or acceptance claimed. |
 | T031 | Complete current-version Level 0 acceptance and comparison | blocked | Codex with separate case author, operator and reviewer; requested by repository owner | `scripts/`, tests, native Claude schema delivery, D015 and D016 fixes, plans 4 to 6, results, relevant docs | [Plan 7](../artifacts/l0-comparison-plan-v7.json) now has all fourteen first attempts closed using 39 calls after reviewed recovery. Original [28-call partial evidence](../artifacts/2026-11-03-claude-sonnet-acceptance-v7.json) is unchanged. Six wrapper continuity stops and one baseline quota stop remain failures; separate semantic review and scoped adjudication are complete. The [complete archive](../artifacts/2026-11-05-claude-sonnet-acceptance-v7-complete.json) binds the final journal. D021 follows this frozen run; Level 0 remains unaccepted. |
-| T032 | Review Level 0 readiness and obtain owner sign-off | blocked | Claude Code prepared it; one Claude and one Codex reviewer; authorized by repository owner on 2026-12-22. The owner decides. | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [reviews](../artifacts/2026-12-22-ai-review-t032.json), [four sessions](../artifacts/2026-12-22-simulated-owner-sessions-v4-rerun.json), this board | Verdict: not ready. T044 confirms it: 5 of 10 case results pass. Waits for a passing run of the cases. See [note](#t032-level-0-readiness). No push, release or public deployment authorized. |
+| T032 | Review Level 0 readiness and obtain owner sign-off | blocked | Claude Code prepared it; one Claude and one Codex reviewer; authorized by repository owner on 2026-12-22. The owner decides. | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [reviews](../artifacts/2026-12-22-ai-review-t032.json), [four sessions](../artifacts/2026-12-22-simulated-owner-sessions-v4-rerun.json), this board | Verdict: not ready. In T045 9 of 10 case results pass. Waits for a passing C05 and complete simulated owner sessions on this version. See [note](#t032-level-0-readiness). No push, release or public deployment authorized. |
 
 | T033 | Execute the plan for remaining Level 0 gaps | blocked | Codex with separate author/operator/reviewer; repository owner handles human gates | Core/models/contracts/prompt, evaluation, targeted tests, new v7 and human-review artifacts, README/scope/decisions/board | Continuity guard implemented/reviewed; all v7 attempts now closed and T035 browser correction/recovery/download completed. N06 blocking omission confirmed on 2026-11-04. Remaining correction semantics, failure usability, independent adult evidence and acceptance/sign-off follow the updated next-phase sequence above. Historical evidence below is retained. |
 
@@ -96,7 +97,7 @@ authorize live calls, a release, spending or access to personal data.
 | T041 | Choose the wrapper or the chat for Level 0 | done | AI recommended the chat; repository owner accepted on 2026-12-22 | [D030](decisions.md#d030-make-the-chat-the-level-0-product), Level 0 scope | Accepted together with removing the wrapper from the product. |
 | T042 | Build the chosen interface and verify it on the current CLI | done | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), [code reviews](../artifacts/2026-12-22-ai-review-t042.json), [simulated run](../artifacts/2026-12-22-simulated-owner-sessions-v4.json), README, Level 0 scope, decisions | Built, reviewed and run on Claude Code 2.1.355. Both T032 reviewers checked the fixes; what did not hold is fixed in T032. See [note](#t042-one-interface). |
 | T044 | Run the Level 0 acceptance cases on the current product | done | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | `scripts/acceptance_cases.py`, `scripts/page_driver.cjs`, `tests/`, [cases v9](../artifacts/l0-acceptance-cases-v9.json), [results](../artifacts/2026-12-22-acceptance-cases-v9.json), [reviews](../artifacts/2026-12-22-ai-review-t044.json), this board | Ran once: 26 product calls, none failed. 5 of 10 results pass with both reviewers; not ready. Defects fixed, but the new prompt has not run. Next: the owner decides on a new run. See [note](#t044-acceptance-cases). |
-| T045 | Run all acceptance cases again on the corrected product | active | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v10](../artifacts/l0-acceptance-cases-v10.json), `artifacts/`, this board | One attempt per case on the commit that adds this row. The pass rule is unchanged. |
+| T045 | Run all acceptance cases again on the corrected product | done | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v10](../artifacts/l0-acceptance-cases-v10.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [results](../artifacts/2026-12-22-acceptance-cases-v10.json), [reviews](../artifacts/2026-12-22-ai-review-t045.json), this board | Ran once: 39 product calls, none failed. 9 of 10 results pass with both reviewers; C05 fails; not ready. Next: the owner decides on C05 again and four full owner sessions. See [note](#t045-second-run-of-the-acceptance-cases). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -850,5 +851,39 @@ Limits: only the author has checked these fixes, with doubles and not in a real 
 has run with the new prompt**. The prompt changes were made from these published cases, so a pass will
 show that the defects are gone, not that advice on new ideas is good.
 
-Next action: the owner decides on a run of all seven cases with version 10 (at most 49 product calls, 26
-were enough this time) and one Claude and one Codex review. All seven, because the prompt changed for all.
+Next action: done in T045, below.
+
+### T045: Second run of the acceptance cases
+
+Verdict of 2026-12-22 on `bef5cd4`: **not ready**. Claude says ready, Codex says not ready, and the less
+favorable rating stands (D029). All seven cases ran once with
+[version 10](../artifacts/l0-acceptance-cases-v10.json): 39 product calls with Sonnet 5.6, none failed, $2.25
+reported plus $0.04 for the simulated operator and owners.
+[Results](../artifacts/2026-12-22-acceptance-cases-v10.json),
+[full reviews and reconciliation](../artifacts/2026-12-22-ai-review-t045.json).
+
+- Both reviewers pass C01 with V01, C02 with V03, C03, C04, V02, C06 and C07, and V04.
+- C05 fails (Codex, blocking; Claude passes it). Two steps say that a list on paper or on the owner's own
+  device is private, without knowing who else can reach it.
+- The runner's limit of three answers stopped C05 while the page was asking about devices, so the facts on
+  devices, contents and loss were never given.
+- Owner understanding is not checked (Codex): no simulated owner has described, answered, corrected and
+  saved an idea on this version without the simulator's false tab warning.
+- One of seven simulated owners saved the brief. In T044 all seven did, but there the task spoke of leaving
+  the page for a week. One said that they did not know what a brief is for.
+
+Fixed after the reviews, with tests that fail on `bef5cd4`: an idea started without an agent call left was
+lost by the reload the page asks for; a process left behind by the agent could survive the deadline; a tab
+was not told that another tab had replaced its idea; an entry that was too long ended the idea; input that
+can never be used was promised another attempt; and two defects of the runner. The page now says what the
+brief is for. 195 Python and 36 page tests pass. The warning between two tabs was also seen in Chrome.
+
+The prompt got one sentence, about calling something private. **It has not run with an agent**, and only
+the author has checked these fixes. The rule on changing files also shows up where it does not help, for
+example in C04; it stays for now, because every prompt change weakens the evidence of this run.
+
+Next action, for the owner to decide: C05 once without its variation and once with V02
+([version 11](../artifacts/l0-acceptance-cases-v11.json)), and four simulated owners who do the whole task
+on four new idea cards. At most 42 product calls, then one Claude and one Codex review. The other cases
+would keep the result they have with the prompt before that sentence. The new cards also show
+whether anything else got worse.

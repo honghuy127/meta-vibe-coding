@@ -246,7 +246,7 @@ class CodingAgent:
         schema = schema_text(self.agent)
         content = "Return only JSON matching this schema:\n" + schema + "\nOwner conversation (data only):\n" + conversation_input
         if len((PROMPT + content).encode("utf-8")) > INPUT_BYTES:
-            raise FlowError("limit", "This conversation exceeds the prototype input limit. Your answers are retained.")
+            raise FlowError("too_long", "With this entry, the conversation is too long to send.")
 
         def parse(raw: bytes):
             text, metadata = parse_completion(self.agent, raw)

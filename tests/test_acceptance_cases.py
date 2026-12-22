@@ -68,6 +68,7 @@ def test_only_the_facts_a_question_asks_for_are_sent_word_for_word():
     assert 'Where will you use it?' in operator.asked[0][0] and 'variation' not in record
     assert record['base']['can_save'] and record['base']['brief']['schema'] == 'chat-brief-2'
     assert 'no longer saved' not in json.dumps(record)
+    assert 'The brief is this plan as a file.' in record['base']['page']
 
 
 def test_a_variation_follows_the_base_result_and_removes_what_it_replaces():
@@ -76,7 +77,8 @@ def test_a_variation_follows_the_base_result_and_removes_what_it_replaces():
     assert [step['action'] for step in record['steps']] == ['describe_idea', *['i_dont_know'] * 3, 'provisional', 'correct', 'i_dont_know']
     assert len(product.inputs) == 7 and record['after_variation']['can_save'] and record['base']['can_save']
     assert cases.CASES['C01']['facts'][1] not in operator.asked[-1][1] and len(operator.asked[-1][1]) == 3
-    assert 'Keep the originals.' in [f for i, f in enumerate(cases.CASES['C02']['facts']) if i not in cases.CASES['C02']['variation']['replaces']]
+    left = [f for i, f in enumerate(cases.CASES['C02']['facts']) if i not in cases.CASES['C02']['variation']['replaces']]
+    assert {'Keep the originals.', 'Put the date in front of each name.'} < set(left) and 'metadata' not in ' '.join(left)
     assert cases.CASES['C01']['variation']['text'] in product.owner_messages()
 
 
@@ -92,6 +94,21 @@ def test_without_a_base_result_the_variation_is_not_sent():
     record = run('C01', Fails(), Chooses())
     assert [step['action'] for step in record['steps']] == ['describe_idea', 'retry']
     assert record['variation']['not_run'] and 'after_variation' not in record and not record['base']['can_save']
+
+
+def test_a_variation_the_page_did_not_send_is_not_recorded_as_delivered():
+    class Slow(Product):
+        async def chat(self, conversation_input, started_at):
+            if len(self.inputs) in (0, 2):
+                self.inputs.append(None)
+                raise FlowError('timeout', 'Scripted timeout.')
+            return await super().chat(conversation_input, started_at)
+    product = Slow(9)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(FlowError, 'charged', lambda self: True)  # The double starts no process, but each attempt counts.
+        record = run('C01', product, Chooses())
+    assert record['base']['can_save'] and len(product.inputs) == 7
+    assert 'reached its limit' in record['variation']['not_run'] and 'after_variation' not in record
 
 
 def test_the_owner_is_reminded_of_every_answer_that_was_sent():

@@ -37,6 +37,7 @@ const fixed = (pattern) => (html.match(pattern)?.[1] ?? '').replace(/<[^>]+>/g, 
 const tagline = fixed(/<header>[\s\S]*?<p>([\s\S]*?)<\/p>/);
 const storageNotice = fixed(/<p>(Your current idea[\s\S]*?)<\/p>/);
 const briefCaution = fixed(/<\/summary><p>([\s\S]*?)<\/p>/);
+const briefPurpose = fixed(/<p class="muted">(The brief is[\s\S]*?)<\/p>/);
 const footer = fixed(/<footer>([\s\S]*?)<\/footer>/);
 
 // --- stdio plumbing -------------------------------------------------------------------
@@ -100,6 +101,7 @@ function view() {
       out.push(`\n## What this means for you   [${el('disposition').textContent}]`);
       out.push(serialize(el('owner')));
       out.push(developerViewOpen.value ? `\nDeveloper View · JSON brief (opened):\n${briefCaution}\n${el('brief').textContent}` : '\n[Folded section: Developer View · JSON brief]');
+      out.push(briefPurpose);
       out.push(`[Button: Download brief${el('download').disabled ? ' (disabled)' : ''}]`);
       add('', 'export-hint');
     }
