@@ -121,6 +121,25 @@ three agents collaborating on every idea. Compare the wrapper with a strong prom
 through the same agent before adding orchestration or additional product layers.
 The detailed contract belongs in [Level 0 scope](level-0.md#required-behavior).
 
+## Level 1: a brief that a coding agent can build from
+
+Status: proposed on 2026-12-23, not approved. Level 0 remains the scope until the
+repository owner accepts it and approves this.
+
+The owner takes the saved brief to a coding agent, and the agent can start without
+inventing a decision that matters to the owner. This product still does not write
+the application, set up accounts or deploy. That is Level 2 and later.
+
+Add as little as the evidence asks for:
+
+1. Give the four briefs from the last owner sessions to a fresh coding agent, one at
+   a time, and check each plan against what the owner said
+   ([frozen plan](../artifacts/l1-handoff-plan-t048.json)). At most 12 agent calls.
+2. If plans contradict the owner or drop a requirement, improve the brief first.
+3. If the plans are right but open questions stop the work, add one step in which the
+   owner settles them in plain language, and compare it with the current page on new ideas.
+4. If the briefs are enough, ship short instructions for handing one over.
+
 ## Examples that guide development
 
 Use varied software ideas to check general behavior. A public club website, local

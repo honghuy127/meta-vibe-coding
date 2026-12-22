@@ -1,11 +1,11 @@
-"""Handoff test for T040: what a coding agent does with each saved brief. Evaluation tooling, not product.
+"""Handoff test: can a coding agent start from a saved brief alone? Evaluation tooling, not product.
 
-Each of the eight briefs saved in the v3 simulated run goes alone to a fresh planning agent.
-Two reviewers of different model families then check each plan against the owner's own words
-from that session, without the brief and without being told which interface wrote it.
+Each brief saved in the T046 owner sessions goes alone to a fresh planning agent. Two reviewers of
+different model families then check each plan against the owner's own words from that session,
+without the brief. T040 used an earlier version of this script to compare two interfaces.
 
-    handoff_test.py freeze --output PLAN      write prompts, rule, hashes and blind IDs; no agent
-    handoff_test.py run --plan PLAN --output FILE     at most 24 live calls, no retries
+    handoff_test.py freeze --output PLAN      write prompts, rule and hashes; no agent
+    handoff_test.py run --plan PLAN --output FILE     at most 12 live calls, no retries
 """
 import argparse, asyncio, hashlib, json, os, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -22,11 +22,11 @@ from meta_vibe_coding import agents  # noqa: E402
 from meta_vibe_coding.contracts import native_schema  # noqa: E402
 from meta_vibe_coding.models import Model, Text  # noqa: E402
 
-RECORD = 'artifacts/2026-11-22-simulated-owner-sessions-v3.json'
-TEMPLATE = 'artifacts/l0-adult-session-template-v3.json'
+RECORD = 'artifacts/2026-12-22-simulated-owner-sessions-v5.json'
+TEMPLATE = 'artifacts/l0-session-template-v5.json'
 MODELS = {'planner': 'claude-sonnet-5-6', 'claude': 'claude-opus-5-6', 'codex': 'gpt-6.3-astra'}
 REVIEWERS = ('claude', 'codex')
-MAX_CALLS = 24
+MAX_CALLS = 12
 TIMEOUT = 600
 QUESTION = '## One thing that could change the solution'
 
@@ -91,11 +91,13 @@ continuous copy of the owner's words (required for a contradiction or a lost req
 readiness: can start, must ask first, or would build the wrong thing. If there are no errors, return an empty list. Do not
 invent errors to look thorough. Return only JSON matching the schema."""
 
-RULE = ('Count consequential errors whose required quote is found (plan_quote for all kinds except a lost requirement, which needs '
-        'owner_quote). Sum them per reviewer over the four cards for each interface. Keep the wrapper only if both reviewers count '
-        'fewer for the wrapper than for the chat. Otherwise, including a tie or a disagreement, the chat becomes the product. A plan '
-        'or review that fails is not retried; a card with a missing plan or review for either interface is left out for that reviewer. '
-        'If fewer than three cards remain for a reviewer, the test is inconclusive and the simpler workflow, the chat, is recommended.')
+COUNTED = ('contradiction', 'lost requirement', 'unflagged invention')
+RULE = ('Count an idea as wrong for a reviewer if the plan has a consequential contradiction, lost requirement or unflagged invention whose '
+        'required quote is found (plan_quote, or owner_quote for a lost requirement). Unsupported claims are reported but not counted: '
+        'they are the planner\'s wording, not a decision the brief left out. The reviewer with more wrong ideas decides. More than one wrong '
+        'idea of four: improve the brief before adding anything. Otherwise, if either reviewer says "must ask first" for two ideas or more: '
+        'design a step in which the owner settles what is still open. Otherwise the brief is enough, and Level 1 needs instructions only. '
+        'Nothing is retried. Fewer than four complete reviews from either reviewer: no conclusion.')
 
 
 def sha(data: str | bytes) -> str:
@@ -103,7 +105,7 @@ def sha(data: str | bytes) -> str:
 
 
 def sessions() -> list[dict]:
-    """The saved brief and the owner's words for each condition, from the archived record."""
+    """The saved brief and the owner's words for each session, from the archived record."""
     cards = {c['id']: c for c in json.loads((REPO / TEMPLATE).read_text())['idea_cards']}
     rows = []
     for person in json.loads((REPO / RECORD).read_text())['participants']:
@@ -118,25 +120,22 @@ def sessions() -> list[dict]:
                     said.append({**({'asked': question} if question else {}), 'owner': text})
                 brief = event.get('downloaded') or brief
             card = cards[condition['card']]
-            key = f"P{person['participant']}-{condition['interface']}-{condition['card']}"
-            rows.append({'session': key, 'interface': condition['interface'], 'card': condition['card'], 'brief': brief,
+            rows.append({'participant': person['participant'], 'card': condition['card'], 'brief': brief,
                          'owner_said': said, 'owner_also_knows': card['what_you_know']})
-    rows.sort(key=lambda row: sha('t040:' + row['session']))
-    return [{'id': f'H{number}', **row} for number, row in enumerate(rows, 1)]
+    return rows
 
 
 def frozen() -> dict:
-    return {'kind': 'handoff-test-plan', 'task': 'T040', 'record': RECORD, 'record_sha256': sha((REPO / RECORD).read_bytes()),
+    return {'kind': 'handoff-test-plan', 'task': 'T048', 'record': RECORD, 'record_sha256': sha((REPO / RECORD).read_bytes()),
             'template_sha256': sha((REPO / TEMPLATE).read_bytes()), 'script_sha256': sha(Path(__file__).read_bytes()),
             'models': MODELS, 'max_calls': MAX_CALLS, 'retries': 0, 'timeout_seconds': TIMEOUT,
             'planner_prompt': PLANNER, 'reviewer_prompt': REVIEWER, 'rule': RULE,
             'schemas': {m.__name__: native_schema(m, bounds=True) for m in (HandoffPlan, Review)},
-            'sessions': [{'id': r['id'], 'session': r['session'], 'brief_sha256': sha(r['brief']),
+            'sessions': [{'card': r['card'], 'brief_sha256': sha(r['brief']),
                           'owner_said': r['owner_said'], 'owner_also_knows': r['owner_also_knows']} for r in sessions()],
-            'limits': ['One brief per card and interface, from different simulated people who said different things.',
-                       'The idea cards were seen during development.', 'The planner shares the model family of the product.',
-                       'Reviewers are not told the interface, but a plan may still carry traces of its brief.',
-                       'The chat briefs predate the 2026-12-22 fix that puts a pending question in the brief.']}
+            'limits': ['One brief per idea, from simulated owners; four ideas can show a clear problem, not prove its absence.',
+                       'The product was not tuned on these ideas, but their results were read before this test was written.',
+                       'The planner shares the model family of the product.']}
 
 
 def call(role: str, prompt: str, schema_model, payload: dict) -> dict:
@@ -196,17 +195,24 @@ def checked(error: dict, plan: dict, owner_said: list[dict]) -> bool:
 def summary(rows: list[dict]) -> dict:
     out = {}
     for reviewer in REVIEWERS:
-        cards = {}
+        ideas = {}
         for row in rows:
             review = row['reviews'].get(reviewer, {}).get('result')
             if review is not None:
-                found = [e for e in review['errors'] if checked(e, row['plan']['result'], row['owner_said'])]
-                cards.setdefault(row['card'], {})[row['interface']] = sum(e['consequential'] for e in found)
-        whole = {card: counts for card, counts in sorted(cards.items()) if len(counts) == 2}
-        out[reviewer] = {'cards': whole, **{side: sum(c[side] for c in whole.values()) for side in ('wrapper', 'chat')}}
-    enough = all(len(out[r]['cards']) >= 3 for r in REVIEWERS)
-    keep = enough and all(out[r]['wrapper'] < out[r]['chat'] for r in REVIEWERS)
-    return {**out, 'conclusive': enough, 'recommendation': 'wrapper' if keep else 'chat'}
+                found = [e for e in review['errors'] if e['consequential'] and checked(e, row['plan']['result'], row['owner_said'])]
+                ideas[row['card']] = {'counted': sum(e['kind'] in COUNTED for e in found), 'unsupported_claims': sum(e['kind'] not in COUNTED for e in found),
+                                      'readiness': review['readiness']}
+        out[reviewer] = {'ideas': ideas, 'wrong': sum(i['counted'] > 0 for i in ideas.values()),
+                         'must_ask_first': sum(i['readiness'] == 'must ask first' for i in ideas.values())}
+    if any(len(out[r]['ideas']) < len(rows) for r in REVIEWERS):
+        conclusion = 'none: a plan or review is missing'
+    elif max(out[r]['wrong'] for r in REVIEWERS) > 1:
+        conclusion = 'improve the brief'
+    elif max(out[r]['must_ask_first'] for r in REVIEWERS) > 1:
+        conclusion = 'let the owner settle what is open'
+    else:
+        conclusion = 'the brief is enough'
+    return {**out, 'conclusion': conclusion}
 
 
 def run(plan_path: Path, output: Path, caller=call) -> dict:
@@ -216,7 +222,7 @@ def run(plan_path: Path, output: Path, caller=call) -> dict:
     with open(output, 'x'):
         pass  # Refuse to overwrite an earlier attempt before spending any call.
     rows = sessions()
-    record = {'kind': 'handoff-test', 'task': 'T040', 'plan': plan_path.name, 'plan_sha256': sha(plan_path.read_bytes()),
+    record = {'kind': 'handoff-test', 'task': 'T048', 'plan': plan_path.name, 'plan_sha256': sha(plan_path.read_bytes()),
               'git_head': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout.strip(),
               'started_at_utc': datetime.now(timezone.utc).isoformat(), 'rows': rows}
     calls = 0

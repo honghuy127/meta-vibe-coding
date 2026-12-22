@@ -193,8 +193,8 @@ responses. They cannot judge recommendation quality or owner understanding.
 Three scripts under `scripts/` use live agents and are evaluation tools, not product.
 `acceptance_cases.py` runs one [acceptance case](artifacts/l0-acceptance-cases-v11.json) through the real page controller.
 `simulate_sessions.py` lets simulated non-experts use the real page controller on the idea cards of
-the [session template](artifacts/l0-session-template-v5.json). `handoff_test.py` is the T040 test;
-its frozen plan names the removed wrapper. Run them only when those calls are authorized. The
+the [session template](artifacts/l0-session-template-v5.json). `handoff_test.py` checks whether a coding agent can start from a saved brief (T040, T048).
+Run them only when those calls are authorized. The
 wrapper-against-chat harness was removed with the wrapper. What each past run showed, with its
 limits, is in the [work board](docs/work-board.md) and its [archive](docs/work-board-archive.md).
 
