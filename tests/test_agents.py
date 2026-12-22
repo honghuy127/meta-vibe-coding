@@ -346,7 +346,7 @@ def test_an_unusable_reply_does_not_hide_that_a_process_may_still_run(configured
         if on_start is None:
             return help_text()
         on_start()
-        on_survivor()
+        on_survivor(4242)
         return output("codex") if usable else b"not JSON"
     monkeypatch.setenv("MVC_AGENT", "codex")
     monkeypatch.setattr(module, "run_cli", runner)
@@ -356,6 +356,49 @@ def test_an_unusable_reply_does_not_hide_that_a_process_may_still_run(configured
     with pytest.raises(FlowError) as failed:
         ask(module.CodingAgent())
     assert failed.value.code == "still_running" and failed.value.invoked and not failed.value.payload()["stopped"]
+
+
+def test_a_later_failure_does_not_say_stopped_while_a_process_may_still_run(configured, monkeypatch):
+    alive = True
+
+    async def runner(args, on_start=None, on_survivor=None, **kwargs):
+        if on_start is None:
+            return help_text()
+        on_start()
+        on_survivor(4242)
+        return output("codex")
+    monkeypatch.setenv("MVC_AGENT", "codex")
+    monkeypatch.setattr(module, "run_cli", runner)
+    monkeypatch.setattr(module, "group_exists", lambda pid: alive)
+    with TestClient(create_app(module.CodingAgent())) as client:
+        session = client.post("/api/chat/start", json={"idea": IDEA}).json()
+        session = client.post("/api/chat", json={"session": session, "request_id": "1"}).json()["session"]
+        send = {"session": session, "request_id": "2", "answer": "Members only."}
+        session["conversation"][:0] = [{"role": "owner", "text": "x" * 7_999}] * 8
+        error = client.post("/api/chat", json=send).json()["error"]
+        assert error["code"] == "too_long" and not error["stopped"] and "end the process" in error["next_action"]
+        body = client.post("/api/chat", json={"idea": 1}).json()["failure"]
+        assert not body["stopped"]
+        alive = False
+        assert client.post("/api/chat", json=send).json()["error"]["stopped"]
+
+
+def test_a_forced_stop_names_the_process_it_could_not_see_end(monkeypatch, tmp_path, caplog):
+    real, pids = os.killpg, []
+
+    def refuse(pid, signal):
+        pids.append(pid)
+        raise PermissionError(1, "Operation not permitted")
+    monkeypatch.setattr(process.os, "killpg", refuse)
+
+    async def check():
+        with anyio.CancelScope() as scope:
+            asyncio.get_running_loop().call_later(0.3, scope.cancel)
+            await process.run_cli([sys.executable, "-c", "import time; time.sleep(3)"], content="", cwd=str(tmp_path),
+                env={"PATH": os.defpath}, timeout=5)
+    asyncio.run(check())
+    real(pids[0], 9)
+    assert f"agent process {pids[0]} was seen to end" in caplog.text
 
 
 def test_a_request_cancelled_with_the_server_stops_the_agent_and_its_children(tmp_path):
@@ -385,9 +428,9 @@ def test_a_child_with_its_own_output_is_reported_when_it_survives(monkeypatch, t
               "stdin=-3, stdout=-3, stderr=-3); print(os.getpgrp())")
     survivors = []
     raw = asyncio.run(process.run_cli([sys.executable, "-c", script], content="", cwd=str(tmp_path),
-        env={"PATH": os.defpath}, timeout=5, on_survivor=lambda: survivors.append(True)))
+        env={"PATH": os.defpath}, timeout=5, on_survivor=survivors.append))
     real(int(raw), 9)
-    assert survivors == [True]
+    assert survivors == [int(raw)]
 
 
 @pytest.mark.parametrize("refused", [True, False])

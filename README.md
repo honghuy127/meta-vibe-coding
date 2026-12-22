@@ -209,7 +209,7 @@ browser refuses to save, the page says at once that a reload would lose the idea
 whether the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
 exports. If the browser stops accepting storage, the saved copy is removed, so a reload
 starts empty. Review the JSON before downloading: it includes all of your messages.
-Input that the agent never saw, for example because it was too long, stays on the page and under
+Input that no result covers, for example because it was too long, stays on the page and under
 `not_assessed` in every later brief for that idea.
 Provisional briefs retain unresolved decisions and are not ready to implement.
 

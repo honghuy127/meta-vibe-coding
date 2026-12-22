@@ -390,3 +390,14 @@ def test_an_unexpected_field_name_is_not_written_to_the_log():
         ChatReply.model_validate(data)
     detail = failure_detail(error.value)
     assert "developer_view.confirmed.0.(unexpected field)" in detail and "private" not in detail
+
+
+def test_a_page_opened_before_an_update_is_told_to_reload():
+    with TestClient(create_app(ChatDouble(reply()))) as client:
+        build = client.get("/api/config").json()["build"]
+        origin = {"Origin": "http://testserver"}
+        for headers in (origin, {**origin, "X-App-Build": "earlier"}):
+            response = client.post("/api/chat/start", json={"idea": "Fictional idea"}, headers=headers)
+            assert response.status_code == 409 and "Reload this page" in response.json()["error"]
+            assert response.json()["failure"]["retry"], "The page keeps the input for after the reload"
+        assert client.post("/api/chat/start", json={"idea": "Fictional idea"}, headers={**origin, "X-App-Build": build}).status_code == 200

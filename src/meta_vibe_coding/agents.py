@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from .contracts import ChatReply, native_schema
 from .core import FlowError, failure_detail, log
 from .models import Usage
-from .process import CliFailure, run_cli, still_running
+from .process import CliFailure, group_exists, run_cli, still_running
 from .settings import Limits, load_limits
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text()
@@ -222,21 +222,27 @@ class CodingAgent:
             raise ValueError("The selected agent must be installed; running it requires POSIX process groups")
         self.version = None
         self.lock = asyncio.Lock()
+        self.survivors: set[int] = set()  # Process groups that could not be stopped.
 
     async def probe(self, cwd: str, env: dict[str, str], remaining) -> None:
         if self.version:
             return
         command = [self.binary] + (["run"] if self.agent == "opencode" else ["exec"] if self.agent == "codex" else [])
         help_text = (await run_cli(command + ["--help"], content="", cwd=cwd, env=env,
-            timeout=min(5, remaining()))).decode()
+            timeout=min(5, remaining()), on_survivor=self.survivors.add)).decode()
         required = {"opencode": ["--standalone", "--format", "--agent"],
                     "claude": ["--safe-mode", "--restricted", "--tools", "--strict-mcp-config", "--no-session-persistence", "--append-system-prompt", "--json-schema"],
                     "codex": ["--json", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--sandbox", "--disable", "--output-schema"]}
         if any(flag not in help_text for flag in required[self.agent]):
             raise FlowError("unavailable", "This agent CLI lacks the required flags. No inference request was sent.")
         version = await run_cli([self.binary, "--version"], content="", cwd=cwd, env=env,
-            timeout=min(5, remaining()))
+            timeout=min(5, remaining()), on_survivor=self.survivors.add)
         self.version = version.decode().strip()[:200]
+
+    @property
+    def still_running(self) -> bool:
+        self.survivors = {pid for pid in self.survivors if group_exists(pid)}
+        return bool(self.survivors)
 
     @property
     def calls_left(self) -> int:
@@ -258,16 +264,13 @@ class CodingAgent:
             raise FlowError("disabled", "The coding agent is not connected. Configure it before exploring an idea.")
         if self.lock.locked():
             raise FlowError("busy", "Another agent request is running.")
-        started_process = survivor = False
+        started_process = False
+        known = set(self.survivors)
         assessing = False  # False while only the CLI's --help and --version checks have run.
 
         def mark_started():
             nonlocal started_process
             started_process = True
-
-        def mark_survivor():
-            nonlocal survivor
-            survivor = True
         try:
             async with self.lock:
                 started = time.perf_counter()
@@ -295,7 +298,7 @@ class CodingAgent:
                         self.calls += 1
                         assessing = True
                         raw = await run_cli(args, content=content, cwd=cwd, env=env, timeout=remaining(),
-                                            on_start=mark_started, on_survivor=mark_survivor)
+                                            on_start=mark_started, on_survivor=self.survivors.add)
                         mark_started()  # Output means a process ran, whatever runner produced it.
                         parsed, metadata = parse(raw)
                         return parsed, Usage(agent=self.agent, agent_version=self.version,
@@ -317,6 +320,6 @@ class CodingAgent:
                     raise FlowError("invalid_output", "The agent returned invalid or incomplete structured data. Your answers are retained.") from exc
         except FlowError as exc:
             # Only a started agent process costs the idea one of its assessments.
-            failed = still_running() if survivor else exc  # A complete but unusable reply says nothing about it.
+            failed = still_running() if self.survivors - known else exc  # A complete but unusable reply says nothing about it.
             failed.invoked = started_process
             raise failed

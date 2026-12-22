@@ -122,6 +122,17 @@ def test_a_variation_the_server_refused_is_not_recorded_as_delivered():
     assert 'Scripted refusal' in record['variation']['not_assessed'] and 'delivered_as' not in record['variation']
 
 
+def test_an_answer_the_server_refused_is_not_recorded_as_a_delivered_variation():
+    class Refuses(Product):
+        async def chat(self, conversation_input, started_at):
+            if cases.CASES['C05']['variation']['text'] in conversation_input:
+                raise FlowError('too_long', 'Scripted refusal.')
+            return await super().chat(conversation_input, started_at)
+    record = run('C05', Refuses(1), Chooses(([4], False)))
+    assert record['base']['can_save'] and record['base']['brief']['not_assessed']
+    assert record['variation']['not_assessed'] and 'delivered_as' not in record['variation']
+
+
 def test_the_owner_is_reminded_of_every_answer_that_was_sent():
     seen = []
 

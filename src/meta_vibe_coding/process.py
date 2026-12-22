@@ -26,6 +26,16 @@ def still_running() -> FlowError:
     return FlowError("still_running", "The agent did not finish and could not be stopped, so it may still be running. Your answers are retained.")
 
 
+def group_exists(pid: int) -> bool:
+    try:
+        os.killpg(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
 def kill_group(pid: int) -> bool:
     """Signal every process of the group; true when none is left."""
     try:
@@ -46,7 +56,7 @@ async def end_group(pid: int) -> None:
 async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str], timeout: float,
                   capture: Callable[[bytes, bytes, int | None], None] | None = None,
                   on_start: Callable[[], None] | None = None,
-                  on_survivor: Callable[[], None] | None = None) -> bytes:
+                  on_survivor: Callable[[int], None] | None = None) -> bytes:
     """No shell; bound both output streams and stop the process group on failure."""
     if timeout <= 0:
         raise TimeoutError()
@@ -93,7 +103,10 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
             stopped = False
             log.error("The agent process %s could not be stopped and may still be running.", process.pid)
             if on_survivor is not None:
-                on_survivor()
+                on_survivor(process.pid)
+        except asyncio.CancelledError:  # A forced stop of the server leaves no time to find out.
+            log.error("The server stopped before the agent process %s was seen to end. Check that it is not running.", process.pid)
+            raise
         for task in readers:
             task.cancel()
         await asyncio.gather(*readers, return_exceptions=True)

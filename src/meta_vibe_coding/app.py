@@ -1,5 +1,6 @@
 """Local HTTP interface; reasoning is delegated to one coding agent."""
 
+import hashlib
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -10,7 +11,7 @@ from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .agents import AGENTS, Agent, CodingAgent
-from .core import NEXT_ACTIONS, FlowError, chat_input, check_reply, failure_detail, log, spent
+from .core import NEXT_ACTIONS, STILL_RUNNING, FlowError, chat_input, check_reply, failure_detail, log, spent
 from .models import (CHAT_TURNS, IDEA_ASSESSMENTS, IDEA_QUESTIONS, ChatRequest, ChatSession, ChatTurn,
                      Model, Text)
 from .settings import load_limits
@@ -20,9 +21,10 @@ class StartRequest(Model):
     idea: Text
 
 
-def refused(status: int, code: str, message: str) -> JSONResponse:
-    """A request that was not accepted. It never echoes the input, and sending it again cannot help."""
-    return JSONResponse({"code": code, "error": message, "failure": FlowError(code, message).payload()}, status_code=status)
+def build_id() -> str:
+    """Changes with the code, so that a page opened before an update can be told apart."""
+    here = Path(__file__).parent
+    return hashlib.sha256(b"".join(p.read_bytes() for p in [*sorted(here.glob("*.py")), here / "static/app.js"])).hexdigest()[:16]
 
 
 def create_app(agent: Agent | None = None) -> FastAPI:
@@ -30,6 +32,17 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"])
     limits = load_limits()
     adapter = agent if agent is not None else CodingAgent(limits=limits)
+    build = build_id()
+
+    def reported(error: FlowError) -> dict:
+        failure = error.payload()
+        if failure["stopped"] and getattr(adapter, "still_running", False):
+            failure.update(stopped=False, next_action=f"{failure['next_action']} {STILL_RUNNING}")
+        return failure
+
+    def refused(status: int, code: str, message: str) -> JSONResponse:
+        """A request that was not accepted. It never echoes the input."""
+        return JSONResponse({"code": code, "error": message, "failure": reported(FlowError(code, message))}, status_code=status)
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
@@ -38,6 +51,8 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             expected = f"{request.url.scheme}://{request.headers.get('host', '')}"
             if origin and origin != expected:
                 return refused(403, "invalid_input", "Cross-origin requests are not allowed.")
+            if origin and request.headers.get("x-app-build") != build:  # Only browsers send an origin.
+                return refused(409, "old_page", "The app was updated after this page was opened, so nothing was sent. Reload this page.")
             if request.headers.get("content-type", "").split(";")[0] != "application/json":
                 return refused(415, "invalid_input", "Use application/json.")
             if len(await request.body()) > 128_000:
@@ -54,7 +69,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
 
     @app.get("/api/config")
     async def config():
-        return {"agent": getattr(adapter, "agent", "test-double"),
+        return {"build": build, "agent": getattr(adapter, "agent", "test-double"),
                 "requested_model": getattr(adapter, "model", None),
                 "enabled": getattr(adapter, "enabled", True), "implemented_agents": list(AGENTS),
                 "limits": {"request_seconds": limits.request_seconds, "session_seconds": limits.session_seconds,
@@ -79,12 +94,13 @@ def create_app(agent: Agent | None = None) -> FastAPI:
 
         def respond(session: ChatSession, usage=None, error: FlowError | None = None) -> dict:
             calls_left = getattr(adapter, "calls_left", None)
-            failure = error.payload() if error else None
+            failure = reported(error) if error else None
             if failure and failure["retry"]:
                 # A failure that could be retried cannot be once an allowance has run out.
                 blocked = spent(session, limits) or (FlowError("server_limit", "") if calls_left == 0 else None)
                 if blocked:
-                    failure.update(code=blocked.code, next_action=NEXT_ACTIONS[blocked.code], retry=False)
+                    after = "" if failure["stopped"] else f" {STILL_RUNNING}"
+                    failure.update(code=blocked.code, next_action=NEXT_ACTIONS[blocked.code] + after, retry=False)
             return {"request_id": body.request_id, "session": session.model_dump(),
                     "usage": usage.model_dump() if usage else None, "error": failure, "server_calls_left": calls_left}
 

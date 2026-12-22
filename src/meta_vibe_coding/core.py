@@ -22,6 +22,7 @@ NEXT_ACTIONS = {
     "busy": "Wait for the running request to finish, then press Retry. This did not use an assessment.",
     "limit": "Retry cannot help. Start a new idea to continue; the last result stays on this page until then.",
     "server_limit": "Retry and a new idea cannot help. Whoever runs this app must restart it to allow more agent calls.",
+    "old_page": "Then press Retry.",
     "disabled": "Whoever runs this app must connect the coding agent first.",
     "unavailable": "Check the agent's installation and account, then press Retry.",
     "free_limit": "Wait, or check the agent's workspace settings, then press Retry.",
@@ -39,6 +40,9 @@ def failure_detail(exc: BaseException) -> str:
         places = [(*e["loc"][:-1], "(unexpected field)") if e["type"] == "extra_forbidden" else e["loc"] for e in exc.errors()]
         return "; ".join(f"{'.'.join(map(str, place)) or '(root)'}: {e['msg']}" for place, e in list(zip(places, exc.errors()))[:10])
     return f"{type(exc).__name__}: {exc}"[:300]
+
+
+STILL_RUNNING = "An earlier agent process may still be running. Whoever runs this app should end the process named in its log."
 
 
 class FlowError(Exception):

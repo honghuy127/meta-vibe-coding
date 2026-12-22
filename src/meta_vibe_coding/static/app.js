@@ -13,9 +13,10 @@ let configured = false;
 let requestSeconds = 300;
 let ideaLimit = 7;
 let serverCallsLeft = null;
+let build = '';  // Sent back with every request, so that a page from before an update is told to reload.
 let unsent = null;
 let failure = null;
-let leftOut = [];  // What the owner sent and the agent will never see. Only a new idea clears it.
+let leftOut = [];  // What the owner sent and no result will ever cover. Only a new idea clears it.
 let lastProvisional = false;
 let shownQuestion = null;
 let storedRevision = null;  // Marks the copy this page last put in, or read from, the browser's storage.
@@ -23,7 +24,7 @@ let storedRevision = null;  // Marks the copy this page last put in, or read fro
 const revisionOf = (raw) => (raw === null ? null : JSON.parse(raw)?.revision ?? raw);
 
 async function api(path, data) {
-  const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+  const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-App-Build': build}, body: JSON.stringify(data)});
   const result = await response.json();
   if (!response.ok) {
     const error = new Error(result.error || 'The request failed. Your answers are still on this page.');
@@ -76,12 +77,21 @@ globalThis.addEventListener?.('storage', () => {
     if (session && storedRevision !== null && revisionOf(raw) !== storedRevision) conflict(JSON.parse(raw));
   } catch (error) { /* the next save reports storage that cannot be read */ }
 });
+function keptBefore() {
+  // Before `leftOut`, unused input was kept in the failure, or stayed in the conversation when it was too long.
+  if (failure?.kept) return [failure.kept];
+  const {conversation, result} = session;
+  if (failure?.code !== 'too_long' || result || conversation.length < 2 || conversation.at(-1).role !== 'owner') return [];
+  session = {...session, conversation: conversation.slice(0, -1)};
+  return [conversation.at(-1).text];
+}
 function restore() {
   try {
     const raw = localStorage.getItem(STORE);
     const saved = JSON.parse(raw);
     if (!saved?.session) return;
-    ({session, previous = null, unsent = null, failure = null, leftOut = [], lastProvisional = false} = saved);
+    ({session, previous = null, unsent = null, failure = null, lastProvisional = false} = saved);
+    leftOut = saved.leftOut ?? keptBefore();
     storedRevision = revisionOf(raw);
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: LOST, retry: true};
@@ -146,20 +156,26 @@ function showExportHint() {
   $('export-hint').hidden = !text;
 }
 const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
+const answeredTo = () => session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
 const LOST = 'The agent may still be running. Press Retry to send your input again.';
 const NO_CALLS = 'No agent call is left. Whoever runs this app must restart it; then reload this page and press Retry.';
 function showFailure() {
-  const noCalls = serverCallsLeft === 0 && failure?.retry !== false;  // Another idea can use up the allowance.
   const last = session?.conversation[session.conversation.length - 1];
   const waiting = !session?.result && last?.role === 'owner';  // Sent before, and still without a result.
   // A refused entry does not stop what was waiting before it.
-  const goOn = ['too_long', 'invalid_input'].includes(failure?.code) && waiting && !ideaOver() && !noCalls;
+  const refusedAfter = ['too_long', 'invalid_input'].includes(failure?.code) && waiting && !ideaOver();
+  const noCalls = serverCallsLeft === 0 && (failure?.retry !== false || refusedAfter);  // Another idea can use up the allowance.
+  const goOn = refusedAfter && !noCalls;
   $('retry').hidden = !goOn && (!failure || failure.retry === false || noCalls);
-  const kept = failure && (unsent?.answer ?? (waiting && session.conversation.length > 1 ? last.text : null));
+  const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
+  // Everything sent since the last reply, without the idea itself, which the page always shows.
+  const kept = !failure ? [] : [...(waiting ? session.conversation.slice(Math.max(1, answeredTo())).map((turn) => turn.text) : []),
+    ...(unsent?.answer ? [unsent.answer] : [])];
+  const [yours, is, was, them] = kept.length > 1 ? ['Your latest inputs', 'are', 'were', 'them'] : ['Your last input', 'is', 'was', 'it'];
   const lines = [];
-  if (kept) lines.push(!unsent && ideaOver() ? `Your last input was not used. Copy it if you need it: “${kept}”`
-    : `Your last input is kept and will be used on the next attempt: “${kept}”`);
-  if (leftOut.length) lines.push(`This input was not used${session.result ? ', so this result does not take it into account' : ''}. Copy it if you need it: ${leftOut.map((text) => `“${text}”`).join(' ')}`);
+  if (kept.length) lines.push(!unsent && ideaOver() ? `${yours} ${was} not used. Copy ${them} if you need ${them}: ${quoted(kept)}`
+    : `${yours} ${is} kept and will be used on the next attempt: ${quoted(kept)}`);
+  if (leftOut.length) lines.push(`This input was not used.${session.result ? ' This result covers it only if you sent it again in another form.' : ''} Copy it if you need it: ${quoted(leftOut)}`);
   $('submitted').textContent = lines.join(' ');
   $('submitted').hidden = !lines.length;
   if (!failure) return;
@@ -205,7 +221,7 @@ function render() {
     if (current && view.disposition !== 'needs_answer') {
       // The brief is the current structured reply and the owner's own messages, nothing else.
       brief = {schema: 'chat-brief-2', raw_intent: session.conversation[0].text, owner_messages: ownerMessages(),
-        ...(partial ? {not_assessed: {texts: leftOut, meaning: 'The owner sent this too, but the agent never saw it. It counts below only if the owner said it again in owner_messages.'}} : {}),
+        ...(partial ? {not_assessed: {texts: leftOut, meaning: 'The owner sent this too, but this result does not take it into account. It counts below only if the owner said it again in owner_messages.'}} : {}),
         owner_view: result.owner_view, developer_view: view};
       $('brief').textContent = JSON.stringify(brief, null, 2);
     } else $('brief').textContent = current ? JSON.stringify(view, null, 2) : 'Outdated result. Export is disabled until the current input is assessed.';
@@ -275,9 +291,8 @@ function dropUnusable(refused = null) {
   // waiting there can never be used either, and holding on to it would lock the last brief.
   const over = failure?.code === 'limit' && !session.result && previous;
   if (!over) { if (refused) leftOut = [...leftOut, refused]; return; }
-  const answeredTo = session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
-  leftOut = [...leftOut, ...session.conversation.slice(answeredTo).map((turn) => turn.text), ...(refused ? [refused] : [])];
-  session = {...session, conversation: session.conversation.slice(0, answeredTo), result: previous};
+  leftOut = [...leftOut, ...session.conversation.slice(answeredTo()).map((turn) => turn.text), ...(refused ? [refused] : [])];
+  session = {...session, conversation: session.conversation.slice(0, answeredTo()), result: previous};
 }
 function retry() {
   if (unsent) return send(unsent.answer, unsent.provisional, true);
@@ -344,6 +359,7 @@ fetch('/api/config').then((r) => { if (!r.ok) throw new Error('Backend unavailab
   ideaLimit = config.limits?.idea_assessments || 7;
   configured = config.enabled === true;
   serverCallsLeft = config.server_calls_left ?? null;
+  build = config.build ?? '';
   $('start').disabled = pending || !configured;
   if (!configured) status('The coding agent is not connected yet. Configure it before exploring an idea.');
   restore();

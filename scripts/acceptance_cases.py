@@ -101,7 +101,10 @@ def run_case(case: dict, app, operator, owner, record: dict) -> dict:
         if variation and not record['base']['can_save']:
             record['variation'] = {'id': variation['id'], 'not_run': 'There is no base result to change.'}
         elif variation and variation['text'] in said:
-            record['variation'] = {'id': variation['id'], 'delivered_as': 'an answer to a question before the base result'}
+            # The server can refuse an answer, so the brief decides whether the result covers it.
+            covered = any(variation['text'] in message['text'] for message in record['base']['brief']['owner_messages'])
+            record['variation'] = {'id': variation['id'], **({'delivered_as': 'an answer to a question before the base result'} if covered
+                                   else {'not_assessed': 'It was given as an answer, but the result does not take it into account.'})}
         elif variation:
             facts = [fact for i, fact in enumerate(facts) if i not in variation['replaces']]
             before = len(driver.calls)
