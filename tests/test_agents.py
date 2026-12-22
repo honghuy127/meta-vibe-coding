@@ -308,6 +308,18 @@ def test_subprocess_streams_timeout_and_output_limit(tmp_path):
     asyncio.run(check())
 
 
+def test_cleaning_up_an_agent_that_just_exited_does_not_hide_what_happened(monkeypatch, tmp_path):
+    real = os.killpg
+
+    def as_macos_reports_an_unreaped_group(pid, signal):
+        real(pid, signal)
+        raise PermissionError(1, "Operation not permitted")
+    monkeypatch.setattr(process.os, "killpg", as_macos_reports_an_unreaped_group)
+    with pytest.raises(TimeoutError):
+        asyncio.run(process.run_cli([sys.executable, "-c", "import time; time.sleep(10)"], content="",
+            cwd=str(tmp_path), env={"PATH": os.defpath}, timeout=0.3))
+
+
 def test_subprocess_creation_is_bounded_and_zero_budget_never_spawns(monkeypatch, tmp_path):
     calls = []
     async def slow_spawn(*args, **kwargs):

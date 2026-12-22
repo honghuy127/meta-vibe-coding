@@ -59,8 +59,8 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
         # Descendants must not survive a cancelled or timed-out request.
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        except (ProcessLookupError, PermissionError):
+            pass  # Already gone. macOS reports PermissionError for a group that has exited but is not reaped yet.
         await process.wait()
         for task in readers:
             task.cancel()

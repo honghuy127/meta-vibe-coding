@@ -764,4 +764,9 @@ Open, for T032 to weigh:
 - One result says Google Forms is free without having checked.
 - Limits: the coordinator wrote the cards and read the results; no human took part.
 
-Next action: a separate review of `d15d2c1`, which can be part of T032.
+After the run, one test failed once and did not fail again in 34 repeats. The likely cause is an
+older defect: on macOS, stopping an agent process that has just exited can raise `PermissionError`,
+which replaced the real outcome with “cannot start the agent”. The app now ignores it; 172 Python
+tests pass. The failure text was not kept, so the link is not proven.
+
+Next action: a separate review of `d15d2c1` and this last fix, which can be part of T032.
