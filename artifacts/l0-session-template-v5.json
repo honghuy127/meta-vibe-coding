@@ -1,0 +1,90 @@
+{
+ "kind": "simulated-session-template",
+ "version": 5,
+ "purpose": "Check on unseen ideas that a simulated non-expert can use the Level 0 page and that its brief separates what the owner said from what the agent assumed.",
+ "orders": [
+  {
+   "participant": 1,
+   "cards": [
+    "I"
+   ]
+  },
+  {
+   "participant": 2,
+   "cards": [
+    "J"
+   ]
+  },
+  {
+   "participant": 3,
+   "cards": [
+    "K"
+   ]
+  },
+  {
+   "participant": 4,
+   "cards": [
+    "L"
+   ]
+  }
+ ],
+ "teach_back": [
+  "What is recommended, and why?",
+  "Who can access which information?",
+  "What costs are still unknown?",
+  "What must you maintain or recover?",
+  "What is your next action or unresolved decision?"
+ ],
+ "idea_cards": [
+  {
+   "id": "I",
+   "idea": "Our amateur choir keeps singing from different versions of the same sheet music, and I want everyone to have the right one for each concert.",
+   "planned_correction": "Actually, the recordings of our rehearsals should go in the same place too, but only choir members may listen to them.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are about thirty singers and four concerts a year, with around ten pieces each.",
+    "Today you email the files, and people print old copies. Six singers do not use email and get paper from you.",
+    "At first you think it does not matter who else sees the sheet music.",
+    "You do not know whether you are allowed to copy all of the pieces."
+   ]
+  },
+  {
+   "id": "J",
+   "idea": "My houseplants keep dying because my shifts change every week and I forget when I last watered them.",
+   "planned_correction": "Actually, my flatmate waters them when I work nights, so we both need to see what has already been done.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "You have fourteen plants, and some need water far more often than others.",
+    "Today you rely on memory and sometimes water the same plant twice.",
+    "At first you think you are the only person who waters them.",
+    "You do not know how often most of the plants need water."
+   ]
+  },
+  {
+   "id": "K",
+   "idea": "Customers order cakes from my bakery by phone, by text and at the counter, and now and then I miss one. I want every order in one place.",
+   "planned_correction": "Actually, my two helpers should see what to bake and for which day, but not the customers' names and phone numbers.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are about twenty-five cake orders a week, and you miss about one a month.",
+    "Orders are on sticky notes, in your phone and in a spreadsheet on the bakery's computer.",
+    "At first you think only you need to see the orders.",
+    "You do not know how long you should keep old orders."
+   ]
+  },
+  {
+   "id": "L",
+   "idea": "I recorded interviews with twelve older people about our town for a student project, and I want other people to be able to find and listen to them.",
+   "planned_correction": "Actually, two of them agreed only that my tutor and I may listen; the other ten said that anyone may.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are twelve recordings of about forty minutes each, on your laptop only.",
+    "You have written notes for five of them, and nothing for the others.",
+    "At first you think all of them can be public.",
+    "You do not know what should happen to the recordings after you finish your degree."
+   ]
+  }
+ ],
+ "limits": "Simulation only: generated personas and answers. It is not evidence of human comprehension, consent or usability.",
+ "changes_from_v4": "Four new idea cards, one for each participant, written by the coordinator on 2026-12-22 after the prompt and page of that day were finished and before any output on them. The tasks, personas and teach-back questions are unchanged. The simulator no longer shows the false warning about another tab that every session with version 4 had. For sessions with real adults, the consent text, preconditions and private-storage rules of template v3 still apply."
+}

@@ -97,7 +97,8 @@ authorize live calls, a release, spending or access to personal data.
 | T041 | Choose the wrapper or the chat for Level 0 | done | AI recommended the chat; repository owner accepted on 2026-12-22 | [D030](decisions.md#d030-make-the-chat-the-level-0-product), Level 0 scope | Accepted together with removing the wrapper from the product. |
 | T042 | Build the chosen interface and verify it on the current CLI | done | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), [code reviews](../artifacts/2026-12-22-ai-review-t042.json), [simulated run](../artifacts/2026-12-22-simulated-owner-sessions-v4.json), README, Level 0 scope, decisions | Built, reviewed and run on Claude Code 2.1.355. Both T032 reviewers checked the fixes; what did not hold is fixed in T032. See [note](#t042-one-interface). |
 | T044 | Run the Level 0 acceptance cases on the current product | done | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | `scripts/acceptance_cases.py`, `scripts/page_driver.cjs`, `tests/`, [cases v9](../artifacts/l0-acceptance-cases-v9.json), [results](../artifacts/2026-12-22-acceptance-cases-v9.json), [reviews](../artifacts/2026-12-22-ai-review-t044.json), this board | Ran once: 26 product calls, none failed. 5 of 10 results pass with both reviewers; not ready. Defects fixed, but the new prompt has not run. Next: the owner decides on a new run. See [note](#t044-acceptance-cases). |
-| T045 | Run all acceptance cases again on the corrected product | done | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v10](../artifacts/l0-acceptance-cases-v10.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [results](../artifacts/2026-12-22-acceptance-cases-v10.json), [reviews](../artifacts/2026-12-22-ai-review-t045.json), this board | Ran once: 39 product calls, none failed. 9 of 10 results pass with both reviewers; C05 fails; not ready. Next: the owner decides on C05 again and four full owner sessions. See [note](#t045-second-run-of-the-acceptance-cases). |
+| T045 | Run all acceptance cases again on the corrected product | done | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v10](../artifacts/l0-acceptance-cases-v10.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [results](../artifacts/2026-12-22-acceptance-cases-v10.json), [reviews](../artifacts/2026-12-22-ai-review-t045.json), this board | Ran once: 39 product calls, none failed. 9 of 10 results pass with both reviewers; C05 fails; not ready. Next: T046. See [note](#t045-second-run-of-the-acceptance-cases). |
+| T046 | Run C05 again and four full simulated owner sessions on new ideas | active | Claude Code; at most 42 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v11](../artifacts/l0-acceptance-cases-v11.json), [template v5](../artifacts/l0-session-template-v5.json), `scripts/simulate_sessions.py`, `tests/`, this board | Prepared before any output. C05 runs once without its variation and once with V02; each of four simulated owners does the whole task on one new idea card. One attempt each. See [note](#t046-c05-again-and-full-owner-sessions). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -882,8 +883,16 @@ The prompt got one sentence, about calling something private. **It has not run w
 the author has checked these fixes. The rule on changing files also shows up where it does not help, for
 example in C04; it stays for now, because every prompt change weakens the evidence of this run.
 
-Next action, for the owner to decide: C05 once without its variation and once with V02
-([version 11](../artifacts/l0-acceptance-cases-v11.json)), and four simulated owners who do the whole task
-on four new idea cards. At most 42 product calls, then one Claude and one Codex review. The other cases
-would keep the result they have with the prompt before that sentence. The new cards also show
-whether anything else got worse.
+Next action: T046, below.
+
+### T046: C05 again and full owner sessions
+
+Authorized by the repository owner on 2026-12-22, once: at most 42 product calls with Sonnet 5.6, plus the
+simulated operator and owners with Haiku 5.5, then one Claude and one Codex review.
+
+- C05 runs once without its variation, with every question answered, and once with V02
+  ([version 11](../artifacts/l0-acceptance-cases-v11.json)).
+- Four simulated owners each describe, answer, correct and save one new idea
+  ([template version 5](../artifacts/l0-session-template-v5.json), cards I to L). The cards were written
+  after the prompt and page were finished, so they also show whether advice on unseen ideas holds.
+- The other cases keep their T045 result, which they got before the last prompt sentence.

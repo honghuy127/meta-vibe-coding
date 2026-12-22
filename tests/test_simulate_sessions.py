@@ -66,7 +66,8 @@ class ScriptedParticipant:
 
 
 @pytest.mark.parametrize('fail', [False, True])
-def test_both_ideas_complete_the_five_tasks_through_the_real_page(fail):
+def test_both_ideas_complete_the_five_tasks_through_the_real_page(fail, monkeypatch):
+    monkeypatch.setitem(sim.ORDERS, 1, ['I', 'J'])
     participant = ScriptedParticipant()
     record = sim.run_participant(1, participant, lambda: create_app(ProductDouble(fail_correction=fail)))
     assert [c['card'] for c in record['conditions']] == sim.ORDERS[1]
@@ -222,6 +223,7 @@ def test_an_interrupted_run_keeps_the_finished_session_and_the_started_one(tmp_p
             if self.teach_backs == 1:
                 raise ValueError('Fictional unusable reply.')
             return super().teach_back(payload)
+    monkeypatch.setitem(sim.ORDERS, 1, ['I', 'J'])
     monkeypatch.setattr(sim, 'ModelParticipant', Stops)
     monkeypatch.setattr(sim.agents, 'CodingAgent', ProductDouble)
     for name in ('MVC_AGENT', 'MVC_ENABLE_AGENT', 'MVC_AGENT_MODEL', 'MVC_AGENT_MAX_CALLS', 'MVC_AGENT_ENV'):
@@ -241,9 +243,9 @@ def test_one_idea_card_can_be_run_alone(monkeypatch, tmp_path):
     for name in ('MVC_AGENT', 'MVC_ENABLE_AGENT', 'MVC_AGENT_MODEL', 'MVC_AGENT_MAX_CALLS', 'MVC_AGENT_ENV'):
         monkeypatch.setenv(name, '')  # main() sets these; restore them afterwards.
     monkeypatch.delenv('MVC_REQUEST_TIMEOUT_SECONDS', raising=False)
-    assert sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1', '--card', 'F']) == 0
+    assert sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1', '--card', 'J']) == 0
     record = json.loads((tmp_path / 'out.json').read_text())
-    assert [c['card'] for c in record['participants'][0]['conditions']] == ['F'] and 'stopped' not in record
+    assert [c['card'] for c in record['participants'][0]['conditions']] == ['J'] and 'stopped' not in record
 
 
 def test_a_brief_saved_before_the_last_correction_does_not_count():
@@ -263,7 +265,7 @@ def test_answers_given_before_a_stop_in_the_teach_back_are_kept():
             return super().teach_back(payload)
     record = {}
     with pytest.raises(TimeoutError):
-        sim.run_condition(StopsWithThePage(), sim.CARDS['E'], create_app(ProductDouble()), record)
+        sim.run_condition(StopsWithThePage(), sim.CARDS['I'], create_app(ProductDouble()), record)
     assert [row['first_answer_page_hidden'] for row in record['teach_back']] == ['Scripted.'] * 5
     assert [row['answer_page_shown'] for row in record['teach_back']] == [None] * 5
     assert record['tasks']['save_brief'] and record['final_page']

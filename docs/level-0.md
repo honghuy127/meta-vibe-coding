@@ -241,4 +241,4 @@ not establish population-level usability.
 
 The [version 3 template](../artifacts/l0-adult-session-template-v3.json) holds the consent text and
 preconditions for such a session; its two-interface design no longer applies. Simulated sessions use
-the [version 4 template](../artifacts/l0-session-template-v4.json).
+the [version 5 template](../artifacts/l0-session-template-v5.json).
