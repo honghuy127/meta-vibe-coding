@@ -404,3 +404,22 @@ def test_claude_usage_limit_is_named_instead_of_a_generic_process_failure():
     assert error.code == "usage_limit" and error.payload()["retry"] is True
     assert "5-hour" not in error.message, "Provider text is not echoed"
     assert module.reported_failure("claude", b"not json") is None
+
+
+@pytest.mark.parametrize("failing", ["--help", "spawn"])
+def test_a_call_that_never_started_the_agent_uses_no_allowance(configured, monkeypatch, failing):
+    monkeypatch.setenv("MVC_AGENT", "claude")
+
+    async def runner(args, **kwargs):
+        if "--help" in args:
+            if failing == "--help":
+                raise process.CliFailure(b"")
+            return help_text()
+        if "--version" in args:
+            return b"test-agent 1.0"
+        raise FileNotFoundError("Fictional missing binary.")
+    monkeypatch.setattr(module, "run_cli", runner)
+    wrapper = module.CodingAgent()
+    with pytest.raises(FlowError) as error:
+        asyncio.run(wrapper.assess(State(raw_intent="Fictional"), False))
+    assert error.value.code == "unavailable" and not error.value.charged() and wrapper.calls == 0

@@ -160,3 +160,36 @@ def test_the_driver_shows_the_fixed_page_text_a_visitor_reads():
         assert 'Notice: test-double' in page, 'The agent and data notices are on the first screen'
     finally:
         driver.close()
+
+
+def test_scoring_follows_a_retry_past_actions_that_sent_nothing():
+    events = [event('describe_idea'), event('answer'), event('correct', 'stopped'),
+              {'type': 'action', 'action': 'ask_facilitator'}, event('open_developer_view', 'stopped', 0),
+              event('retry'), event('download', calls=0, downloaded='{}')]
+    tasks = sim.task_results(events)
+    assert tasks['correct_requirement'] and tasks['inspect_updated_view'] and tasks['save_brief']
+    replaced = [*events[:3], event('provisional', 'finished'), event('retry')]
+    assert not sim.task_results(replaced)['correct_requirement'], 'A different request ends the attempt'
+
+
+def test_a_refused_action_is_not_an_inspection():
+    events = [event('correct'), event('open_compare', calls=0, refused='not available')]
+    assert not sim.task_results(events)['inspect_updated_view']
+
+
+def test_a_blank_answer_does_not_reveal_the_change_of_mind():
+    class Blank(ScriptedParticipant):
+        def step(self, payload):
+            seen.append(payload['idea_card']['change_of_mind'])
+            actions = [('describe_idea', 'A fictional idea.'), ('answer', ' '), ('finish', '')]
+            choice = actions[len(seen) - 1]
+            return sim.Step(action=choice[0], text=choice[1], thinking_aloud='Scripted.', notes='Scripted.')
+    seen = []
+    sim.run_condition(Blank(), sim.CARDS['A'], 'wrapper', create_app(ProductDouble()))
+    assert seen == ['Nothing yet.'] * 3
+
+
+def test_the_record_identifies_the_product_code_and_the_cli():
+    assert {'src/meta_vibe_coding/core.py', 'src/meta_vibe_coding/app.py', 'requirements.lock'} <= set(sim.input_hashes())
+    entry = sim.product_call('/api/chat', 200, {'usage': {'agent_version': 'fictional 1.0'}}, [])
+    assert entry['usage']['agent_version'] == 'fictional 1.0'

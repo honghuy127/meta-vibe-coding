@@ -145,3 +145,46 @@ def test_the_shipped_chat_prompt_is_the_one_plans_7_and_8_compared():
     from pathlib import Path
     plan = json.loads((Path(__file__).resolve().parents[1] / "artifacts/l0-comparison-plan-v8.json").read_text())
     assert module.CHAT_PROMPT == plan["baseline_prompt"]
+
+
+@pytest.mark.parametrize("provisional", [False, True])
+def test_an_unanswered_question_is_in_the_brief_and_never_ready(provisional):
+    asked = reply(disposition="ready")
+    asked.developer_view.open_questions.clear()
+    with TestClient(create_app(ChatDouble(asked))) as client:
+        result = client.post("/api/chat", json={"session": start(client), "request_id": "r1",
+            "provisional": provisional}).json()["session"]["result"]
+    assert result["developer_view"]["open_questions"] == ["Where will you use it?"]
+    assert result["developer_view"]["disposition"] == "provisional"
+    assert (result["question"] is None) is provisional
+
+
+def test_a_reply_too_long_to_keep_is_a_charged_failure_with_the_answer_kept():
+    long = reply(question=False)
+    long.developer_view.requirements.extend(["x" * 7000] * 5)
+    with TestClient(create_app(ChatDouble(long))) as client:
+        body = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()
+    assert body["error"]["code"] == "invalid_output" and body["error"]["retry"] is True
+    assert body["session"]["calls_used"] == 1 and body["session"]["result"] is None
+    assert [t["role"] for t in body["session"]["conversation"]] == ["owner"]
+
+
+def test_a_full_conversation_is_a_limit_not_a_validation_error():
+    with TestClient(create_app(ChatDouble())) as client:
+        session = start(client)
+        session["conversation"] += [{"role": "owner", "text": "More."}] * 38
+        response = client.post("/api/chat", json={"session": session, "request_id": "r1", "answer": "One more."})
+    assert response.status_code == 422 and response.json()["failure"]["code"] == "limit"
+
+
+@pytest.mark.parametrize("cause", ["idea", "time", "server"])
+def test_a_request_past_a_limit_keeps_a_chat_result_that_can_be_saved(cause):
+    double = ChatDouble(reply(disposition="provisional"), FlowError("server_limit", "Scripted limit."))
+    with TestClient(create_app(double)) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
+        session.update({"idea": {"calls_used": 7}, "time": {"started_at": time.time() - 4000}, "server": {}}[cause])
+        body = client.post("/api/chat", json={"session": session, "request_id": "r2", "provisional": True}).json()
+        assert body["error"] and body["session"] == session
+        if cause != "server":
+            answered = client.post("/api/chat", json={"session": session, "request_id": "r3", "answer": "Members only."})
+            assert answered.json()["session"]["result"] is None, "New input still makes the result outdated"

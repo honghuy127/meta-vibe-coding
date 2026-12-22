@@ -11,6 +11,7 @@ Scalar = str | bool | int | float
 FACT_KEY_PATTERN = r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$"
 # Assessment requests one idea may start. The server keeps its own invocation allowance.
 IDEA_ASSESSMENTS = 7
+CHAT_TURNS = 40
 
 
 def quoted_in(quote: str, source: str) -> bool:
@@ -221,7 +222,7 @@ class ChatTurn(Model):
 
 class ChatSession(Model):
     """The transcript-only interface's whole state, held by the browser like `State`."""
-    conversation: list[ChatTurn] = Field(min_length=1, max_length=40)
+    conversation: list[ChatTurn] = Field(min_length=1, max_length=CHAT_TURNS)
     questions_used: int = Field(default=0, ge=0, le=5)
     calls_used: int = Field(default=0, ge=0, le=IDEA_ASSESSMENTS)
     started_at: float = Field(default_factory=time.time, gt=0)

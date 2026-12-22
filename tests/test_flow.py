@@ -657,3 +657,14 @@ def test_a_change_to_a_fact_the_latest_reply_already_confirmed_says_so():
                                   disposition="provisional"))
     assert kept_notes(adopted) == ["Kept the earlier record for “audience.readers”: it changed something your latest "
                                    "reply already confirmed, with nothing newer from you."]
+
+
+def test_a_request_past_a_limit_keeps_a_result_that_can_be_saved():
+    base = State(raw_intent="Fictional idea")
+    state = adopt(base, result(base, disposition="provisional")).model_copy(update={"agent_calls": 7})
+    with TestClient(create_app(FakeAgent())) as client:
+        body = client.post('/api/advance', json={"state": state.model_dump(), "request_id": "r", "provisional": True}).json()
+        assert body["error"]["code"] == "limit" and body["state"] == state.model_dump()
+        assert client.post('/api/export', json=body["state"]).status_code == 200
+        body = client.post('/api/advance', json={"state": state.model_dump(), "request_id": "r", "answer": "Members only."}).json()
+        assert body["state"]["assessment"] is None, "New input still makes the result outdated"

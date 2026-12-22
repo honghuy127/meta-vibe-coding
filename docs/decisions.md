@@ -557,7 +557,8 @@ no model-quality result or actual live UI flow.
 
 ## D025: Meet T011 with simulated owners audited by the repository owner
 
-- Date: 2026-11-17; status: accepted; decision owner: repository owner, who has no
+- Date: 2026-11-17; status: accepted, with the owner audit superseded by
+  [D029](#d029-review-and-audit-with-ai-only); decision owner: repository owner, who has no
   participants to recruit and decided that "T011 does not need real people, because
   current agents are capable enough to act and decide", with the owner auditing the
   results. This changes the Level 0 acceptance criterion; it supersedes the adult-session
@@ -632,6 +633,24 @@ no model-quality result or actual live UI flow.
   confirmation; the contradiction reaches the brief as an open decision instead of two
   settled facts. The owner still has to resolve it with a correction. Checked with doubles
   only.
+
+## D029: Review and audit with AI only
+
+- Date: 2026-12-22; status: accepted; decision owner: repository owner, who asked for
+  review to be done entirely by AI. Supersedes the owner audit in D025; its other rules stay.
+- Context: T011 has waited since 2026-11-23 for the owner to audit the v3 simulated run, and
+  T037, T038, D026 and plan 8's disputed ratings also wait for review. Two AI audits of the
+  v3 run already exist, but D025 did not let them close the task.
+- Choice: AI reviewers do every review and audit, including T011's. Each works in a separate
+  context, did not write or operate what it reviews, and cites the passage behind each rating.
+  Ratings that decide a milestone get two reviewers, one of them from a different model family
+  than the product where such an agent is available. A disagreement is recorded and the less
+  favorable rating stands. The existing v3 audits count as evidence, not as the closing review,
+  because both reviewers share the product's model family.
+- Consequences: no task waits for a human reviewer. Shared blind spots between models remain
+  possible, so documents must call these AI reviews and must still not claim human
+  comprehension. This covers review only: the owner still decides scope, accepted risk,
+  spending, live-call allowances and publication, as AGENTS.md requires.
 
 ## Open choices
 

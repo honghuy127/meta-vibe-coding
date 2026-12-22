@@ -155,7 +155,7 @@ def product_call(path: str, status: int, body, server_log: list[str]) -> dict:
         if failure:
             entry['failure'] = {k: failure.get(k) for k in ('code', 'message', 'retry')}
         if body.get('usage'):
-            entry['usage'] = {k: body['usage'].get(k) for k in ('model', 'elapsed_seconds', 'input_tokens', 'output_tokens', 'cost')}
+            entry['usage'] = {k: body['usage'].get(k) for k in ('agent_version', 'model', 'elapsed_seconds', 'input_tokens', 'output_tokens', 'cost')}
         if 'server_calls_left' in body:
             entry['server_calls_left'] = body['server_calls_left']
     if server_log:
@@ -230,7 +230,9 @@ def task_results(events: list[dict]) -> dict:
             return None  # A blank or unavailable entry sends nothing.
         for index in range(start, len(acted)):
             if index > start and acted[index]['action'] != 'retry':
-                return None
+                if acted[index].get('agent_calls'):
+                    return None
+                continue  # Asking or looking around does not end the attempt.
             if acted[index].get('status_after') == 'finished':
                 return index
         return None
@@ -246,7 +248,7 @@ def task_results(events: list[dict]) -> dict:
         'answer_question': bool(answered),
         'answered_only_i_dont_know': bool(answered) and 'answer' not in answered,
         'correct_requirement': corrected is not None,
-        'inspect_updated_view': any(e['action'] not in {'finish', 'ask_facilitator'} for e in after),
+        'inspect_updated_view': any(e['action'] not in {'finish', 'ask_facilitator'} and not e.get('refused') for e in after),
         'save_brief': any(e['action'] == 'download' and e.get('downloaded') for e in after),
         'help_requests': sum(e['action'] == 'ask_facilitator' for e in acted),
         'actions_with_no_effect': sum(bool(e.get('refused')) for e in acted),
@@ -289,7 +291,7 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
             state = driver.send({'cmd': 'act', 'action': step.action, 'text': step.text})
             event.update(refused=state.get('refused'), downloaded=state.get('downloaded'),
                          status_after=status_after(state['page']), agent_calls=len(driver.calls) - calls_before)
-            answered = answered or (step.action in UNLOCKS_CARD and not state.get('refused'))
+            answered = answered or (step.action in UNLOCKS_CARD and event['agent_calls'] > 0)
             # Only words the participant typed into the page are theirs to recall later.
             history.append({'action': step.action, **({'typed': step.text[:300]} if step.action in TYPED else {}),
                             'page_status': event['status_after'],
@@ -335,7 +337,9 @@ def run_participant(number: int, participant, app_factory) -> dict:
             'participant_calls': getattr(participant, 'calls', [])}
 
 
-HASHED = ['scripts/simulate_sessions.py', 'scripts/page_driver.cjs', 'artifacts/l0-adult-session-template-v3.json',
+HASHED = ['requirements.lock', *(f'src/meta_vibe_coding/{name}.py' for name in
+                                  ('agents', 'app', 'contracts', 'core', 'evaluation', 'models', 'process', 'settings')),
+          'scripts/simulate_sessions.py', 'scripts/page_driver.cjs', 'artifacts/l0-adult-session-template-v3.json',
           'src/meta_vibe_coding/prompt.txt', 'src/meta_vibe_coding/chat_prompt.txt',
           'src/meta_vibe_coding/static/index.html', 'src/meta_vibe_coding/static/app.js',
           'src/meta_vibe_coding/static/chat.html', 'src/meta_vibe_coding/static/chat.js']

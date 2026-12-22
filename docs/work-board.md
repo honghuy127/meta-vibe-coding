@@ -16,29 +16,42 @@ enough scope to begin. A blocked task names the dependency or question that must
 be resolved. Review means the result exists but needs the required review. Done
 means the acceptance evidence and required review are recorded.
 
-## Next phase: check the lighter wrapper, then decide
+## Next phase: choose one interface, then close Level 0
 
-Updated 2026-11-14 under T037. This replaces the 2026-11-06 sequence; its steps 1
-and 2 are implemented in T037 and await review. Stay within Level 0.
+Updated 2026-12-22. This replaces the 2026-11-14 sequence, whose steps 1 to 3 are done
+and whose step 4 became the simulated sessions of D025. Reviews and audits are now done
+by AI reviewers under [D029](decisions.md#d029-review-and-audit-with-ai-only). Stay
+within Level 0.
 
-Current evidence: in plan 7 the transcript baseline delivered six of seven jobs and
-five passed every dimension; the wrapper delivered one, and six stopped on change
-accounting although review found the meaning mostly kept. S01 lost two of five tasks
-to the same refusals. [D022](decisions.md#d022-weaken-and-report-instead-of-refusing)
-therefore removes that accounting and reports weak updates to the owner instead of
-refusing the result. None of this is verified with a live agent yet.
+What the evidence says so far:
 
-| Order | Work | Exit evidence |
-| --- | --- | --- |
-| 1 | A separate contributor reviews T037: adoption rules, native contract 4, prompt, browser controller, D022 and D023. | Review recorded on T037. The reviewer checks in particular that no weakened update can leave a confirmed fact without owner sources. |
-| 2 | Operator: one bounded fictional browser flow on the T037 source, covering an unknown, a correction, a declared failure, recovery, reload and download. | One small result file with the journal and source hashes. Needs the owner's authorization for the calls. A failure goes back to the specific defect. |
-| 3 | Evaluation author and owner: one matched comparison on new cases, wrapper against the transcript baseline. Plan 7's cases, the dance-video case and the earlier flows are exposed and cannot be reused as held-out. | Blocking failures and decision fit per approach. If the wrapper is no better, apply the proposal's rule and ship the simpler workflow with the thin parts that the baseline lacks: two views from one state, export gating, the unknown button and the saved session. |
-| 4 | Facilitator and owner: independent adult sessions under T011, on whichever workflow step 3 keeps. | Five tasks and first teach-back answers per participant. S01 stays formative. |
-| 5 | Owner: T032 sign-off. | Level 0 criteria reconciled against steps 2–4. |
+- Neither interface is clearly better. In the T039 review of plan 8 both reviewers found no
+  clear difference. Taking the less favorable rating, the wrapper passes 5 of 10 phases and
+  the chat 6, with blocking statements in 4 and 3. This replaces plan 8's earlier 8 and 7
+  with none blocking. One chat stop was the operator's miscount.
+- The chat is cheaper. In plan 8 it used 25 calls, 788 s and $1.37 against 33 calls,
+  1,943 s and $4.11. In the v3 simulated run its median call took 24 s against 44 s.
+- Simulated participants chose the chat in 14 of 20 comparisons over five runs, and in 11
+  of the last 12. Cards, page stage and length confound this, so it is feedback only.
+- The wrapper's recorded advantage is that facts are tied to the owner's words. T039 showed
+  that this guarantee has holes (T043), and nobody has checked whether it makes the brief
+  more useful to the developer who receives it.
 
-Keep the evidence for each run to what a reviewer needs: the journal, the source
-hashes and the findings. This plan does not authorize a release, spending or access
-to personal data.
+The proposal says to ship the simpler workflow if it performs as well. The evidence leans
+towards the chat, so do no further wrapper work until step 3 decides.
+
+| Order | Task | Work | Exit evidence |
+| --- | --- | --- | --- |
+| 1 | T039 | Close the open reviews with AI: the v3 session audit (T011), plan 8's disputed ratings and stops, and the code behind D022 to D028. Correct documents that contradict the current behavior. | Every worksheet field has an AI rating or a stated disagreement; T011, T037 and T038 are done or name a defect. No product calls. |
+| 2 | T040 | Test the handoff. The v3 record holds one saved brief per interface for each of four idea cards. Give each brief alone to a fresh coding agent, ask for an implementation plan, and count consequential decisions it had to invent or got wrong. | Rubric frozen before any output; eight plans with two reviews each. At most 24 agent calls, no retries. |
+| 3 | T041 | Apply the rule fixed here: keep the wrapper only if its briefs lead to fewer consequential errors than the chat's, and the reviewers agree on that. Otherwise the chat becomes the product. | A decision entry with the recommendation, confirmed by the repository owner because it changes scope. |
+| 4 | T042 | Build the choice and remove the other interface from the product. If the chat wins, its brief must first separate what the owner confirmed from assumptions, which L0-02 requires and `chat-brief-1` does not. If the wrapper wins, do T043, shorten the result and stop placing the pending question above it. Either way, fix the two open page defects in the [T039 note](#t039-ai-review-of-2026-12-22). | Tests pass, AI code review is recorded, and one simulated run on new idea cards uses the current CLI. The v3 run is the size guide: 31 product calls, $2.68 reported, 24 minutes. |
+| 5 | T032 | Check every Level 0 criterion against the evidence and give a readiness verdict. If it passes, propose Level 1, starting from T040's handoff test. | AI readiness review, then the owner's decision on Level 0. |
+
+Limits to keep in view: T040 has one brief per card and interface, written for different
+personas, on cards already seen in development. It can expose a clear difference but
+cannot prove a small one, so a tie goes to the simpler workflow. This plan does not
+authorize live calls, a release, spending or access to personal data.
 
 ## Tasks
 
@@ -54,7 +67,7 @@ to personal data.
 | T008 | Define code, writing, filename, and directory conventions | review | Codex, requested by repository owner | `CONTRIBUTING.md`, `docs/writing-guide.md`, `AGENTS.md`, `README.md`, this board | Existing guides updated; no new files. Checks passed across 11 Markdown files: relative links/anchors, headings, fences, and whitespace. Self-reviewed; repository owner to review conventions. |
 | T009 | Improve the solution proposal and delivery plan using research skills | review | Codex, requested by repository owner | Proposal, Level 0 plan, work board, decision log, README | D003 applied; proposal condensed, sources checked, and acceptance tasks linked. Strict Markdown checks and local render review completed; owner review pending. |
 | T010 | Define product acceptance cases and the simplest-solution comparison | review | Codex, requested by repository owner | `docs/level-0.md`, proposal, README, D004 | Seven general cases and four variations defined, with acceptable alternatives, blocking failures, comparison limits, and teach-back checks. Strict Markdown checks pass for all 11 documents; whitespace and acceptance-table checks pass. Self-reviewed, owner review pending. No complete product case evaluation; T005 records the local timeout smoke attempts. |
-| T011 | Check whether owners understand and can use the L0 handoff; under D025 met by simulated owners audited by the repository owner | ready | Claude Code facilitates on the repository owner's behalf; requested by repository owner | Private anonymous session observations outside Git; reviewed summary here | Owner chose AI rehearsal on 2026-11-04; T034 records synthetic observations. On 2026-11-05 Claude Code facilitated one actual session (S01) with the owner as participant: three of five tasks completed, the correction never produced a result, and all five teach-back topics were understood with the page open. The participant is the product designer, not independent; this gate needs further independent adult sessions. See [S01 notes](#t011-actual-adult-session-s01). |
+| T011 | Check whether owners understand and can use the L0 handoff; under D025 met by simulated owners audited by AI under D029 | done | Claude Code facilitates on the repository owner's behalf; requested by repository owner | Private anonymous session observations outside Git; reviewed summary here | Both T039 reviewers rate the v3 simulated run “met with caveats”: 40 of 40 tasks and 8 of 8 corrections. With the page shown 33 of 40 explanations were understood, 2 needed help and 5 were wrong, mostly on cost and backup; from notes alone 11 were understood. This does not support a claim of informed ownership or human comprehension. S01 stays formative. See the [T039 note](#t039-ai-review-of-2026-12-22). |
 | T012 | Replace direct inference with coding-agent wrappers | done | Codex with separate wrapper reviewer, requested by repository owner | `src/`, `tests/`, artifacts organization, README, proposal, Level 0 scope, decisions, agent guidance | OpenCode, Claude Code, and Codex CLI wrappers implemented; direct clients/runner removed. Native help/version and mocked contracts checked. See note for review and remaining live verification. |
 | T013 | Self-audit the pending implementation before commit | done | Codex, requested by repository owner | Source, tests, package/lock files, docs, artifact provenance | Audited all 33 tracked/untracked candidate files against D008; fixed owner-confirmation, stale-question/ID, readiness, and instruction-boundary issues. Independent fix review passed; see note. No commit or live inference. |
 | T014 | Make the fictional pilot repeatable after the cooldown | done | Codex with separate reviewer, requested by repository owner | `src/meta_vibe_coding/pilot.py`, `tests/test_pilot.py`, `.gitignore`, README, this board | Opt-in runner prepared and independently reviewed. Default check sends no inference; serving requires cooldown expiry and a current pricing check. Exclusive claims prevent allowance resets. 101 pytest and ten UI checks pass; T006 acceptance remains incomplete. |
@@ -85,9 +98,16 @@ to personal data.
 
 | T036 | Refresh the next-phase plan from current evidence | done | Codex, requested by repository owner on 2026-11-06 | `docs/work-board.md` | Updated the next-phase sequence above and reconciled T033 status. Checked local links, headings and whitespace; self-review only. No runtime changes or live calls. Next: claim the focused failure-feedback repair. |
 
-| T037 | Report weak updates instead of refusing results; shrink the native contract and prompt; fix counters, failure feedback and session loss | review | Claude Code, requested by repository owner on 2026-11-14 | `src/meta_vibe_coding/` (core, models, contracts, agents, app, prompt, static), `tests/`, README, Level 0 scope, D022, D023, this board and its archive | Implemented after the owner asked for the 2026-11-14 design review to be carried out. 316 Python and 17 UI checks pass with doubles only; no live agent call, so the new prompt and contract 4 are unverified with a model. Self-review only: needs a separate reviewer. See [note](#t037-soft-adoption-smaller-contract-and-failure-feedback). |
+| T037 | Report weak updates instead of refusing results; shrink the native contract and prompt; fix counters, failure feedback and session loss | blocked | Claude Code, requested by repository owner on 2026-11-14 | `src/meta_vibe_coding/` (core, models, contracts, agents, app, prompt, static), `tests/`, README, Level 0 scope, D022, D023, this board and its archive | Both T039 reviewers say not done: the confirmation rules have reproducible holes. The wrapper-only ones wait in T043 for the T041 choice; the shared ones are fixed. See [note](#t037-soft-adoption-smaller-contract-and-failure-feedback). |
 
-| T038 | Prepare two-interface adult sessions for T011 | review | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | Chat interface, folded advice comparison and session kit ready; 329 Python, 21 wrapper UI and 6 chat UI checks pass, plus two live chat calls. Self-review only. Needs the owner's session decisions before T011 can run; see [note](#t038-two-interface-adult-sessions). |
+| T038 | Prepare two-interface adult sessions for T011 | review | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | The simulated runs are done and audited (T011). T039 found chat and simulator defects; all but two are fixed. The fixes need a separate review. See the [T039 note](#t039-ai-review-of-2026-12-22). |
+
+| T039 | Close the open reviews with AI reviewers under D029 and correct contradicting documents | done | Claude Code coordinates; one Claude and one Codex reviewer in separate contexts; requested by repository owner on 2026-12-22 | [Review record](../artifacts/2026-12-22-ai-review-t039.json), README, Level 0 scope, chat and shared code, simulator, tests, this board | Six reviews done and reconciled; T011 closed, defects named for T037 and T038, contradicting documents corrected. See [note](#t039-ai-review-of-2026-12-22). |
+| T040 | Compare the two briefs by what a downstream coding agent does with them | ready | Unassigned; requested by repository owner on 2026-12-22 | New rubric and result in `artifacts/`, a small runner in `scripts/` | Freeze the rubric before any output. Live calls need the owner's authorization. |
+| T041 | Choose the wrapper or the chat for Level 0 | blocked | AI reviewers recommend; repository owner confirms | `docs/decisions.md`, Level 0 scope | Needs T040. T039 is done. |
+| T042 | Build the chosen interface and verify it on the current CLI | blocked | Unassigned | `src/meta_vibe_coding/`, `scripts/`, `tests/`, README | Needs T041. The last live checks name Claude Code 2.1.325; 2.1.355 is installed now. |
+
+| T043 | Repair the wrapper's confirmation and conflict rules | blocked | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). |
 
 Proposed paths are locations for future work, not existing artifacts. Split tasks
 when contributors need independent ownership; do not reserve the whole repository
@@ -654,8 +674,43 @@ button reply quotes only "I don't know.". On 2026-11-23 D028 was implemented; ch
 Python tests, 22 wrapper UI and 7 chat UI checks pass. D026, D027 and D028 are checked with
 doubles only; no simulated run has exercised D027 or D028.
 
-Next action: the owner audits the v3 record as the primary candidate T011 evidence under D025,
-citing the 2026-11-22 v2 record for the one live D026 case and 2026-11-19 for a failed call and
-its recovery. An unfilled [owner audit worksheet](../artifacts/2026-11-22-simulated-owner-sessions-v3-owner-audit-worksheet.json)
-lists each task, each teach-back answer with the AI grade and a proposed rating, the AI caveats,
-and the owner's open decisions; every owner field is empty.
+The v3 record was audited by AI on 2026-12-22 under D029; see T039. The
+[owner audit worksheet](../artifacts/2026-11-22-simulated-owner-sessions-v3-owner-audit-worksheet.json)
+stays unfilled as history.
+
+### T039: AI review of 2026-12-22
+
+One Claude (Opus 5.6) and one Codex (`gpt-6.3-astra`) reviewer each audited the v3 sessions,
+plan 8 and the code behind D022 to D028, from the same prompts and in separate contexts. The
+[review record](../artifacts/2026-12-22-ai-review-t039.json) holds the prompts, every rating and
+quote, and the disagreements. Finding IDs below refer to it: C from Claude, F from Codex.
+
+Decisions the owner worksheet left open, on which both agree: “I don't know” counts as answering
+the question, but 3 of 8 conditions gave nothing else; the invented “I live on my own” does not
+disqualify P4's brief; the v3 record is the primary one.
+
+Fixed on 2026-12-22, each with a test that fails on the earlier code:
+
+- Both pages: refused text stays in the box (C04); a failed browser save no longer brings back an
+  outdated brief (F15); Retry returns after a restart (C10); a request past a limit no longer
+  removes a result that can be saved (C09); a call that never started uses no allowance (C15, F19).
+- Chat: an unanswered question is always in the brief and never in a ready one (F16); a reply too
+  long to keep is a normal failure (C16).
+- Simulator: scoring follows a Retry past other actions (C11), ignores refused ones, and a blank
+  answer no longer reveals the change of mind (C19); records hash the product code and name the CLI
+  version (C20). The archived v3 scores do not change: it had no failed call or refused action.
+
+Open in both interfaces: an answer typed for one question can be sent for the next (F14), and some
+failures still offer a Retry that cannot help (F18).
+
+Open in the wrapper only (T043): “Continue.” or “I don't know.” can change a confirmed fact (C01);
+a correction kept after a failure is ignored once another reply follows (C02); a D028 conflict
+vanishes at the next result (C03) or stands beside two contradictory confirmed facts in a ready
+brief (F07); a quote can match inside a word, so “nonpublic list” supports “public list” (F02);
+citations can be replaced by older or empty ones (C13); a typed “I don't know.” lacks the button's
+protection (F04); and C05 to C08, C12, C14, C17, F09, F11 and F12. The coordinator reproduced C01
+to C03, C13, F02, F04 and F07 again; the others rely on the reviewers' own reproductions.
+
+Checks: 359 Python and 35 UI tests pass. The fixes are self-reviewed only, no live agent ran on
+them, and the review packet lacked some fixtures, so 55 tests could not run for the reviewers.
+Next action: T040, which needs the owner's authorization for at most 24 agent calls.

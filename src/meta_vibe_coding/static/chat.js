@@ -29,7 +29,10 @@ function save() {
   try {
     if (session) localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, lastProvisional}));
     else localStorage.removeItem(STORE);
-  } catch (error) { /* private window or blocked storage */ }
+  } catch (error) {
+    // An older copy would come back on reload as a current result, without the latest input.
+    try { localStorage.removeItem(STORE); } catch (blocked) { /* private window or blocked storage */ }
+  }
 }
 function restore() {
   try {
@@ -38,6 +41,10 @@ function restore() {
     ({session, previous = null, unsent = null, failure = null, lastProvisional = false} = saved);
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: 'Press Retry to send your input again.', retry: true};
+    // These end when whoever runs the app restarts or connects it, which the page cannot see.
+    if (configured && ['server_limit', 'disabled'].includes(failure?.code)) {
+      failure = {...failure, next_action: 'If the app was restarted since then, press Retry.', retry: true};
+    }
   } catch (error) { session = null; }
 }
 function status(text, kind = '') { $('status').textContent = text; $('status').className = kind; }
@@ -127,12 +134,15 @@ function render() {
   $('download').disabled = pending || !brief;
   showExportHint();
 }
+function canSend() {
+  if (pending) return false;
+  if (!unsent) return true;
+  // Sending something else would silently drop the kept input.
+  status('Your last input has not been used yet. Press Retry to send it, or start a new idea.', 'stopped');
+  return false;
+}
 async function send(answer = null, provisional = false, resend = false) {
-  if (!session || pending) return;
-  if (unsent && !resend) {
-    status('Your last input has not been used yet. Press Retry to send it, or start a new idea.', 'stopped');
-    return;
-  }
+  if (!session || pending || (!resend && !canSend())) return;
   const requestId = crypto.randomUUID();
   currentRequest = requestId;
   lastProvisional = provisional;
@@ -189,7 +199,7 @@ $('idea-form').addEventListener('submit', async (event) => {
 $('reply-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const value = $('answer').value.trim();
-  if (!value || !session?.result?.question) return;
+  if (!value || !session?.result?.question || !canSend()) return;
   $('answer').value = '';
   await send(value);
 });
@@ -198,7 +208,8 @@ $('provisional').addEventListener('click', () => send(null, true));
 $('retry').addEventListener('click', () => retry());
 $('correction-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const value = $('correction').value.trim();
-  if (!value) return; $('correction').value = ''; await send(value);
+  if (!value || !canSend()) return;  // Refused text stays in the box.
+  $('correction').value = ''; await send(value);
 });
 $('reset').addEventListener('click', () => {
   if (!confirm('Start a new idea? This clears the current session from the page.')) return;

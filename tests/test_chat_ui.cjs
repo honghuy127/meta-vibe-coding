@@ -73,7 +73,7 @@ async function page(storage = new Map()) {
     }
     throw new Error(`Unexpected path: ${path}`);
   };
-  const localStorage = {getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value),
+  const localStorage = {getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => { if (storage.full) throw new Error('Fictional full storage.'); storage.set(key, value); },
     removeItem: (key) => storage.delete(key)};
   const context = {structuredClone, crypto: webcrypto, fetch, confirm: () => true, Blob, localStorage, setTimeout,
     URL: {createObjectURL: (blob) => { downloads.push(blob); return 'blob:test'; }, revokeObjectURL() {}},
@@ -192,4 +192,39 @@ test('A disabled Download says what unlocks it', async () => {
   await ui.el('retry').fire('click');
   assert.equal(ui.el('download').disabled, false);
   assert.equal(ui.el('export-hint').hidden, true);
+});
+
+test('A refused correction stays in the box', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push(() => { throw new Error('Fictional lost response.'); });
+  await ui.correct('Members only.');
+  assert.equal(ui.el('correction').value, '');
+  await ui.correct('Also free.');
+  assert.equal(ui.el('correction').value, 'Also free.');
+});
+
+test('When storage stops working, a reload does not bring back an outdated result as current', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  assert.equal(ui.storage.size, 1);
+  ui.storage.full = true;
+  ui.replies.push((body) => failed(body));
+  await ui.correct('Members only.');
+  assert.equal(ui.storage.size, 0);
+});
+
+test('After a restart, a reload offers Retry for the input the server limit stopped', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => ({...failed(body), error: {code: 'server_limit', message: 'Fictional limit.', next_action: 'Restart.', retry: false}}));
+  await ui.correct('Members only.');
+  assert.equal(ui.el('retry').hidden, true);
+  const reloaded = await page(ui.storage);
+  await settle();
+  assert.equal(reloaded.el('retry').hidden, false);
+  assert.match(reloaded.el('submitted').textContent, /is kept.*Members only\./);
 });

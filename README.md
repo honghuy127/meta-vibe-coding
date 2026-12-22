@@ -71,8 +71,8 @@ MVC_AGENT=codex MVC_AGENT_MODEL=gpt-6-luna MVC_ENABLE_AGENT=1 .venv/bin/python -
 
 Account access and usage limits still apply; this is not a free-usage guarantee.
 After an update, reload the page and start a new idea to use the current runtime
-contract. Older in-flight clients are not automatically migrated; exported briefs
-still use schema version 1.
+contract. Older in-flight clients are not automatically migrated; wrapper briefs
+still use schema version 1, and chat briefs use `chat-brief-1`.
 
 For an OpenCode free plan, select an exact currently free model from
 `opencode --standalone models` and pin `MVC_AGENT_MODEL`. OpenCode can choose
@@ -147,8 +147,9 @@ it says they do not know (English phrases only); other quotes are context. Quote
 extraction.
 
 Adoption refuses a result only when it would break the state: a wrong revision, no
-usable goal, a dropped confirmed fact or declared unknown, a ready result that asks
-a question, or a provisional result without its open decisions. Malformed responses
+usable goal, a dropped confirmed fact or declared unknown, or a ready result that asks
+a question. A provisional result without open decisions or limitations is kept but
+cannot be saved ([D026](docs/decisions.md#d026-mark-an-incomplete-provisional-result-as-not-ready-to-save-instead-of-refusing-it)). Malformed responses
 (bad keys, duplicate operations, over-long quotes or too many facts) are also
 refused as invalid output. Anything else that
 the owner's words do not support is weakened and reported
@@ -157,12 +158,15 @@ update without matching quotes becomes an assumption. An unsupported change to a
 confirmed fact or a declared unknown keeps the earlier record. After the first
 result, a new key confirmed without the owner's latest substantive reply becomes an
 assumption. A question about a settled, answered or declared-unknown detail is left
-out; if the agent did not list it as an open decision, the wrapper adds it. The Owner View lists each of these
+out; a declared unknown is added to the open decisions if the agent omitted it. The Owner View lists each of these
 under “Check these”, with the advice removed and added since the last result. That
 comparison is by exact text: it shows change and cannot judge lost meaning. Kept
 facts can sit beside advice written for the rejected update, so the list needs
-reading. These rules are checked with doubles only; no live agent has run on
-contract 4. Responses in earlier contracts are rejected, and plans 1–7 cannot run
+reading. Live runs on contract 4 rarely reached these rules, so most are checked with
+doubles only. The [2026-12-22 AI review](artifacts/2026-12-22-ai-review-t039.json)
+reproduced gaps in them: for example, “Continue.” can still change a confirmed fact, and
+a reported conflict can vanish from the next result. They stay open until the interface
+is chosen ([T043](docs/work-board.md#t039-ai-review-of-2026-12-22)). Responses in earlier contracts are rejected, and plans 1–7 cannot run
 on this source. State and export schema remain 1.
 
 Pending runtime state retains one previous assessment for the agent to reconsider.
@@ -188,7 +192,7 @@ These flags constrain model actions; they are not an OS isolation guarantee.
 Installed agent code and operator-managed configuration remain trusted. OpenCode
 can load native plugins/MCP during startup and persist sessions; managed policy can
 override permissions. Claude managed hooks may still run. Review these native
-settings before live or private-data use. This app's in-tab state does not control
+settings before live or private-data use. This app's browser state does not control
 agent/provider retention. Invocation counts and time limits are not dollar caps;
 use the selected agent/provider's spending controls before enabling calls.
 
@@ -352,7 +356,8 @@ are not retained, so those attempts cannot be replayed exactly from this checkou
 The current idea is saved in this browser's local storage, so a reload restores
 it; starting a new idea deletes it. Nothing is stored on the server. A failure says
 the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
-exports. Review the JSON before downloading: referenced owner text is included.
+exports. If the browser stops accepting storage, the saved copy is removed, so a reload
+starts empty. Review the JSON before downloading: referenced owner text is included.
 Provisional briefs retain unresolved decisions and are not ready to implement.
 
 ## Repository guide

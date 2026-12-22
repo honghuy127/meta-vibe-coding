@@ -280,6 +280,7 @@ class CodingAgent:
         if self.lock.locked():
             raise FlowError("busy", "Another agent request is running.")
         started_process = False
+        assessing = False  # False while only the CLI's --help and --version checks have run.
 
         def mark_started():
             nonlocal started_process
@@ -309,6 +310,7 @@ class CodingAgent:
                         if remaining() <= 0:
                             raise TimeoutError()
                         self.calls += 1
+                        assessing = True
                         raw = await run_cli(args, content=content, cwd=cwd, env=env, timeout=remaining(),
                                             on_start=mark_started)
                         mark_started()  # Output means a process ran, whatever runner produced it.
@@ -316,11 +318,14 @@ class CodingAgent:
                         return parsed, Usage(agent=self.agent, agent_version=self.version,
                             elapsed_seconds=time.perf_counter() - started, **metadata)
                 except CliFailure as exc:
-                    mark_started()
+                    if assessing:
+                        mark_started()
                     raise reported_failure(self.agent, exc.stdout) or exc
                 except TimeoutError as exc:
                     raise FlowError("timeout", "The agent timed out and was stopped. Your answers are retained.") from exc
                 except OSError as exc:
+                    if assessing and not started_process:
+                        self.calls -= 1  # The process never started, so the server allowance is not used either.
                     raise FlowError("unavailable", "Cannot start the configured agent.") from exc
                 except (ValidationError, ValueError, KeyError, TypeError, AttributeError, UnicodeError) as exc:
                     log.warning("Agent output rejected: %s", failure_detail(exc))

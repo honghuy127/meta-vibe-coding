@@ -12,7 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .agents import AGENTS, Agent, CodingAgent
 from .core import FlowError, adopt, failure_detail, log, charge, check_allowance, export_brief, prepare
 from .evaluation import baseline_input
-from .models import IDEA_ASSESSMENTS, AdvanceRequest, ChatRequest, ChatSession, ChatTurn, Model, State, Text
+from .models import CHAT_TURNS, IDEA_ASSESSMENTS, AdvanceRequest, ChatRequest, ChatSession, ChatTurn, Model, State, Text
 from .settings import load_limits
 
 
@@ -84,6 +84,9 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             check_allowance(state, limits)
             candidate, usage = await adapter.assess(state, body.provisional)
         except FlowError as exc:
+            if body.answer is None and not exc.charged():
+                # Nothing was added and no agent ran, so a result that can be saved stays current.
+                return reply(body.state, error=exc)
             return reply(charge(state) if exc.charged() else state, error=exc)
         state = charge(state)
         try:
@@ -108,6 +111,9 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             if not body.answer.strip():
                 return JSONResponse({"code": "invalid_input", "error": "Enter an answer or correction.",
                     "failure": FlowError("invalid_input", "Enter an answer or correction.").payload()}, status_code=422)
+            if len(data["conversation"]) >= CHAT_TURNS - 1:  # Leave room for the reply.
+                exc = FlowError("limit", "This conversation has reached its length limit.")
+                return JSONResponse({"code": exc.code, "error": exc.message, "failure": exc.payload()}, status_code=422)
             data["conversation"].append({"role": "owner", "text": body.answer})
         session = ChatSession.model_validate(data)
 
@@ -128,17 +134,29 @@ def create_app(agent: Agent | None = None) -> FastAPI:
         except FlowError as exc:
             if exc.charged():
                 session = session.model_copy(update={"calls_used": session.calls_used + 1})
+            elif body.answer is None:
+                session = body.session  # As for the wrapper: a result that can be saved stays current.
             return reply(session, error=exc)
         except ValueError:
-            return reply(session, error=FlowError("limit", "This idea has used its questions or assessments. Your answers are retained."))
-        if provisional and result.question is not None:
-            # A provisional request ends clarification; the open decisions stay in the result.
-            result = result.model_copy(update={"question": None})
+            return reply(body.session if body.answer is None else session, error=FlowError("limit", "This idea has used its questions or assessments. Your answers are retained."))
+        if result.question is not None:
+            # The brief carries the structured reply only, so an unanswered question must be in it.
+            view = result.developer_view.model_copy(deep=True)
+            if result.question.text not in view.open_questions:
+                view.open_questions.append(result.question.text)
+            if view.disposition == "ready":
+                view.disposition = "provisional"
+            # A provisional request ends clarification; the question stays as an open decision.
+            result = result.model_copy(update={"developer_view": view, "question": None if provisional else result.question})
         text = result.model_dump_json()
-        session = ChatSession.model_validate({**session.model_dump(), "result": result.model_dump(),
-            "calls_used": session.calls_used + 1,
-            "questions_used": min(5, session.questions_used + (result.question is not None)),
-            "conversation": [*session.model_dump()["conversation"], {"role": "assistant", "text": text}]})
+        charged = session.model_copy(update={"calls_used": session.calls_used + 1})
+        try:
+            session = ChatSession.model_validate({**charged.model_dump(), "result": result.model_dump(),
+                "questions_used": min(5, session.questions_used + (result.question is not None)),
+                "conversation": [*session.model_dump()["conversation"], {"role": "assistant", "text": text}]})
+        except ValidationError as exc:
+            log.warning("Chat reply does not fit the session: %s", failure_detail(exc))
+            return reply(charged, usage, FlowError("invalid_output", "The agent's reply was too long to keep. Your answers are retained."))
         return reply(session, usage)
 
     @app.post("/api/export")

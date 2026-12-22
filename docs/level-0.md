@@ -56,14 +56,15 @@ owner's own declaration only when it says they do not know (English phrases only
 Under [D022](decisions.md#d022-weaken-and-report-instead-of-refusing), adoption
 validates against the original state and refuses only what would break it: a wrong
 revision, no usable goal, a dropped confirmed fact or declared unknown, a ready
-result with a question, a provisional result without its open questions and
-limitations, and a malformed native response. Other unsupported
+result with a question, and a malformed native response. A provisional result still
+missing open questions or limitations is kept as `needs_answer` (D026, D027). Other unsupported
 content is weakened and reported in runtime `review`: a confirmed update without
 matching quotes becomes an assumption; an unsupported confirmation, change to a
 confirmed fact or resolution of a declared unknown keeps the earlier record; after
 the first result, a new key confirmed without the latest substantive reply becomes
 an assumption; a question about a settled, answered, declared-unknown or over-limit
-topic is left out, and added to the open decisions if the agent omitted it there. `review` also
+topic is left out, and should be added to the open decisions if the agent omitted it
+there (today only declared unknowns are). `review` also
 lists advice removed and added since the previous result, compared by exact text
 across the assessment lists, risk level and recommendation. This shows change, not
 semantic equivalence, complete extraction, correct corrections or alias detection.
@@ -352,12 +353,13 @@ fixtures do not reopen or repair the historical attempts.
 
 ### Check owner understanding
 
-Under [D025](decisions.md#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner),
-T011 is met by simulated owner sessions that the repository owner audits. Each
+Under [D025](decisions.md#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner)
+and [D029](decisions.md#d029-review-and-audit-with-ai-only), T011 is met by simulated owner
+sessions that separate AI reviewers audit. Each
 simulated participant is a separate agent with a non-expert persona. It sees only the
 text the real page displays, uses only the page's controls, and answers the five
 teach-back topics below first from its own notes with the page hidden, then with the
-page shown. The repository owner checks task completion, help requests, first answers
+page shown. The AI reviewers check task completion, help requests, first answers
 and confident misunderstandings against the session record before T011 is marked
 done. This evidence shows whether a capable agent reading as a non-expert can use and
 explain the handoff. It does not measure real people's understanding, so no document
