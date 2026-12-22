@@ -12,11 +12,11 @@ OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
 time, corrects anything, and saves a JSON brief for a developer. Agent execution is disabled by
-default. Level 0 is not accepted yet, and no real person's understanding has been measured. All acceptance
-cases with a simulated operator now pass with both AI reviewers, and four simulated owners completed the
-whole task on new ideas. The reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions)
-on recovery after a failure and on owner understanding, so the verdict is still not ready. The recovery defects are fixed,
-but only their author has checked the fixes.
+default. The repository owner accepted Level 0 on 2026-12-23 with known limits
+([D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)): no real person has tested
+it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions) on whether simulated
+owners understood enough, and only their author has checked the last code fixes. All acceptance cases with a
+simulated operator pass with both AI reviewers. Work on Level 1, a brief that a coding agent can build from, has started.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the

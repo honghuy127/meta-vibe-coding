@@ -33,7 +33,9 @@ in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - Follow the [code conventions](CONTRIBUTING.md#code-conventions) and
   [filename and directory conventions](CONTRIBUTING.md#filenames-and-directories).
-- Target Level 0 unless a human has approved and recorded a scope change.
+- Keep Level 0 working and target the Level 1 scope approved in
+  [D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1). Anything beyond it
+  needs a scope change that a human has approved and recorded.
 - Do not confuse a multi-contributor workflow with a multi-agent product design.
 - Use the smallest solution that satisfies the task. Do not add a framework,
   provider, dependency, database, or automation without a concrete need.

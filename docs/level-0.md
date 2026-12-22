@@ -1,6 +1,7 @@
 # Level 0: Intent Interpreter
 
-Status: working product scope, aligned with the
+Status: accepted by the repository owner on 2026-12-23 with the limits in
+[D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1). Aligned with the
 [Level 0 proposal](meta-vibe-coding-proposal.md#level-0-intent-interpreter).
 Acceptance criteria below make that scope reviewable; they are not evaluation
 results. Changes to the milestone belong in the [decision log](decisions.md).

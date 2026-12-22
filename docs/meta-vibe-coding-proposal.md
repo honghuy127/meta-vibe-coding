@@ -7,8 +7,8 @@ We can reuse good ideas, existing products, and open-source components wherever
 that gives the owner a better result. The scope is general vibe coding across
 websites, applications, games, utilities, and automations.
 
-This is an internal product proposal, updated on 2026-11-02. A Level 0 prototype
-exists; product acceptance and adult owner validation remain incomplete. The
+This is an internal product proposal, updated on 2026-12-23. The Level 0 prototype
+is accepted with known limits; no real person has tested it. The
 [README](../README.md) records current capabilities and the [Level 0 scope](level-0.md)
 defines the first milestone's acceptance criteria. Later lifecycle capabilities
 remain conditional on what we learn from real use.
@@ -123,8 +123,8 @@ The detailed contract belongs in [Level 0 scope](level-0.md#required-behavior).
 
 ## Level 1: a brief that a coding agent can build from
 
-Status: proposed on 2026-12-23, not approved. Level 0 remains the scope until the
-repository owner accepts it and approves this.
+Status: approved by the repository owner on 2026-12-23
+([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)), together with accepting Level 0.
 
 The owner takes the saved brief to a coding agent, and the agent can start without
 inventing a decision that matters to the owner. This product still does not write

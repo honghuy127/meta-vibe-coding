@@ -693,6 +693,23 @@ no model-quality result or actual live UI flow.
   prompt gained the rules for `confirmed` and “Proposed:”, so it is no longer the one compared in
   plans 7 and 8.
 
+## D031: Accept Level 0 with known limits and start Level 1
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: all acceptance cases with a simulated operator pass with both AI reviewers (T046). The
+  condition set for T047, that neither reviewer finds a blocking defect in the code, was not met:
+  Codex found one or two in each of three checks. All need the app to be updated while a page or idea of
+  an earlier, unreleased development version is still in the browser. They are fixed, but only the author
+  of the fixes has checked the last ones. The owner knew this when deciding.
+- Choice: accept Level 0 without a fourth check, and approve the
+  [Level 1 scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from): the
+  saved brief lets a coding agent start without inventing a decision that matters to the owner. The first
+  step is the T048 measurement, one run of at most 12 calls.
+- Consequences: Level 0 behavior in [Level 0](level-0.md) stays required while Level 1 is built. The
+  accepted limits are the reviewers' disagreement on owner understanding (T046), no evidence from real
+  people, and Ctrl+C on a real server not tried. This approves no push, release, deployment or further
+  live calls.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |
