@@ -98,8 +98,8 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                 raise blocked
             answer, usage = await adapter.chat(chat_input(session, provisional, calls_left), session.started_at)
         except FlowError as exc:
-            if body.answer is None:
-                session = body.session  # The owner added nothing, so a result that can be saved stays current.
+            if body.answer is None or exc.code == "too_long":
+                session = body.session  # Nothing was added, so a result that can be saved stays current.
             return respond(session.model_copy(update={"calls_used": session.calls_used + exc.charged()}), error=exc)
         answer = check_reply(answer, session, provisional)
         charged = session.model_copy(update={"calls_used": session.calls_used + 1})

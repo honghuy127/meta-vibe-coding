@@ -12,11 +12,11 @@ OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
 time, corrects anything, and saves a JSON brief for a developer. Agent execution is disabled by
-default. Level 0 is not accepted yet, and no real person's understanding has been measured. In the latest run of the
-[acceptance cases](artifacts/2026-12-22-acceptance-cases-v10.json), with a simulated operator, 9 of 10 results
-pass with both AI reviewers. Level 0 is [not ready](docs/work-board.md#t045-second-run-of-the-acceptance-cases):
-one case fails, and no simulated owner has done the whole task on this version. The defects found are
-fixed, but the last prompt change has not run with an agent.
+default. Level 0 is not accepted yet, and no real person's understanding has been measured. All acceptance
+cases with a simulated operator now pass with both AI reviewers, and four simulated owners completed the
+whole task on new ideas. The reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions)
+on recovery after a failure and on owner understanding, so the verdict is still not ready. The recovery defects are fixed,
+but only their author has checked the fixes.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the
@@ -209,7 +209,8 @@ browser refuses to save, the page says at once that a reload would lose the idea
 whether the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
 exports. If the browser stops accepting storage, the saved copy is removed, so a reload
 starts empty. Review the JSON before downloading: it includes all of your messages.
-A brief saved after an input that could not be assessed holds that input under `not_assessed`.
+Input that the agent never saw, for example because it was too long, stays on the page and under
+`not_assessed` in every later brief for that idea.
 Provisional briefs retain unresolved decisions and are not ready to implement.
 
 ## Repository guide

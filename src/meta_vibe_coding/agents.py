@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from .contracts import ChatReply, native_schema
 from .core import FlowError, failure_detail, log
 from .models import Usage
-from .process import CliFailure, run_cli
+from .process import CliFailure, run_cli, still_running
 from .settings import Limits, load_limits
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text()
@@ -258,12 +258,16 @@ class CodingAgent:
             raise FlowError("disabled", "The coding agent is not connected. Configure it before exploring an idea.")
         if self.lock.locked():
             raise FlowError("busy", "Another agent request is running.")
-        started_process = False
+        started_process = survivor = False
         assessing = False  # False while only the CLI's --help and --version checks have run.
 
         def mark_started():
             nonlocal started_process
             started_process = True
+
+        def mark_survivor():
+            nonlocal survivor
+            survivor = True
         try:
             async with self.lock:
                 started = time.perf_counter()
@@ -291,7 +295,7 @@ class CodingAgent:
                         self.calls += 1
                         assessing = True
                         raw = await run_cli(args, content=content, cwd=cwd, env=env, timeout=remaining(),
-                                            on_start=mark_started)
+                                            on_start=mark_started, on_survivor=mark_survivor)
                         mark_started()  # Output means a process ran, whatever runner produced it.
                         parsed, metadata = parse(raw)
                         return parsed, Usage(agent=self.agent, agent_version=self.version,
@@ -313,5 +317,6 @@ class CodingAgent:
                     raise FlowError("invalid_output", "The agent returned invalid or incomplete structured data. Your answers are retained.") from exc
         except FlowError as exc:
             # Only a started agent process costs the idea one of its assessments.
-            exc.invoked = started_process
-            raise
+            failed = still_running() if survivor else exc  # A complete but unusable reply says nothing about it.
+            failed.invoked = started_process
+            raise failed

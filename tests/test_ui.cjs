@@ -424,11 +424,11 @@ test('Input that arrives after the idea limit does not lock the last brief', asy
       await settle();
       assert.equal(shown.el('download').disabled, false);
       assert.match(shown.el('submitted').textContent, /was not used.*Members only/);
-      assert.equal(shown.el('disposition').textContent, 'provisional · without your last input');
+      assert.equal(shown.el('disposition').textContent, 'provisional · without all of your input');
       assert.equal(shown.el('retry').hidden, true);
       await shown.el('download').fire('click');
       const brief = JSON.parse(await shown.downloads.at(-1).text());
-      assert.equal(brief.not_assessed.text, 'Members only.');
+      assert.deepEqual(brief.not_assessed.texts, ['Members only.']);
       assert.equal(brief.developer_view.disposition, 'provisional', 'A result that ignores the last input is not ready');
       assert.doesNotMatch(JSON.stringify([brief.owner_messages, brief.developer_view]), /Members only/);
       const sent = shown.calls.length;
@@ -536,19 +536,54 @@ test('Ideas saved without a revision are protected from another tab too', async 
   assert.equal(restored.storage.size, 0, 'New idea deletes it');
 });
 
-test('An entry refused as too large leaves room for a shorter one', async () => {
+const tooLong = (body) => ({...failed(body), session: body.session, error: {code: 'too_long', message: 'Too long.', next_action: 'Send a shorter entry.', retry: false}});
+
+test('An entry refused as too large leaves room for a shorter one and stays in every later brief', async () => {
   const ui = await page();
-  ui.replies.push((body) => answered(body, result(null)));
+  ui.replies.push((body) => answered(body, result(null, 'ready')));
   await ui.start('Fictional idea');
-  ui.replies.push((body) => ({...failed(body), error: {code: 'too_long', message: 'Too long.', next_action: 'Send a shorter entry.', retry: false}}));
+  ui.replies.push(tooLong);
   await ui.correct('A long entry.');
-  assert.match(ui.el('disposition').textContent, /without your last input/);
-  assert.equal(ui.el('download').disabled, false);
-  ui.replies.push((body) => answered(body, result(null)));
-  await ui.correct('Short.');
-  assert.doesNotMatch(JSON.stringify(ui.sent()), /A long entry/);
-  assert.equal(ui.el('disposition').textContent, 'provisional');
-  assert.doesNotMatch(ui.el('brief').textContent, /not_assessed/);
+  ui.replies.push((body) => ({...failed(body), session: body.session}));
+  await ui.el('retry').fire('click');  // Hidden, but any other failing request does the same.
+  ui.replies.push((body) => answered(body, result(null, 'ready')));
+  for (const step of [async () => {}, () => ui.correct('Short.')]) {
+    await step();
+    assert.doesNotMatch(JSON.stringify(ui.sent()), /A long entry/);
+    for (const shown of [ui, await page(ui.storage)]) {
+      assert.equal(shown.el('disposition').textContent, 'provisional · without all of your input');
+      assert.match(shown.el('submitted').textContent, /was not used.*A long entry/);
+      const brief = JSON.parse(shown.el('brief').textContent);
+      assert.deepEqual(brief.not_assessed.texts, ['A long entry.']);
+      assert.equal(brief.developer_view.disposition, 'provisional');
+    }
+  }
+  await ui.el('reset').fire('click');
+  ui.replies.push((body) => answered(body, result(null, 'ready')));
+  await ui.start('Second idea');
+  assert.equal(ui.el('disposition').textContent, 'ready', 'Another idea starts clean');
+  assert.equal(ui.el('submitted').hidden, true);
+});
+
+test('An entry refused as too large does not take earlier input with it', async () => {
+  for (const withResult of [true, false]) {
+    const ui = await page();
+    if (withResult) ui.replies.push((body) => answered(body, result(null)));
+    ui.replies.push((body) => failed(body));
+    await ui.start('Fictional idea');
+    if (withResult) await ui.correct('Members only.');
+    ui.replies.push(tooLong);
+    await ui.correct('A long entry.');
+    assert.equal(ui.el('retry').hidden, false);
+    assert.match(ui.el('status').textContent, /shorter entry\. Or press Retry to go on without it/);
+    assert.match(ui.el('submitted').textContent, withResult ? /is kept.*Members only.*not used.*A long entry/ : /^This input was not used.*A long entry/);
+    ui.replies.push((body) => answered(body, result(null)));
+    if (withResult) await ui.el('retry').fire('click'); else await ui.correct('Short.');
+    const sent = JSON.stringify(ui.sent());
+    assert.match(sent, withResult ? /Members only/ : /Short/);
+    assert.doesNotMatch(sent, /A long entry/);
+    assert.equal(ui.el('download').disabled, false);
+  }
 });
 
 test('A request refused at the limit also returns earlier input that has no result yet', async () => {
@@ -561,7 +596,7 @@ test('A request refused at the limit also returns earlier input that has no resu
     failure: {code: 'limit', message: 'Length limit.', next_action: 'Start a new idea.', retry: false}}, false));
   await ui.correct('Add photos.');
   assert.equal(ui.el('download').disabled, false);
-  assert.equal(JSON.parse(ui.el('brief').textContent).not_assessed.text, 'Members only.\nAdd photos.');
+  assert.deepEqual(JSON.parse(ui.el('brief').textContent).not_assessed.texts, ['Members only.', 'Add photos.']);
 });
 
 test('An idea started without an agent call left survives the restart the page asks for', async () => {

@@ -108,6 +108,8 @@ def run_case(case: dict, app, operator, owner, record: dict) -> dict:
             page = act('correct', variation['text'])
             if len(driver.calls) == before:
                 record['variation'] = {'id': variation['id'], 'not_run': 'The page did not send it: ' + page.split('Status: ')[-1].splitlines()[0]}
+            elif steps[-1]['status'] != 'finished':
+                record['variation'] = {'id': variation['id'], 'not_assessed': page.split('Status: ')[-1].splitlines()[0]}
             else:
                 settle(page, 1)
                 record['variation'] = {'id': variation['id'], 'delivered_as': 'a correction after the base result'}

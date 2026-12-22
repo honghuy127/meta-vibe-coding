@@ -7,6 +7,7 @@ import sys
 import time
 import tomllib
 
+import anyio
 import pytest
 from fastapi.testclient import TestClient
 
@@ -124,7 +125,7 @@ def test_an_oversized_conversation_stops_before_any_process_and_keeps_the_reply(
     assert body["error"]["code"] == "too_long" and body["error"]["retry"] is False
     assert "shorter entry" in body["error"]["next_action"], "The idea is not over"
     assert body["session"]["calls_used"] == wrapper.calls == 0, "No process started, so no assessment is used"
-    assert body["session"]["conversation"][-1]["text"] == "Only coworkers should see records."
+    assert body["session"] == session.model_dump(), "An entry that can never be sent must not block the next one"
 
 
 @pytest.mark.parametrize("agent", ["opencode", "claude", "codex"])
@@ -337,6 +338,56 @@ def test_an_agent_that_cannot_be_stopped_is_reported_and_not_waited_for(monkeypa
         return time.perf_counter() - started
     assert asyncio.run(check()) < 0.9
     assert "could not be stopped" in caplog.text
+
+
+@pytest.mark.parametrize("usable", [True, False])
+def test_an_unusable_reply_does_not_hide_that_a_process_may_still_run(configured, monkeypatch, usable):
+    async def runner(args, on_start=None, on_survivor=None, **kwargs):
+        if on_start is None:
+            return help_text()
+        on_start()
+        on_survivor()
+        return output("codex") if usable else b"not JSON"
+    monkeypatch.setenv("MVC_AGENT", "codex")
+    monkeypatch.setattr(module, "run_cli", runner)
+    if usable:
+        assert ask(module.CodingAgent())  # A complete result stands.
+        return
+    with pytest.raises(FlowError) as failed:
+        ask(module.CodingAgent())
+    assert failed.value.code == "still_running" and failed.value.invoked and not failed.value.payload()["stopped"]
+
+
+def test_a_request_cancelled_with_the_server_stops_the_agent_and_its_children(tmp_path):
+    child = "import time; time.sleep(3)"
+    script = (f"import os, subprocess, sys, time; subprocess.Popen([sys.executable, '-c', '{child}']); "
+              "open('group', 'w').write(str(os.getpgrp())); time.sleep(3)")
+
+    async def check():
+        with anyio.CancelScope() as scope:  # As the server does: every later await in it is cancelled too.
+            asyncio.get_running_loop().call_later(0.5, scope.cancel)
+            await process.run_cli([sys.executable, "-c", script], content="", cwd=str(tmp_path),
+                env={"PATH": os.defpath}, timeout=5)
+        await asyncio.sleep(0.2)
+    asyncio.run(check())
+    with pytest.raises(ProcessLookupError):
+        os.killpg(int((tmp_path / "group").read_text()), 9)
+
+
+def test_a_child_with_its_own_output_is_reported_when_it_survives(monkeypatch, tmp_path):
+    real = os.killpg
+
+    def refuse(pid, signal):
+        raise PermissionError(1, "Operation not permitted")
+    monkeypatch.setattr(process.os, "killpg", refuse)
+    monkeypatch.setattr(process, "STOP_SECONDS", 0.2)
+    script = ("import os, subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'], "
+              "stdin=-3, stdout=-3, stderr=-3); print(os.getpgrp())")
+    survivors = []
+    raw = asyncio.run(process.run_cli([sys.executable, "-c", script], content="", cwd=str(tmp_path),
+        env={"PATH": os.defpath}, timeout=5, on_survivor=lambda: survivors.append(True)))
+    real(int(raw), 9)
+    assert survivors == [True]
 
 
 @pytest.mark.parametrize("refused", [True, False])

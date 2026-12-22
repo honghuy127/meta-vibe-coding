@@ -111,6 +111,17 @@ def test_a_variation_the_page_did_not_send_is_not_recorded_as_delivered():
     assert 'reached its limit' in record['variation']['not_run'] and 'after_variation' not in record
 
 
+def test_a_variation_the_server_refused_is_not_recorded_as_delivered():
+    class Refuses(Product):
+        async def chat(self, conversation_input, started_at):
+            if cases.CASES['C01']['variation']['text'] in conversation_input:
+                raise FlowError('too_long', 'Scripted refusal.')
+            return await super().chat(conversation_input, started_at)
+    record = run('C01', Refuses(1), Chooses(([0], False)))
+    assert record['base']['can_save'] and 'after_variation' not in record
+    assert 'Scripted refusal' in record['variation']['not_assessed'] and 'delivered_as' not in record['variation']
+
+
 def test_the_owner_is_reminded_of_every_answer_that_was_sent():
     seen = []
 
