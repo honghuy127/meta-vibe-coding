@@ -122,15 +122,17 @@ before the CLI starts and uses no assessment.
 
 The brief lists what the owner told the agent as `confirmed` statements, each with the owner's
 words. The app checks that every quote appears in one owner message as whole words, ignoring case
-and spacing. A statement without such a quote moves to the assumptions and says so. “I do not
-know” confirms nothing, an unanswered question is always among the open questions, and a result is
-never `ready` while a question is open or nothing is confirmed. **The check proves that the words
+and spacing. A statement without such a quote moves to the assumptions and says so. A message that
+only says “I do not know” confirms nothing. The latest question stays among the open questions
+until the owner sends something else, and a result is not `ready` while that question is
+unanswered or nothing is confirmed. Other words may or may not answer it; the agent judges that. **The check proves that the words
 exist. It cannot tell whether they support the statement or whether a later message replaced
 them**, which is why the page shows the words beside each statement.
 
 The app stops the process group at the deadline and never resumes another session, retries by
 itself, or switches agents. Five questions and seven assessments are allowed per idea; only a
-request that started an agent process counts ([D023](docs/decisions.md#d023-keep-the-session-in-the-browser-and-count-only-started-calls)).
+request that started an agent process counts. The last available call asks for a provisional result,
+because a question could no longer be answered ([D023](docs/decisions.md#d023-keep-the-session-in-the-browser-and-count-only-started-calls)).
 Retry is offered only while an allowance is left. Internal model calls and retries are separate
 and may not be reported; unknown token usage or cost stays unknown.
 
@@ -196,7 +198,8 @@ SHAs identify the design baseline; the prior uncommitted implementation snapshot
 are not retained, so those attempts cannot be replayed exactly from this checkout.
 
 The current idea is saved in this browser's local storage, so a reload restores
-it; starting a new idea deletes it. Nothing is stored on the server. A failure says
+it; starting a new idea deletes it. One idea is saved at a time: if another tab starts a new one, or the
+browser refuses to save, the page says that a reload would lose the idea. Nothing is stored on the server. A failure says
 the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
 exports. If the browser stops accepting storage, the saved copy is removed, so a reload
 starts empty. Review the JSON before downloading: it includes all of your messages.

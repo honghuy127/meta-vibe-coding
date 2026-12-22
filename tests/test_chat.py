@@ -11,7 +11,7 @@ from meta_vibe_coding import agents as module
 from meta_vibe_coding.app import create_app
 from meta_vibe_coding.contracts import ChatReply, native_schema
 from meta_vibe_coding.core import FlowError, check_reply, failure_detail, said_by_owner
-from meta_vibe_coding.models import ChatTurn, Model, Usage
+from meta_vibe_coding.models import ChatSession, ChatTurn, Model, Usage
 
 
 def reply(question=True, disposition="needs_answer", confirmed=()):
@@ -144,7 +144,7 @@ def test_the_agent_gets_the_prompt_as_policy_and_the_schema_with_its_bounds(monk
 
 @pytest.mark.parametrize("provisional", [False, True])
 def test_an_unanswered_question_is_in_the_brief_and_never_ready(provisional):
-    asked = reply(disposition="ready")
+    asked = reply(disposition="ready", confirmed=[("A timer.", "timer")])
     asked.developer_view.open_questions.clear()
     with TestClient(create_app(ChatDouble(asked))) as client:
         result = client.post("/api/chat", json={"session": start(client), "request_id": "r1",
@@ -191,7 +191,8 @@ OWNER = ["I coach a running group. We’ll meet weekly.", "Yes", "Actually, only
 @pytest.mark.parametrize("quote,found", [
     ("only members should see the place", True), ("ONLY members\nshould  see the place.", True), ("We'll meet weekly", True),
     ("yes", True), ("members should see the meeting place", False), ("run", False), ("eat weekly", False),
-    ("a running group. We’ll meet weekly. Yes", False), ("I do not know.", False), (" . ", False)])
+    ("a running group. We’ll meet weekly. Yes", False), ("I do not know.", False), (" . ", False),
+    ("do not know", False), ("I don\u2019t know\u2026", False), ("\u201cI do not know yet?\u201d", False)])
 def test_a_quote_counts_only_as_whole_words_from_one_owner_message(quote, found):
     assert said_by_owner(quote, OWNER) is found
 
@@ -203,7 +204,7 @@ def test_a_confirmed_statement_without_the_owners_words_becomes_an_assumption():
         session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
     view = session["result"]["developer_view"]
     assert view["confirmed"] == [{"statement": "It is a desk timer.", "quote": "fictional desk timer"}]
-    assert view["assumptions"] == ["It must work offline. (Not confirmed: the agent did not quote your words for this.)"]
+    assert view["assumptions"] == ["It must work offline. (Not confirmed: the app could not find this in your own words.)"]
     # The agent reads the checked version back, not its own claim.
     assert json.loads(session["conversation"][-1]["text"])["developer_view"] == view
 
@@ -220,7 +221,8 @@ def test_the_agents_own_words_do_not_confirm_anything():
 @pytest.mark.parametrize("confirmed,expected", [([("It is a timer.", "timer")], "ready"), ([], "provisional"),
                                                 ([("It is a timer.", "clock")], "provisional")])
 def test_a_ready_brief_needs_something_the_owner_confirmed(confirmed, expected):
-    checked = check_reply(reply(question=False, disposition="ready", confirmed=confirmed), ["A desk timer."], False)
+    checked = check_reply(reply(question=False, disposition="ready", confirmed=confirmed),
+                          ChatSession(conversation=[ChatTurn(role="owner", text="A desk timer.")]), False)
     assert checked.developer_view.disposition == expected
 
 
@@ -290,3 +292,66 @@ def test_operator_failure_detail_names_fields_but_never_values():
     with pytest.raises(ValueError) as error:
         ChatTurn(role="system", text="private-fictional-text")
     assert "role" in failure_detail(error.value) and "private-fictional-text" not in failure_detail(error.value)
+
+
+@pytest.mark.parametrize("quote,message", [("\u58f2\u4e0a\u3092\u8a08\u7b97", "\u6bce\u6708\u306e\u58f2\u4e0a\u3092\u8a08\u7b97\u3057\u305f\u3044\u3002"),
+                                           ("caf\u00e9 list", "A cafe\u0301 list."), ("kh\u00f4ng ai kh\u00e1c", "Ch\u1ec9 t\u00f4i, kh\u00f4ng ai kh\u00e1c.")])
+def test_quotes_work_without_spaces_and_with_any_accent_encoding(quote, message):
+    assert said_by_owner(quote, [message])
+
+
+@pytest.mark.parametrize("answer,open_now", [(None, True), ("I do not know.", True), ("On my phone.", False)])
+def test_a_question_left_unanswered_stays_open_in_the_next_reply(answer, open_now):
+    after = reply(question=False, disposition="ready", confirmed=[("A timer.", "timer")])
+    after.developer_view.open_questions.clear()
+    with TestClient(create_app(ChatDouble(reply(), after))) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
+        view = client.post("/api/chat", json={"session": session, "request_id": "r2", "answer": answer,
+            "provisional": answer is None}).json()["session"]["result"]["developer_view"]
+    assert view["open_questions"] == (["Where will you use it?"] if open_now else [])
+    assert view["disposition"] == ("provisional" if open_now else "ready")
+
+
+@pytest.mark.parametrize("failure", [FlowError("timeout", "Scripted timeout."), "too long"])
+def test_a_charged_failure_without_new_input_keeps_the_result_that_can_be_saved(failure):
+    if failure == "too long":
+        failure = reply(question=False)
+        failure.developer_view.requirements.extend(["x" * 7000] * 5)
+    with TestClient(create_app(ChatDouble(reply(disposition="provisional"), failure))) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
+        body = client.post("/api/chat", json={"session": session, "request_id": "r2", "provisional": True}).json()
+    assert body["error"] and body["session"] == {**session, "calls_used": 2}
+
+
+@pytest.mark.parametrize("calls_used,server_left,forced,told", [(0, 1, True, 1), (6, None, True, 1), (0, 3, False, 3), (2, 9, False, 5)])
+def test_the_last_call_asks_for_a_result_instead_of_a_question(calls_used, server_left, forced, told):
+    double = ChatDouble(reply())
+    double.calls_left = server_left
+    with TestClient(create_app(double)) as client:
+        session = {**start(client), "calls_used": calls_used}
+        result = client.post("/api/chat", json={"session": session, "request_id": "r1"}).json()["session"]["result"]
+    assert double.inputs[0]["request_provisional"] is forced and (result["question"] is None) is forced
+    assert double.inputs[0]["remaining_calls_including_this_one"] == told
+
+
+def test_a_saved_conversation_that_is_not_a_reply_does_not_break_the_request():
+    with TestClient(create_app(ChatDouble(reply(question=False)))) as client:
+        session = start(client)
+        session["conversation"].append({"role": "assistant", "text": "Not JSON."})
+        body = client.post("/api/chat", json={"session": session, "request_id": "r1", "answer": "I do not know."})
+    assert body.status_code == 200 and body.json()["error"] is None
+
+
+def test_a_long_unconfirmed_statement_still_fits_the_reply_schema():
+    long = reply(question=False, confirmed=[("x" * 8000, "never said")])
+    checked = check_reply(long, ChatSession(conversation=[ChatTurn(role="owner", text="A timer.")]), False)
+    ChatReply.model_validate(checked.model_dump())
+
+
+def test_an_unexpected_field_name_is_not_written_to_the_log():
+    data = reply(confirmed=[("A timer.", "timer")]).model_dump()
+    data["developer_view"]["confirmed"][0]["private fictional sentence"] = 1
+    with pytest.raises(ValueError) as error:
+        ChatReply.model_validate(data)
+    detail = failure_detail(error.value)
+    assert "developer_view.confirmed.0.(unexpected field)" in detail and "private" not in detail

@@ -301,6 +301,8 @@ class CodingAgent:
                         mark_started()
                     raise reported_failure(self.agent, exc.stdout) or exc
                 except TimeoutError as exc:
+                    if assessing and not started_process:
+                        self.calls -= 1  # As below: nothing started before the deadline.
                     raise FlowError("timeout", "The agent timed out and was stopped. Your answers are retained.") from exc
                 except OSError as exc:
                     if assessing and not started_process:

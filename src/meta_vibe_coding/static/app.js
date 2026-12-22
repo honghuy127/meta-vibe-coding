@@ -17,6 +17,7 @@ let unsent = null;
 let failure = null;
 let lastProvisional = false;
 let shownQuestion = null;
+let storedIdea = null;  // started_at of the idea this page last put in, or read from, the browser's storage.
 
 async function api(path, data) {
   const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
@@ -28,26 +29,45 @@ async function api(path, data) {
   }
   return result;
 }
+function unsaved(reason) {
+  $('unsaved').textContent = reason ? `${reason} A reload would lose this idea. Download a brief to keep it.` : '';
+  $('unsaved').hidden = !reason;
+}
 function save() {
+  let stored = null;
   try {
-    if (session) localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, lastProvisional}));
-    else localStorage.removeItem(STORE);
+    stored = JSON.parse(localStorage.getItem(STORE) || 'null')?.session?.started_at ?? null;
+    const ours = storedIdea !== null && stored === storedIdea;
+    if (!session) {
+      if (ours) localStorage.removeItem(STORE);  // Another tab's idea is not this page's to delete.
+      storedIdea = null;
+      unsaved('');
+    } else if (storedIdea === session.started_at && !ours) {
+      // Writing now would bring back an idea deleted in another tab, or replace a newer one.
+      unsaved('Another tab started a new idea, so this one is no longer saved in this browser.');
+    } else {
+      localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, lastProvisional}));
+      storedIdea = session.started_at;
+      unsaved('');
+    }
   } catch (error) {
     // An older copy would come back on reload as a current result, without the latest input.
-    try { localStorage.removeItem(STORE); } catch (blocked) { /* private window or blocked storage */ }
+    if (stored === storedIdea) try { localStorage.removeItem(STORE); } catch (blocked) { /* private window or blocked storage */ }
+    storedIdea = null;
+    unsaved(session ? 'This browser did not save the latest step.' : '');
   }
 }
 function restore() {
   try {
-    for (const key of OLD_STORES) localStorage.removeItem(key);
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!saved?.session) return;
     ({session, previous = null, unsent = null, failure = null, lastProvisional = false} = saved);
+    storedIdea = session.started_at;
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: 'Press Retry to send your input again.', retry: true};
-    // These end when whoever runs the app restarts or connects it, which the page cannot see.
-    if (configured && ['server_limit', 'disabled'].includes(failure?.code)) {
-      failure = {...failure, next_action: 'If the app was restarted since then, press Retry.', retry: true};
+    // These end when whoever runs the app connects the agent or restarts the server.
+    if (configured && serverCallsLeft !== 0 && ['server_limit', 'disabled'].includes(failure?.code)) {
+      failure = {...failure, next_action: 'The app can take requests again. Press Retry.', retry: true};
     }
   } catch (error) { session = null; }
 }
@@ -62,12 +82,16 @@ function section(title, items) {
 function showQuestion(question) {
   // A draft written for one question must not be sent as the answer to the next.
   const draft = $('answer').value.trim();
-  if (question.text !== shownQuestion) {
+  // Two questions can share their words and differ only in what they decide.
+  const asked = question ? JSON.stringify([question.text, question.decision]) : null;
+  if (asked !== shownQuestion) {
     $('draft').hidden = !draft;
-    $('draft').textContent = draft ? `Not sent, because the question changed. You had typed: “${draft}”` : '';
+    $('draft').textContent = draft ? `Your answer was not sent, because the question changed. You had typed: “${draft}”` : '';
     $('answer').value = '';
-    shownQuestion = question.text;
+    shownQuestion = asked;
   }
+  $('clarification').hidden = !question;
+  if (!question) return;
   $('question').textContent = question.text;
   $('why').textContent = `Why this matters: ${question.decision}`;
 }
@@ -76,7 +100,7 @@ function ownerMessages() {
   return session.conversation.flatMap((turn, index) => {
     if (turn.role !== 'owner') return [];
     const before = session.conversation[index - 1];
-    const asked = before?.role === 'assistant' ? JSON.parse(before.text).question?.text ?? null : null;
+    const asked = before?.role === 'assistant' ? JSON.parse(before.text).question ?? null : null;
     return [{question_shown: asked, text: turn.text}];
   });
 }
@@ -90,8 +114,9 @@ function setPending(value) {
 function showExportHint() {
   // A disabled Download button says nothing by itself; say what unlocks it.
   let text = '';
-  if (!pending && !brief && !$('result').hidden) {
+  if (session && !pending && !brief && !$('result').hidden) {
     if ($('disposition').textContent.startsWith('Outdated')) text = 'Saving a brief is off until your latest input has a result.';
+    else if (serverCallsLeft === 0 || session.calls_used >= ideaLimit) text = 'No brief can be saved: this result still needs an answer, and no agent call is left.';
     // Answering can bring another question, so the reliable way to a brief comes first.
     else if (!$('provisional').hidden) text = $('clarification').hidden ? 'To save a brief, press “Show a provisional result”.'
       : 'To save a brief now, press “Show a provisional result”. Answering the question may lead to another question first.';
@@ -143,10 +168,7 @@ function render() {
     section('Assumptions, not confirmed by you', view.assumptions);
     section('Open decisions', view.open_questions);
     section('What a solution should satisfy', view.acceptance_criteria);
-    if (current && result.question) {
-      $('clarification').hidden = false;
-      showQuestion(result.question);
-    }
+    if (current) showQuestion(result.question);
     $('provisional').hidden = !current || (!result.question && view.disposition !== 'needs_answer');
     if (current && view.disposition !== 'needs_answer') {
       // The brief is the current structured reply and the owner's own messages, nothing else.
@@ -250,6 +272,7 @@ $('download').addEventListener('click', () => {
   const link = document.createElement('a'); link.href = url; link.download = 'engineering-brief.json'; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+try { for (const key of OLD_STORES) localStorage.removeItem(key); } catch (error) { /* blocked storage holds nothing */ }
 fetch('/api/config').then((r) => { if (!r.ok) throw new Error('Backend unavailable'); return r.json(); }).then((config) => {
   $('agent').textContent = `${config.agent} · ${config.requested_model || 'model selected by the agent'}`;
   $('data-notice').textContent = config.data_notice;
@@ -257,6 +280,7 @@ fetch('/api/config').then((r) => { if (!r.ok) throw new Error('Backend unavailab
   requestSeconds = config.limits?.request_seconds || 300;
   ideaLimit = config.limits?.idea_assessments || 7;
   configured = config.enabled === true;
+  serverCallsLeft = config.server_calls_left ?? null;
   $('start').disabled = pending || !configured;
   if (!configured) status('The coding agent is not connected yet. Configure it before exploring an idea.');
   restore();

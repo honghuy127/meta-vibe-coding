@@ -59,6 +59,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                 "enabled": getattr(adapter, "enabled", True), "implemented_agents": list(AGENTS),
                 "limits": {"request_seconds": limits.request_seconds, "session_seconds": limits.session_seconds,
                            "idea_assessments": IDEA_ASSESSMENTS, "server_calls": getattr(adapter, "max_calls", None)},
+                "server_calls_left": getattr(adapter, "calls_left", None),
                 "data_notice": "Your idea and replies go through this coding agent to its configured model. That may be local or remote. The agent and provider may retain transcripts; use fictional inputs during prototype review.",
                 "allowance_notice": f"Each idea can be assessed up to {IDEA_ASSESSMENTS} times. Separately, this server allows at most {getattr(adapter, 'max_calls', IDEA_ASSESSMENTS)} agent calls in total until it is restarted; a new idea does not reset that. Model usage and billing belong to the selected agent; this app does not enforce a dollar budget."}
 
@@ -87,20 +88,20 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             return {"request_id": body.request_id, "session": session.model_dump(),
                     "usage": usage.model_dump() if usage else None, "error": failure, "server_calls_left": calls_left}
 
-        provisional = body.provisional or session.questions_used >= IDEA_QUESTIONS
+        calls_left = getattr(adapter, "calls_left", None)
+        # A question on the last call could never be answered, so that call asks for a result instead.
+        last_call = session.calls_used == IDEA_ASSESSMENTS - 1 or calls_left == 1
+        provisional = body.provisional or last_call or session.questions_used >= IDEA_QUESTIONS
         try:
             blocked = spent(session, limits)
             if blocked:
                 raise blocked
-            answer, usage = await adapter.chat(chat_input(session, provisional), session.started_at)
+            answer, usage = await adapter.chat(chat_input(session, provisional, calls_left), session.started_at)
         except FlowError as exc:
-            if exc.charged():
-                session = session.model_copy(update={"calls_used": session.calls_used + 1})
-            elif body.answer is None:
-                session = body.session  # Nothing was added and no agent ran, so a result that can be saved stays current.
-            return respond(session, error=exc)
-        owner_messages = [turn.text for turn in session.conversation if turn.role == "owner"]
-        answer = check_reply(answer, owner_messages, provisional)
+            if body.answer is None:
+                session = body.session  # The owner added nothing, so a result that can be saved stays current.
+            return respond(session.model_copy(update={"calls_used": session.calls_used + exc.charged()}), error=exc)
+        answer = check_reply(answer, session, provisional)
         charged = session.model_copy(update={"calls_used": session.calls_used + 1})
         try:
             session = ChatSession.model_validate({**charged.model_dump(), "result": answer.model_dump(),
@@ -108,7 +109,8 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                 "conversation": [*session.model_dump()["conversation"], {"role": "assistant", "text": answer.model_dump_json()}]})
         except ValidationError as exc:
             log.warning("Chat reply does not fit the session: %s", failure_detail(exc))
-            return respond(charged, usage, FlowError("invalid_output", "The agent's reply was too long to keep. Your answers are retained."))
+            kept = charged.model_copy(update={"result": body.session.result if body.answer is None else None})
+            return respond(kept, usage, FlowError("invalid_output", "The agent's reply was too long to keep. Your answers are retained."))
         return respond(session, usage)
 
     app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="ui")

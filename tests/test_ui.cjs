@@ -48,24 +48,25 @@ function answered(body, reply) {
 }
 function failed(body) {
   const session = structuredClone(body.session);
-  if (body.answer !== null) session.conversation.push({role: 'owner', text: body.answer});
-  session.result = null;
+  if (body.answer !== null) { session.conversation.push({role: 'owner', text: body.answer}); session.result = null; }
   return {request_id: body.request_id, session, usage: null, server_calls_left: 3,
     error: {code: 'timeout', message: 'Fictional timeout.', next_action: 'Press Retry.', retry: true}};
 }
 
-async function page(storage = new Map()) {
+let ideas = 0;  // Each started idea gets its own start time, as from the server.
+async function page(storage = new Map(), config = {}) {
   const elements = new Map(ids.map((id) => [id, new Element()]));
   const replies = [];
   const calls = [];
   const downloads = [];
   const fetch = async (path, options) => {
+    if (path === '/api/config' && config.unavailable) throw new Error('Fictional unavailable server.');
     if (path === '/api/config') return response({agent: 'test-double', requested_model: 'fictional', enabled: true,
-      data_notice: 'Fictional.', allowance_notice: 'No inference.', limits: {request_seconds: 300, idea_assessments: 7}});
+      data_notice: 'Fictional.', allowance_notice: 'No inference.', limits: {request_seconds: 300, idea_assessments: 7}, ...config});
     const body = JSON.parse(options.body);
     calls.push({path, body});
     if (path === '/api/chat/start') return response({conversation: [{role: 'owner', text: body.idea}], questions_used: 0,
-      calls_used: 0, started_at: 1, result: null});
+      calls_used: 0, started_at: ideas += 1, result: null});
     if (path === '/api/chat') {
       assert.ok(replies.length, 'Every inference response must be an explicit test double');
       const value = await replies.shift()(body);
@@ -81,7 +82,7 @@ async function page(storage = new Map()) {
   vm.runInNewContext(script, context, {filename: 'app.js'});
   await settle();
   const el = (id) => elements.get(id);
-  return {el, replies, calls, downloads, storage,
+  return {el, replies, calls, downloads, storage, sent: () => calls.at(-1).body,
     async start(idea) { el('idea').value = idea; await el('idea-form').fire('submit'); },
     async answer(text) { el('answer').value = text; await el('reply-form').fire('submit'); },
     async correct(text) { el('correction').value = text; await el('correction-form').fire('submit'); }};
@@ -89,21 +90,23 @@ async function page(storage = new Map()) {
 
 test('The idea, a question, an answer and a download follow the server', async () => {
   const ui = await page();
-  ui.replies.push((body) => { assert.equal(body.answer, null); return answered(body, result()); });
+  ui.replies.push((body) => answered(body, result()));
   await ui.start('Fictional idea');
+  assert.equal(ui.sent().answer, null);
   assert.equal(ui.el('clarification').hidden, false);
   assert.match(ui.el('question').textContent, /Where will you use it/);
   assert.match(ui.el('owner').textContent, /Fictional owner view/);
   assert.match(ui.el('usage').textContent, /Assessment 1 of 7 for this idea · 3 agent calls left/);
-  ui.replies.push((body) => { assert.equal(body.answer, 'On my laptop.'); return answered(body, result(null)); });
+  ui.replies.push((body) => answered(body, result(null)));
   await ui.answer('On my laptop.');
+  assert.equal(ui.sent().answer, 'On my laptop.');
   assert.equal(ui.el('clarification').hidden, true);
   assert.equal(ui.el('download').disabled, false);
   await ui.el('download').fire('click');
   const brief = JSON.parse(await ui.downloads[0].text());
   assert.equal(brief.schema, 'chat-brief-2');
   assert.deepEqual(brief.owner_messages, [{question_shown: null, text: 'Fictional idea'},
-    {question_shown: 'Where will you use it?', text: 'On my laptop.'}]);
+    {question_shown: {text: 'Where will you use it?', decision: 'Changes the devices.'}, text: 'On my laptop.'}]);
   assert.deepEqual(brief.developer_view.confirmed, [{statement: 'It is a fictional idea.', quote: 'Fictional idea'}]);
 });
 
@@ -111,9 +114,11 @@ test('The unknown button sends a plain unknown answer', async () => {
   const ui = await page();
   ui.replies.push((body) => answered(body, result()));
   await ui.start('Fictional idea');
-  ui.replies.push((body) => { assert.equal(body.answer, 'I do not know.'); return answered(body, result(null)); });
+  ui.replies.push((body) => answered(body, result(null)));
   await ui.el('unknown').fire('click');
-  assert.match(ui.el('owner').textContent, /provisional/);
+  await settle();
+  assert.equal(ui.sent().answer, 'I do not know.');
+  assert.equal(ui.el('clarification').hidden, true);
 });
 
 test('A server-reported failure is stopped, keeps the input and retries without repeating it', async () => {
@@ -159,7 +164,8 @@ test('A provisional request survives a reload, and New idea deletes the stored c
   const reloaded = await page(ui.storage);
   await settle();
   assert.equal(reloaded.el('original').textContent, 'Fictional idea');
-  assert.equal(reloaded.el('download').disabled, true);
+  assert.equal(reloaded.el('download').disabled, false, 'The owner added nothing, so the result is still current');
+  assert.equal(reloaded.el('clarification').hidden, false, 'Its question can still be answered');
   let retried;
   reloaded.replies.push((body) => { retried = body; return answered(body, result(null)); });
   await reloaded.el('retry').fire('click');
@@ -269,7 +275,113 @@ test('A draft stays while the same question is still open', async () => {
   assert.equal(ui.el('answer').value, 'Members only');
 });
 
-test('Ideas saved by earlier versions are deleted', async () => {
-  const ui = await page(new Map([['meta-vibe-coding.session.v1', '{}'], ['meta-vibe-coding.chat.v1', '{}']]));
-  assert.equal(ui.storage.size, 0);
+test('Ideas saved by earlier versions are deleted, even while the server is unavailable', async () => {
+  for (const config of [{}, {unavailable: true}]) {
+    const ui = await page(new Map([['meta-vibe-coding.session.v1', '{}'], ['meta-vibe-coding.chat.v1', '{}']]), config);
+    assert.equal(ui.storage.size, 0);
+  }
+});
+
+test('The same words asked about another decision are another question', async () => {
+  const ui = await page();
+  const about = (decision) => { const value = result('Who should see it?'); value.question.decision = decision; return value; };
+  ui.replies.push((body) => answered(body, about('Access to the visiting days.')));
+  await ui.start('Fictional idea');
+  ui.el('answer').value = 'Everyone';
+  ui.replies.push((body) => answered(body, about('Access to the health notes.')));
+  await ui.correct('Add health notes.');
+  assert.equal(ui.el('answer').value, '');
+  assert.match(ui.el('draft').textContent, /Everyone/);
+});
+
+test('A draft is still shown when no question follows', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result('Who can see it?')));
+  await ui.start('Fictional idea');
+  ui.el('answer').value = 'Members only';
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.correct('It also needs photos.');
+  assert.equal(ui.el('clarification').hidden, true);
+  assert.equal(ui.el('draft').hidden, false);
+  assert.match(ui.el('draft').textContent, /not sent.*Members only/);
+});
+
+test('A late response does not replace a newer idea in the same tab', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('First idea');
+  let late;
+  ui.replies.push((body) => new Promise((resolve) => { late = () => resolve(answered(body, result(null))); }));
+  const waiting = ui.correct('Private notes.');
+  await settle();
+  await ui.el('reset').fire('click');
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Second idea');
+  late(); await waiting;
+  assert.equal(ui.el('original').textContent, 'Second idea');
+  assert.doesNotMatch([...ui.storage.values()].join(), /Private notes/);
+});
+
+test('A late response does not bring back an idea deleted in another tab', async () => {
+  for (const next of [null, 'Second idea']) {
+    const first = await page();
+    first.replies.push((body) => answered(body, result(null)));
+    await first.start('First idea');
+    let late;
+    first.replies.push((body) => new Promise((resolve) => { late = () => resolve(answered(body, result(null))); }));
+    const waiting = first.correct('Private notes.');
+    await settle();
+    const second = await page(first.storage);
+    await settle();
+    await second.el('reset').fire('click');
+    if (next) { second.replies.push((body) => answered(body, result(null))); await second.start(next); }
+    late(); await waiting;
+    assert.doesNotMatch([...first.storage.values()].join(), /Private notes|First idea/);
+    assert.equal(first.storage.size, next ? 1 : 0);
+    assert.match(first.el('unsaved').textContent, /Another tab.*Download a brief/);
+    await first.el('reset').fire('click');
+    assert.equal(first.storage.size, next ? 1 : 0, 'Nor does it delete the other tab\'s idea');
+  }
+});
+
+test('The page says when the browser did not save, and stops saying it once it does', async () => {
+  const ui = await page();
+  ui.storage.full = true;
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  assert.equal(ui.el('unsaved').hidden, false);
+  assert.match(ui.el('unsaved').textContent, /did not save.*reload would lose/);
+  ui.storage.full = false;
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.correct('Members only.');
+  assert.equal(ui.el('unsaved').hidden, true);
+  assert.equal(ui.storage.size, 1);
+});
+
+test('An unsent input keeps the old brief from being saved as current', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push(() => { throw new Error('Fictional lost response.'); });
+  await ui.correct('Members only.');
+  assert.match(ui.el('disposition').textContent, /Outdated/);
+  assert.equal(ui.el('download').disabled, true);
+});
+
+test('A reload does not offer Retry while the server still has no call left', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => ({...failed(body), error: {code: 'server_limit', message: 'Fictional limit.', next_action: 'Restart.', retry: false}}));
+  await ui.correct('Members only.');
+  const reloaded = await page(ui.storage, {server_calls_left: 0});
+  await settle();
+  assert.equal(reloaded.el('retry').hidden, true);
+});
+
+test('With no call left, the page does not promise that a provisional result unlocks the brief', async () => {
+  const ui = await page();
+  ui.replies.push((body) => ({...answered(body, result('Where will you use it?', 'needs_answer')), server_calls_left: 0}));
+  await ui.start('Fictional idea');
+  assert.match(ui.el('export-hint').textContent, /no agent call is left/);
 });

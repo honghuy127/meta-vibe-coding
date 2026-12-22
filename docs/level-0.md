@@ -63,11 +63,15 @@ Every reply is one JSON object:
 
 The app enforces these rules on every reply:
 
-- A `confirmed` entry whose quote is not in an owner message as whole words, or only says “I do
-  not know”, moves to the assumptions with a note.
-- An unanswered question is also listed in `open_questions`.
-- A reply with a question, or with nothing confirmed, cannot be `ready`; it becomes `provisional`.
-- After a provisional request or the fifth question, no further question is shown.
+- A `confirmed` entry whose quote is not in an owner message as whole words, or comes from a
+  message that only says “I do not know”, moves to the assumptions with a note.
+- The latest question is listed in `open_questions` until the owner sends something other than “I
+  do not know”. Whether that message answers it, and whether older questions stay open, is left
+  to the agent.
+- A reply with such a question, or with nothing confirmed, cannot be `ready`; it becomes
+  `provisional`. Other open questions may remain in a `ready` reply.
+- After a provisional request, the fifth question or on the last available call, no further
+  question is shown.
 
 The rest is instruction to the agent and needs review: that a quote supports its statement, that a
 correction replaced the old statement, that proposals are labelled, and that both views agree.
@@ -77,8 +81,8 @@ correction replaced the old statement, that proposals are labelled, and that bot
 blocks it. None of them is permission to start building.
 
 The downloaded brief has `schema: chat-brief-2`, `raw_intent`, `owner_messages`, `owner_view` and
-`developer_view`. Each owner message carries `question_shown`, the question on the page when it was
-sent, because “Yes” means nothing alone; the message may still be about something else. The page
+`developer_view`. Each owner message carries `question_shown`, the question and decision on the page
+when it was sent, because “Yes” means nothing alone; the message may still be about something else. The page
 shows the same content before download. Briefs from the wrapper used `schema_version: 1`.
 
 ## Interaction flow

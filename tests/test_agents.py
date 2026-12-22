@@ -245,7 +245,7 @@ def test_completion_cannot_be_reused_after_a_later_start_or_message(agent, suffi
     with pytest.raises(ValueError): parsed(agent, raw + b"\n" + json.dumps(extra).encode())
 
 
-@pytest.mark.parametrize("failure", ["flags", "timeout", "invalid_output", "help_expiry"])
+@pytest.mark.parametrize("failure", ["flags", "timeout", "spawn_timeout", "invalid_output", "help_expiry"])
 def test_failures_preserve_allowance_and_deadlines(configured, monkeypatch, failure):
     monkeypatch.setenv("MVC_AGENT", "opencode")
     calls = []
@@ -255,13 +255,14 @@ def test_failures_preserve_allowance_and_deadlines(configured, monkeypatch, fail
             if failure == "help_expiry": await asyncio.sleep(0.03)
             return b"old CLI" if failure == "flags" else help_text()
         if "--version" in args: return b"test 1.0"
-        if failure == "timeout": raise TimeoutError()
+        if failure == "timeout": kwargs["on_start"]()
+        if "timeout" in failure: raise TimeoutError()
         return b"secret-invalid-output"
     monkeypatch.setattr(module, "run_cli", runner)
     wrapper = module.CodingAgent(limits=settings.Limits(0.02, 1800) if failure == "help_expiry" else None)
     with pytest.raises(FlowError) as error: ask(wrapper)
     assert "secret-invalid-output" not in error.value.message
-    assert wrapper.calls == (0 if failure in {"flags", "help_expiry"} else 1)
+    assert wrapper.calls == (0 if failure in {"flags", "spawn_timeout", "help_expiry"} else 1)
     assert not wrapper.lock.locked()
 
 

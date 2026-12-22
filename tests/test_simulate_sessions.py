@@ -176,3 +176,59 @@ def test_the_record_identifies_the_product_code_and_the_cli():
     assert {'src/meta_vibe_coding/core.py', 'src/meta_vibe_coding/app.py', 'requirements.lock'} <= set(sim.input_hashes())
     entry = sim.product_call('/api/chat', 200, {'usage': {'agent_version': 'fictional 1.0'}}, [])
     assert entry['usage']['agent_version'] == 'fictional 1.0'
+
+
+def scripted(*actions):
+    class Fixed(ScriptedParticipant):
+        def __init__(self):
+            super().__init__()
+            self.left = list(actions)
+
+        def step(self, payload):
+            action, text = self.left.pop(0)
+            if text == 'change of mind':
+                text = payload['idea_card']['change_of_mind']
+            return sim.Step(action=action, text=text, thinking_aloud='Scripted.', notes='Scripted.')
+    return Fixed()
+
+
+def test_an_addition_before_the_change_of_mind_is_not_the_correction():
+    early = [('describe_idea', 'A fictional idea.'), ('correct', 'There are eight teams.')]
+    card = next(iter(sim.CARDS.values()))
+    tasks = sim.run_condition(scripted(*early, ('download', ''), ('finish', '')), card, create_app(ProductDouble()))['tasks']
+    assert not (tasks['correct_requirement'] or tasks['inspect_updated_view'] or tasks['save_brief'])
+
+
+def test_a_blank_entry_is_no_inspection_and_a_typed_unknown_is_an_unknown():
+    events = [event('describe_idea'), event('answer', text='I don\u2019t know.'), event('correct'), event('correct', calls=0, text=' ')]
+    tasks = sim.task_results(events)
+    assert tasks['answered_only_i_dont_know'] and not tasks['inspect_updated_view'] and tasks['actions_with_no_effect'] == 1
+
+
+def test_an_interrupted_run_keeps_the_finished_session_and_the_started_one(tmp_path, monkeypatch):
+    class Stops(ScriptedParticipant):
+        def __init__(self, *_):
+            super().__init__()
+            self.teach_backs = 0
+
+        def step(self, payload):
+            if self.teach_backs == 2 and payload['your_previous_actions']:
+                raise RuntimeError('Fictional stop in the second idea.')
+            return super().step(payload)
+
+        def teach_back(self, payload):
+            self.teach_backs += 1
+            if self.teach_backs == 1:
+                raise ValueError('Fictional unusable reply.')
+            return super().teach_back(payload)
+    monkeypatch.setattr(sim, 'ModelParticipant', Stops)
+    monkeypatch.setattr(sim.agents, 'CodingAgent', ProductDouble)
+    for name in ('MVC_AGENT', 'MVC_ENABLE_AGENT', 'MVC_AGENT_MODEL', 'MVC_AGENT_MAX_CALLS', 'MVC_AGENT_ENV'):
+        monkeypatch.setenv(name, '')  # main() sets these; restore them afterwards.
+    monkeypatch.delenv('MVC_REQUEST_TIMEOUT_SECONDS', raising=False)
+    with pytest.raises(RuntimeError):
+        sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1'])
+    record = json.loads((tmp_path / 'out.json').read_text())
+    first, second = record['participants'][0]['conditions']
+    assert first['tasks']['save_brief'] and [row['first_answer_page_hidden'] for row in first['teach_back']] == [None] * 5
+    assert second['product_calls'] and 'tasks' not in second and record['stopped']['participant'] == 1

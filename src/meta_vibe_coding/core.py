@@ -4,6 +4,7 @@ import json
 import logging
 import re
 import time
+import unicodedata
 
 from pydantic import ValidationError
 
@@ -32,7 +33,9 @@ log = logging.getLogger("meta_vibe_coding")
 def failure_detail(exc: BaseException) -> str:
     """Where structured data failed, for the operator's log. Never the values: they may quote the owner."""
     if isinstance(exc, ValidationError):
-        return "; ".join(f"{'.'.join(map(str, e['loc'])) or '(root)'}: {e['msg']}" for e in exc.errors()[:10])
+        # The name of an unexpected field comes from the agent, so it can hold the owner's words too.
+        places = [(*e["loc"][:-1], "(unexpected field)") if e["type"] == "extra_forbidden" else e["loc"] for e in exc.errors()]
+        return "; ".join(f"{'.'.join(map(str, place)) or '(root)'}: {e['msg']}" for place, e in list(zip(places, exc.errors()))[:10])
     return f"{type(exc).__name__}: {exc}"[:300]
 
 
@@ -62,18 +65,29 @@ def spent(session: ChatSession, limits: Limits) -> FlowError | None:
     return None
 
 
-def chat_input(session: ChatSession, provisional: bool) -> str:
+def chat_input(session: ChatSession, provisional: bool, server_calls_left: int | None = None) -> str:
     """The agent sees the conversation and what is left of the limits, nothing else."""
+    calls_left = IDEA_ASSESSMENTS - session.calls_used
+    if server_calls_left is not None:
+        calls_left = min(calls_left, server_calls_left)
     return json.dumps({"conversation": [turn.model_dump() for turn in session.conversation],
         "request_provisional": provisional, "remaining_questions": IDEA_QUESTIONS - session.questions_used,
-        "remaining_calls_including_this_one": IDEA_ASSESSMENTS - session.calls_used}, ensure_ascii=False)
+        "remaining_calls_including_this_one": calls_left}, ensure_ascii=False)
 
 
-UNKNOWN_REPLIES = {"i do not know", "i don't know"}
+# English only, as the button sends it; the same words in another language are left to the agent.
+ONLY_UNKNOWN = re.compile(r"\W*i (do not|don't) know( yet)?\W*")
+# Scripts written without spaces between words, where a quote may start or end anywhere.
+UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 
 
 def _plain(text: str) -> str:
-    return " ".join(text.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"').casefold().split())
+    text = unicodedata.normalize("NFC", text).replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+    return " ".join(text.casefold().split())
+
+
+def only_unknown(text: str) -> bool:
+    return bool(ONLY_UNKNOWN.fullmatch(_plain(text)))
 
 
 def said_by_owner(quote: str, owner_messages: list[str]) -> bool:
@@ -83,22 +97,43 @@ def said_by_owner(quote: str, owner_messages: list[str]) -> bool:
     what the agent says they mean, or whether a later message replaced them.
     """
     words = _plain(quote)
-    if not re.search(r"\w", words) or words.strip(" .!") in UNKNOWN_REPLIES:
+    if not re.search(r"\w", words) or only_unknown(words):
         return False
-    pattern = (r"(?<!\w)" if re.match(r"\w", words) else "") + re.escape(words) + (r"(?!\w)" if re.search(r"\w$", words) else "")
-    return any(re.search(pattern, _plain(message)) for message in owner_messages)
+    letter = rf"[^\W{UNSPACED}]"
+    pattern = ((rf"(?<!{letter})" if re.match(letter, words) else "") + re.escape(words)
+               + (rf"(?!{letter})" if re.search(letter + "$", words) else ""))
+    return any(re.search(pattern, _plain(message)) for message in owner_messages if not only_unknown(message))
 
 
-def check_reply(reply: ChatReply, owner_messages: list[str], provisional: bool) -> ChatReply:
+UNCONFIRMED = " (Not confirmed: the app could not find this in your own words.)"
+
+
+def left_open(session: ChatSession) -> str | None:
+    """The last question, when the owner has not answered it or said only that they do not know."""
+    asked = next((index for index in reversed(range(len(session.conversation)))
+                  if session.conversation[index].role == "assistant"), None)
+    if asked is None:
+        return None
+    if any(not only_unknown(turn.text) for turn in session.conversation[asked + 1:]):
+        return None  # Whether other words answer it is for the agent to judge.
+    try:
+        question = ChatReply.model_validate_json(session.conversation[asked].text).question
+    except ValidationError:  # The browser holds the session, so this text may not be a reply.
+        return None
+    return question.text if question else None
+
+
+def check_reply(reply: ChatReply, session: ChatSession, provisional: bool) -> ChatReply:
     """Keep the brief honest about what the owner said and what is still open."""
+    owner_messages = [turn.text for turn in session.conversation if turn.role == "owner"]
     view = reply.developer_view.model_copy(deep=True)
     view.confirmed = [item for item in view.confirmed if said_by_owner(item.quote, owner_messages)]
     for item in reply.developer_view.confirmed:
         if item not in view.confirmed:
-            view.assumptions.append(f"{item.statement} (Not confirmed: the agent did not quote your words for this.)")
-    if reply.question is not None and reply.question.text not in view.open_questions:
-        view.open_questions.append(reply.question.text)  # The brief carries no separate question.
-    if view.disposition == "ready" and (reply.question is not None or not view.confirmed):
+            view.assumptions.append(item.statement[:7900] + UNCONFIRMED)
+    unanswered = [text for text in (left_open(session), reply.question and reply.question.text) if text]
+    view.open_questions += [text for text in dict.fromkeys(unanswered) if text not in view.open_questions]
+    if view.disposition == "ready" and (unanswered or not view.confirmed):
         view.disposition = "provisional"
     # A provisional request ends clarification; its question stays as an open decision.
     return reply.model_copy(update={"developer_view": view, "question": None if provisional else reply.question})

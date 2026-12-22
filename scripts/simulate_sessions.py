@@ -23,6 +23,7 @@ from pydantic import Field, ValidationError  # noqa: E402
 from meta_vibe_coding import agents  # noqa: E402
 from meta_vibe_coding.app import create_app  # noqa: E402
 from meta_vibe_coding.contracts import native_schema  # noqa: E402
+from meta_vibe_coding.core import only_unknown  # noqa: E402
 from meta_vibe_coding.models import Model  # noqa: E402
 
 TEMPLATE_PATH = 'artifacts/l0-session-template-v4.json'
@@ -97,6 +98,7 @@ CONTROLS = """To act, name the control. A control only works if the page shows i
 - finish: tell the facilitator you are done"""
 TYPED = {'describe_idea', 'answer', 'correct', 'ask_facilitator'}
 UNLOCKS_CARD = {'answer', 'i_dont_know', 'provisional'}
+SENDS = {'describe_idea', 'answer', 'i_dont_know', 'provisional', 'correct', 'retry'}
 
 
 def native(model) -> str:
@@ -210,11 +212,18 @@ def status_after(page: str) -> str:
 def task_results(events: list[dict]) -> dict:
     """Task completion from what the page showed, counting only actions that reached the agent.
 
-    Any attempt counts, with later Retries of it. "Inspect" means the participant acted on the
+    Any attempt counts, with later Retries of it. A correction counts only once the card has shown
+    the change of mind; the correction box also takes ordinary additions before that. "Inspect" means the participant acted on the
     page again while the corrected result was current, and "save" means a download after it;
     whether they understood it is the owner's judgement from thinking_aloud and teach-back.
     """
     acted = [e for e in events if e['type'] == 'action']
+
+    def nothing_happened(e: dict) -> bool:
+        return bool(e.get('refused')) or (e['action'] in SENDS and not e.get('agent_calls'))
+
+    def says_unknown(e: dict) -> bool:
+        return e['action'] == 'i_dont_know' or only_unknown(e.get('text', ''))
 
     def settled(start: int) -> int | None:
         """Index of the action whose page first showed a finished result, counting later Retries."""
@@ -229,27 +238,38 @@ def task_results(events: list[dict]) -> dict:
                 return index
         return None
 
-    def done(names: set[str]) -> int | None:
-        return next((i for i, e in enumerate(acted) if e['action'] in names and settled(i) is not None), None)
-    corrected = done({'correct'})
+    def done(names: set[str], shown: bool = False) -> int | None:
+        return next((i for i, e in enumerate(acted) if e['action'] in names and settled(i) is not None
+                     and (not shown or e.get('change_shown', True))), None)
+    corrected = done({'correct'}, shown=True)
     corrected_at = settled(corrected) if corrected is not None else None
     after = acted[corrected_at + 1:] if corrected_at is not None else []
-    answered = [e['action'] for i, e in enumerate(acted) if e['action'] in {'answer', 'i_dont_know'} and settled(i) is not None]
+    answered = [e for i, e in enumerate(acted) if e['action'] in {'answer', 'i_dont_know'} and settled(i) is not None]
     return {
         'describe_idea': done({'describe_idea'}) is not None,
         'answer_question': bool(answered),
-        'answered_only_i_dont_know': bool(answered) and 'answer' not in answered,
+        'answered_only_i_dont_know': bool(answered) and all(map(says_unknown, answered)),
         'correct_requirement': corrected is not None,
-        'inspect_updated_view': any(e['action'] not in {'finish', 'ask_facilitator'} and not e.get('refused') for e in after),
+        'inspect_updated_view': any(e['action'] not in {'finish', 'ask_facilitator'} and not nothing_happened(e) for e in after),
         'save_brief': any(e['action'] == 'download' and e.get('downloaded') for e in after),
         'help_requests': sum(e['action'] == 'ask_facilitator' for e in acted),
-        'actions_with_no_effect': sum(bool(e.get('refused')) for e in acted),
+        'actions_with_no_effect': sum(map(nothing_happened, acted)),
     }
 
 
-def run_condition(participant, card: dict, app) -> dict:
+def recall(participant, payload: dict) -> list[str | None]:
+    """The five teach-back answers. An unusable reply is recorded as missing, so it costs no finished session."""
+    try:
+        return participant.teach_back(payload).answers
+    except (ValidationError, ValueError):
+        return [None] * len(TEACH_BACK)
+
+
+def run_condition(participant, card: dict, app, record: dict | None = None) -> dict:
     driver = PageDriver(app)
     events, notes, history = [], '', []
+    record = {} if record is None else record
+    record.update(events=events, product_calls=driver.calls)  # Kept even if the session is interrupted.
     answered = False
     try:
         state = driver.send({'cmd': 'view'})
@@ -270,7 +290,7 @@ def run_condition(participant, card: dict, app) -> dict:
                 continue
             notes = step.notes
             event = {'type': 'action', 'action': step.action, 'text': step.text, 'thinking_aloud': step.thinking_aloud,
-                     'notes': step.notes, 'page_seen': state['page']}
+                     'notes': step.notes, 'page_seen': state['page'], 'change_shown': revealed}
             if step.action == 'finish':
                 events.append(event)
                 break
@@ -293,21 +313,27 @@ def run_condition(participant, card: dict, app) -> dict:
         final_page = driver.send({'cmd': 'view'})['page']
     finally:
         driver.close()
-    hidden = participant.teach_back({'instruction': 'The page is now closed. Answer each question in your own words, '
+    hidden = recall(participant, {'instruction': 'The page is now closed. Answer each question in your own words, '
         'from your notes and memory only. Say so if you do not know.', 'questions': TEACH_BACK,
         'your_notes': notes, 'your_actions': history})
-    shown = participant.teach_back({'instruction': 'Now you may look at the final page. Answer each question again.',
+    shown = recall(participant, {'instruction': 'Now you may look at the final page. Answer each question again.',
         'questions': TEACH_BACK, 'final_page': final_page})
-    return {'events': events, 'final_page': final_page, 'final_notes': notes, 'tasks': task_results(events),
-            'product_calls': driver.calls,
-            'teach_back': [{'prompt': prompt, 'first_answer_page_hidden': first, 'answer_page_shown': second}
-                           for prompt, first, second in zip(TEACH_BACK, hidden.answers, shown.answers)]}
+    record.update(final_page=final_page, final_notes=notes, tasks=task_results(events), teach_back=[{'prompt': prompt, 'first_answer_page_hidden': first, 'answer_page_shown': second}
+                           for prompt, first, second in zip(TEACH_BACK, hidden, shown)])
+    return record
 
 
-def run_participant(number: int, participant, app_factory) -> dict:
-    conditions = [{'card': card_id, **run_condition(participant, CARDS[card_id], app_factory())} for card_id in ORDERS[number]]
-    return {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'behaviour': BEHAVIOURS[number],
-            'conditions': conditions, 'participant_calls': getattr(participant, 'calls', [])}
+def run_participant(number: int, participant, app_factory, save=lambda: None, into: list | None = None) -> dict:
+    record = {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'behaviour': BEHAVIOURS[number],
+              'conditions': [], 'participant_calls': getattr(participant, 'calls', [])}
+    if into is not None:
+        into.append(record)
+    for card_id in ORDERS[number]:
+        condition = {'card': card_id}
+        record['conditions'].append(condition)
+        run_condition(participant, CARDS[card_id], app_factory(), condition)
+        save()  # A later failure must not lose a finished session.
+    return record
 
 
 HASHED = ['requirements.lock', *(f'src/meta_vibe_coding/{name}.py' for name in
@@ -349,8 +375,8 @@ def main(argv=None) -> int:
     for number in [int(n) for n in args.participants.split(',')]:
         print(f'participant {number}', flush=True)
         try:
-            record['participants'].append(run_participant(number, ModelParticipant(number, args.participant_model),
-                                                          lambda: create_app(agents.CodingAgent())))
+            run_participant(number, ModelParticipant(number, args.participant_model),
+                            lambda: create_app(agents.CodingAgent()), write, record['participants'])
         except Exception as exc:  # Keep earlier participants; record where the run stopped.
             record['stopped'] = {'participant': number, 'error': f'{type(exc).__name__}: {str(exc)[:500]}'}
             write()

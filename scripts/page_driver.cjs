@@ -88,10 +88,11 @@ function view() {
   add('Notice: ', 'agent'); add('', 'data-notice'); add('', 'allowance-notice');
   out.push(storageNotice);
   if (visible('entry')) out.push('[Text box: "What would you like to accomplish?"] [Button: Explore my idea]');
-  add('Status: ', 'status'); add('', 'submitted');
+  add('Status: ', 'status'); add('', 'submitted'); add('', 'unsaved');
   if (visible('workspace')) {
     out.push(`\n## Your idea   [Button: New idea]\n${el('original').textContent}`);
-    if (visible('clarification')) out.push(`\n## One thing that could change the solution\n${el('question').textContent}\n${el('why').textContent}${visible('draft') ? `\n${el('draft').textContent}` : ''}\n[Text box: Your answer] [Button: Use this answer] [Button: I don't know]`);
+    add('', 'draft');
+    if (visible('clarification')) out.push(`\n## One thing that could change the solution\n${el('question').textContent}\n${el('why').textContent}\n[Text box: Your answer] [Button: Use this answer] [Button: I don't know]`);
     if (visible('provisional')) out.push('[Button: Show a provisional result]');
     if (visible('result')) {
       out.push(`\n## What this means for you   [${el('disposition').textContent}]`);
