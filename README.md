@@ -12,7 +12,10 @@ OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
 time, corrects anything, and saves a JSON brief for a developer. Agent execution is disabled by
-default. Level 0 is not accepted yet, and no real person's understanding has been measured.
+default. Level 0 is not accepted yet, and no real person's understanding has been measured. In the latest
+[simulated run](artifacts/2026-12-22-simulated-owner-sessions-v4.json) all eight sessions ended with a
+saved brief that carried the correction; the [work board](docs/work-board.md#t042-one-interface) lists
+what was still wrong.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the
@@ -151,7 +154,7 @@ agent/provider retention. Invocation counts and time limits are not dollar caps;
 use the selected agent/provider's spending controls before enabling calls.
 
 CLI contracts checked: OpenCode 2.0.12, 2.2.0 and 2.2.1, Claude Code 2.1.312,
-2.1.316 and 2.1.317, Codex CLI 0.165.0 and 0.166.0.
+2.1.316, 2.1.317 and 2.1.355, Codex CLI 0.165.0 and 0.166.0.
 Help/version inspection and mocked events do not establish live compatibility.
 Codex development checks do not establish product acceptance. Its exact
 disabled Code Mode host startup notice is accepted; other errors and tool activity

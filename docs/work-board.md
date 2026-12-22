@@ -24,22 +24,9 @@ and whose step 4 became the simulated sessions of D025. Reviews and audits are n
 by AI reviewers under [D029](decisions.md#d029-review-and-audit-with-ai-only). Stay
 within Level 0.
 
-What the evidence says so far:
-
-- Neither interface is clearly better. In the T039 review of plan 8 both reviewers found no
-  clear difference. Taking the less favorable rating, the wrapper passes 5 of 10 phases and
-  the chat 6, with blocking statements in 4 and 3. This replaces plan 8's earlier 8 and 7
-  with none blocking. One chat stop was the operator's miscount.
-- The chat is cheaper. In plan 8 it used 25 calls, 788 s and $1.37 against 33 calls,
-  1,943 s and $4.11. In the v3 simulated run its median call took 24 s against 44 s.
-- Simulated participants chose the chat in 14 of 20 comparisons over five runs, and in 11
-  of the last 12. Cards, page stage and length confound this, so it is feedback only.
-- The wrapper's recorded advantage is that facts are tied to the owner's words. T039 showed
-  that this guarantee has holes (T043), and nobody has checked whether it makes the brief
-  more useful to the developer who receives it.
-
-The proposal says to ship the simpler workflow if it performs as well. The evidence leans
-towards the chat, so do no further wrapper work until step 3 decides.
+The evidence did not justify the wrapper, so the chat became the product on 2026-12-22
+([D030](decisions.md#d030-make-the-chat-the-level-0-product)). Steps 1 to 3 are done and step 4
+is in review. Step 5 is next and needs the owner's authorization for its reviewer runs.
 
 | Order | Task | Work | Exit evidence |
 | --- | --- | --- | --- |
@@ -101,12 +88,12 @@ authorize live calls, a release, spending or access to personal data.
 
 | T037 | Report weak updates instead of refusing results; shrink the native contract and prompt; fix counters, failure feedback and session loss | dropped | Claude Code, requested by repository owner on 2026-11-14 | `src/meta_vibe_coding/` (core, models, contracts, agents, app, prompt, static), `tests/`, README, Level 0 scope, D022, D023, this board and its archive | Both T039 reviewers say not done: the confirmation rules have reproducible holes. The wrapper-only ones wait in T043 for the T041 choice; the shared ones are fixed. See [note](#t037-soft-adoption-smaller-contract-and-failure-feedback). D030 removed the wrapper on 2026-12-22, so its open defects are not repaired. |
 
-| T038 | Prepare two-interface adult sessions for T011 | review | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | The simulated runs are done and audited (T011). T039 found chat and simulator defects; all but two are fixed. The fixes need a separate review. See the [T039 note](#t039-ai-review-of-2026-12-22). |
+| T038 | Prepare two-interface adult sessions for T011 | done | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | The simulated runs are done and audited (T011). T039 found chat and simulator defects; all but two are fixed. Both T042 reviewers checked the fixes; what did not hold was fixed there. See the [T039 note](#t039-ai-review-of-2026-12-22). |
 
 | T039 | Close the open reviews with AI reviewers under D029 and correct contradicting documents | done | Claude Code coordinates; one Claude and one Codex reviewer in separate contexts; requested by repository owner on 2026-12-22 | [Review record](../artifacts/2026-12-22-ai-review-t039.json), README, Level 0 scope, chat and shared code, simulator, tests, this board | Six reviews done and reconciled; T011 closed, defects named for T037 and T038, contradicting documents corrected. See [note](#t039-ai-review-of-2026-12-22). |
 | T040 | Compare the two briefs by what a downstream coding agent does with them | done | Claude Code; Sonnet 5.6 planned, one Claude and one Codex reviewer scored; authorized by repository owner on 2026-12-22 | `scripts/handoff_test.py`, `tests/test_handoff_test.py`, [frozen plan](../artifacts/l0-handoff-plan-t040.json), [result](../artifacts/2026-12-22-handoff-test-t040.json), this board | All 24 calls completed. Consequential errors, wrapper against chat: 0 and 0 (Claude), 6 and 5 (Codex). The rule gives the chat. See [note](#t040-handoff-test). |
 | T041 | Choose the wrapper or the chat for Level 0 | done | AI recommended the chat; repository owner accepted on 2026-12-22 | [D030](decisions.md#d030-make-the-chat-the-level-0-product), Level 0 scope | Accepted together with removing the wrapper from the product. |
-| T042 | Build the chosen interface and verify it on the current CLI | active | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), README, Level 0 scope, decisions, this board | Built; code review, then the simulated run on new idea cards. |
+| T042 | Build the chosen interface and verify it on the current CLI | review | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), [code reviews](../artifacts/2026-12-22-ai-review-t042.json), [simulated run](../artifacts/2026-12-22-simulated-owner-sessions-v4.json), README, Level 0 scope, decisions | Built, reviewed and run on Claude Code 2.1.355. The fixes made after the review have no separate reviewer yet. See [note](#t042-one-interface). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -744,3 +731,37 @@ What this shows and does not show:
   development; a planner from the product's model family.
 
 The owner accepted D030 on 2026-12-22. T042 follows.
+
+### T042: One interface
+
+The chat is served at `/`; the wrapper, its state rules and its comparison harness are gone
+(`3c51f57`). The brief lists what the owner confirmed with their words, and the app checks that the
+words exist. The page was also tried in Chrome with a test double: draft, quotes and reload worked.
+
+One Claude and one Codex reviewer read `3c51f57` separately. Claude reported 10 findings, none
+blocking; Codex reported 17, four of them blocking. All were fixed in `d15d2c1` with tests that fail
+on the reviewed commit. The main ones: a skipped question vanished from a ready brief, a late
+response in a second tab brought back a deleted idea, a failed save was not shown, and the simulator
+credited corrections that did not happen. Checks: 171 Python and 22 page tests pass.
+
+The [simulated run](../artifacts/2026-12-22-simulated-owner-sessions-v4.json) used Claude Code 2.1.355,
+Sonnet 5.6 for the product and Haiku 5.5 for four participants, on four new idea cards used twice
+each. All 30 product calls succeeded: $1.65 reported, median 18.5 s. The coordinator's own reading:
+
+- All 40 tasks were completed and all 8 briefs carry the correction. In 5 of 8 sessions the only
+  answer to a question was “I do not know”.
+- All 41 confirmed statements quote the owner. None had to be demoted, so that rule is checked with
+  doubles only.
+- With the page shown, no teach-back answer contradicts the page. With it hidden, participants
+  mostly did not remember cost or upkeep.
+
+Open, for T032 to weigh:
+
+- Two briefs (P1 E, P4 E) keep “the owner types in the scores” as confirmed after the owner moved
+  answers to phones. The quote is real, but the owner said it about paper answers. This is the known
+  limit of the quote check.
+- Five briefs list the last unanswered question twice, once in the agent's words and once verbatim.
+- One result says Google Forms is free without having checked.
+- Limits: the coordinator wrote the cards and read the results; no human took part.
+
+Next action: a separate review of `d15d2c1`, which can be part of T032.
