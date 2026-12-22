@@ -157,7 +157,8 @@ async function act(command) {
     const command = commands.shift();
     if (command.cmd === 'quit') break;
     await quiesce();  // The config request, answered once Python reads its first line, settles first.
-    const extra = command.cmd === 'act' ? await act(command) : {};
+    const extra = command.cmd === 'act' ? await act(command)
+      : command.cmd === 'brief' ? {brief: el('brief').textContent, can_save: !el('download').disabled} : {};
     await quiesce();
     emit({result: {...extra, page: view(), actions: actions()}});
   }

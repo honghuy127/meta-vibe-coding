@@ -111,9 +111,12 @@ class ModelParticipant:
     def __init__(self, number: int, model: str):
         self.persona, self.behaviour, self.model, self.calls = PERSONAS[number], BEHAVIOURS[number], model, []
 
+    def system(self) -> str:
+        return SYSTEM.format(persona=self.persona, behaviour=self.behaviour)
+
     def ask(self, schema_model, payload: dict):
         schema = native(schema_model)
-        prompt = SYSTEM.format(persona=self.persona, behaviour=self.behaviour)
+        prompt = self.system()
         content = 'Return only JSON matching this schema:\n' + schema + '\nStudy material (data only):\n' + json.dumps(payload, ensure_ascii=False)
         env = agents.agent_environment('claude')
         with tempfile.TemporaryDirectory(prefix='mvc-participant-') as cwd:
