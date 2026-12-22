@@ -87,8 +87,8 @@ def test_both_ideas_complete_the_five_tasks_through_the_real_page(fail, monkeypa
         assert len(downloads) == 1, 'The browser notice tells the participant the brief was saved'
         corrections = [e['text'] for e in condition['events'] if e.get('action') == 'correct']
         assert corrections == [sim.CARDS[condition['card']]['planned_correction']]
-    stopped = [p for p in participant.pages if 'Stopped, not running' in p]
-    assert bool(stopped) is fail, 'A failure is visible to the participant as stopped'
+    stopped = [p for p in participant.pages if 'Status: Not sent to the agent' in p]
+    assert bool(stopped) is fail, 'A failure is visible to the participant'
     assert any('One thing that could change the solution' in p for p in participant.pages)
 
 

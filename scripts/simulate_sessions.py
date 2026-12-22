@@ -209,7 +209,7 @@ class PageDriver:
 
 def status_after(page: str) -> str:
     line = next((row for row in page.splitlines() if row.startswith('Status: ')), '')
-    return 'finished' if 'Finished' in line else 'stopped' if 'Stopped' in line else 'running' if 'Running' in line else ''
+    return 'finished' if 'Finished' in line else 'stopped' if 'Stopped' in line or 'Not sent to the agent' in line else 'running' if 'Running' in line else ''
 
 
 def task_results(events: list[dict]) -> dict:

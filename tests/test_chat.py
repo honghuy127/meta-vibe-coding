@@ -398,6 +398,6 @@ def test_a_page_opened_before_an_update_is_told_to_reload():
         origin = {"Origin": "http://testserver"}
         for headers in (origin, {**origin, "X-App-Build": "earlier"}):
             response = client.post("/api/chat/start", json={"idea": "Fictional idea"}, headers=headers)
-            assert response.status_code == 409 and "Reload this page" in response.json()["error"]
-            assert response.json()["failure"]["retry"], "The page keeps the input for after the reload"
+            assert response.status_code == 409 and "Copy your latest text, then reload" in response.json()["error"]
+            assert not response.json()["failure"]["retry"] and not response.json()["failure"]["ran"]
         assert client.post("/api/chat/start", json={"idea": "Fictional idea"}, headers={**origin, "X-App-Build": build}).status_code == 200

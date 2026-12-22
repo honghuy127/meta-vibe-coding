@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .agents import AGENTS, Agent, CodingAgent
-from .core import NEXT_ACTIONS, STILL_RUNNING, FlowError, chat_input, check_reply, failure_detail, log, spent
+from .core import NEXT_ACTIONS, FlowError, chat_input, check_reply, failure_detail, log, spent
 from .models import (CHAT_TURNS, IDEA_ASSESSMENTS, IDEA_QUESTIONS, ChatRequest, ChatSession, ChatTurn,
                      Model, Text)
 from .settings import load_limits
@@ -36,9 +36,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
 
     def reported(error: FlowError) -> dict:
         failure = error.payload()
-        if failure["stopped"] and getattr(adapter, "still_running", False):
-            failure.update(stopped=False, next_action=f"{failure['next_action']} {STILL_RUNNING}")
-        return failure
+        return {**failure, "stopped": failure["stopped"] and not getattr(adapter, "still_running", False)}
 
     def refused(status: int, code: str, message: str) -> JSONResponse:
         """A request that was not accepted. It never echoes the input."""
@@ -52,7 +50,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             if origin and origin != expected:
                 return refused(403, "invalid_input", "Cross-origin requests are not allowed.")
             if origin and request.headers.get("x-app-build") != build:  # Only browsers send an origin.
-                return refused(409, "old_page", "The app was updated after this page was opened, so nothing was sent. Reload this page.")
+                return refused(409, "old_page", "The app was updated after this page was opened, so nothing was sent. Copy your latest text, then reload this page.")
             if request.headers.get("content-type", "").split(";")[0] != "application/json":
                 return refused(415, "invalid_input", "Use application/json.")
             if len(await request.body()) > 128_000:
@@ -99,8 +97,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                 # A failure that could be retried cannot be once an allowance has run out.
                 blocked = spent(session, limits) or (FlowError("server_limit", "") if calls_left == 0 else None)
                 if blocked:
-                    after = "" if failure["stopped"] else f" {STILL_RUNNING}"
-                    failure.update(code=blocked.code, next_action=NEXT_ACTIONS[blocked.code] + after, retry=False)
+                    failure.update(code=blocked.code, next_action=NEXT_ACTIONS[blocked.code], retry=False)
             return {"request_id": body.request_id, "session": session.model_dump(),
                     "usage": usage.model_dump() if usage else None, "error": failure, "server_calls_left": calls_left}
 

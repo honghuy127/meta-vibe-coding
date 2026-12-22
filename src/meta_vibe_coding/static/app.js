@@ -1,8 +1,9 @@
 // The Level 0 page (D030). The server applies every step; this page only sends the owner's
 // input, keeps the session in this browser and builds the brief from the current result.
 const $ = (id) => document.getElementById(id);
-const STORE = 'meta-vibe-coding.chat.v2';
-// Ideas saved by earlier versions, which this page can no longer show or delete with “New idea”.
+const STORE = 'meta-vibe-coding.chat.v3';  // A new name whenever the saved fields change.
+const EARLIER = 'meta-vibe-coding.chat.v2';
+// Ideas saved by still earlier versions, which this page can no longer show or delete with “New idea”.
 const OLD_STORES = ['meta-vibe-coding.session.v1', 'meta-vibe-coding.chat.v1'];
 let session = null;
 let previous = null;
@@ -77,24 +78,25 @@ globalThis.addEventListener?.('storage', () => {
     if (session && storedRevision !== null && revisionOf(raw) !== storedRevision) conflict(JSON.parse(raw));
   } catch (error) { /* the next save reports storage that cannot be read */ }
 });
-function keptBefore() {
-  // Before `leftOut`, unused input was kept in the failure, or stayed in the conversation when it was too long.
-  if (failure?.kept) return [failure.kept];
-  const {conversation, result} = session;
-  if (failure?.code !== 'too_long' || result || conversation.length < 2 || conversation.at(-1).role !== 'owner') return [];
-  session = {...session, conversation: conversation.slice(0, -1)};
-  return [conversation.at(-1).text];
+function showEarlier() {
+  // Another version kept different things, and one of its tabs may still be open, so its idea is not carried over.
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(EARLIER)); } catch (error) { /* blocked storage or no idea in it */ }
+  if (!saved?.session) return;
+  const texts = [...saved.session.conversation.filter((turn) => turn.role === 'owner').map((turn) => turn.text),
+    saved.failure?.kept, ...(saved.leftOut ?? []), saved.unsent?.answer].filter(Boolean);
+  status(`The app was updated, and the idea you had here cannot be continued. Starting a new idea deletes it. Copy what you need from what you wrote: ${quoted([...new Set(texts)])}`);
 }
 function restore() {
   try {
     const raw = localStorage.getItem(STORE);
     const saved = JSON.parse(raw);
     if (!saved?.session) return;
-    ({session, previous = null, unsent = null, failure = null, lastProvisional = false} = saved);
-    leftOut = saved.leftOut ?? keptBefore();
+    ({session, previous = null, unsent = null, failure = null, leftOut = [], lastProvisional = false} = saved);
     storedRevision = revisionOf(raw);
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: LOST, retry: true};
+    if (failure?.code === 'old_page') failure = {...failure, message: 'The app was updated, so your latest input was not sent.', next_action: 'Send it again.'};
     // These end when whoever runs the app connects the agent or restarts the server.
     if (configured && serverCallsLeft !== 0 && ['server_limit', 'disabled'].includes(failure?.code)) {
       failure = {...failure, next_action: 'The app can take requests again. Press Retry.', retry: true};
@@ -157,17 +159,18 @@ function showExportHint() {
 }
 const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
 const answeredTo = () => session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
+const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
 const LOST = 'The agent may still be running. Press Retry to send your input again.';
+const END_IT = 'An agent process may still be running. Whoever runs this app should end the one named in its log.';
 const NO_CALLS = 'No agent call is left. Whoever runs this app must restart it; then reload this page and press Retry.';
 function showFailure() {
   const last = session?.conversation[session.conversation.length - 1];
   const waiting = !session?.result && last?.role === 'owner';  // Sent before, and still without a result.
   // A refused entry does not stop what was waiting before it.
-  const refusedAfter = ['too_long', 'invalid_input'].includes(failure?.code) && waiting && !ideaOver();
+  const refusedAfter = ['too_long', 'invalid_input', 'old_page'].includes(failure?.code) && waiting && !ideaOver();
   const noCalls = serverCallsLeft === 0 && (failure?.retry !== false || refusedAfter);  // Another idea can use up the allowance.
   const goOn = refusedAfter && !noCalls;
   $('retry').hidden = !goOn && (!failure || failure.retry === false || noCalls);
-  const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
   // Everything sent since the last reply, without the idea itself, which the page always shows.
   const kept = !failure ? [] : [...(waiting ? session.conversation.slice(Math.max(1, answeredTo())).map((turn) => turn.text) : []),
     ...(unsent?.answer ? [unsent.answer] : [])];
@@ -180,8 +183,8 @@ function showFailure() {
   $('submitted').hidden = !lines.length;
   if (!failure) return;
   // Only the server knows that the agent has stopped; a failure without its code is the page's own guess.
-  const ended = failure.code && failure.stopped !== false ? 'Stopped, not running.' : 'Stopped waiting.';
-  status(`${ended} ${failure.message} ${noCalls ? NO_CALLS : failure.next_action || ''}${goOn ? ' Or press Retry to go on without it.' : ''}`.trim(), 'stopped');
+  const ended = !failure.code || failure.stopped === false ? 'Stopped waiting.' : failure.ran === false ? 'Not sent to the agent.' : 'Stopped, not running.';
+  status(`${ended} ${failure.message} ${failure.stopped === false ? `${END_IT} ` : ''}${noCalls ? NO_CALLS : failure.next_action || ''}${goOn ? ' Or press Retry to go on without it.' : ''}`.trim(), 'stopped');
 }
 function showUsage(usage = null) {
   if (!session) { $('usage').textContent = ''; return; }
@@ -307,6 +310,7 @@ $('idea-form').addEventListener('submit', async (event) => {
     const started = await api('/api/chat/start', {idea: $('idea').value.trim()});
     if (currentRequest !== startId) return;
     storedRevision = null;  // A new idea replaces whatever idea this browser held.
+    try { localStorage.removeItem(EARLIER); } catch (error) { /* blocked storage holds nothing */ }
     session = started; previous = null; unsent = null; failure = null; leftOut = []; setPending(false);
     if (serverCallsLeft === 0) {
       // Keep the idea, so that it can be sent after the restart that the page asks for.
@@ -363,5 +367,5 @@ fetch('/api/config').then((r) => { if (!r.ok) throw new Error('Backend unavailab
   $('start').disabled = pending || !configured;
   if (!configured) status('The coding agent is not connected yet. Configure it before exploring an idea.');
   restore();
-  if (session) { showFailure(); showUsage(); render(); }
+  if (session) { showFailure(); showUsage(); render(); } else showEarlier();
 }).catch(() => { $('agent').textContent = 'Agent unavailable'; $('start').disabled = true; });

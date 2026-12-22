@@ -241,7 +241,8 @@ class CodingAgent:
 
     @property
     def still_running(self) -> bool:
-        self.survivors = {pid for pid in self.survivors if group_exists(pid)}
+        for pid in [pid for pid in self.survivors if not group_exists(pid)]:
+            self.survivors.discard(pid)  # The same set: a request that is being stopped may still add to it.
         return bool(self.survivors)
 
     @property

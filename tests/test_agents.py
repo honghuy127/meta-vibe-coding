@@ -376,11 +376,33 @@ def test_a_later_failure_does_not_say_stopped_while_a_process_may_still_run(conf
         send = {"session": session, "request_id": "2", "answer": "Members only."}
         session["conversation"][:0] = [{"role": "owner", "text": "x" * 7_999}] * 8
         error = client.post("/api/chat", json=send).json()["error"]
-        assert error["code"] == "too_long" and not error["stopped"] and "end the process" in error["next_action"]
+        assert error["code"] == "too_long" and not error["stopped"] and not error["ran"]
         body = client.post("/api/chat", json={"idea": 1}).json()["failure"]
         assert not body["stopped"]
         alive = False
         assert client.post("/api/chat", json=send).json()["error"]["stopped"]
+
+
+def test_another_request_does_not_hide_that_the_first_left_a_process(configured, monkeypatch):
+    async def check():
+        agent = module.CodingAgent()
+
+        async def runner(args, on_start=None, on_survivor=None, **kwargs):
+            if on_start is None:
+                return help_text()
+            on_start()
+            with pytest.raises(FlowError, match="Another agent request"):
+                await agent.chat(IDEA, time.time())
+            assert not agent.still_running
+            on_survivor(4242)
+            return b"not JSON"
+        monkeypatch.setattr(module, "run_cli", runner)
+        with pytest.raises(FlowError) as failed:
+            await agent.chat(IDEA, time.time())
+        assert failed.value.code == "still_running" and agent.still_running
+    monkeypatch.setenv("MVC_AGENT", "codex")
+    monkeypatch.setattr(module, "group_exists", lambda pid: True)
+    asyncio.run(check())
 
 
 def test_a_forced_stop_names_the_process_it_could_not_see_end(monkeypatch, tmp_path, caplog):

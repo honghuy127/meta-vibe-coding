@@ -205,7 +205,8 @@ are not retained, so those attempts cannot be replayed exactly from this checkou
 
 The current idea is saved in this browser's local storage, so a reload restores
 it; starting a new idea deletes it. One idea is saved at a time: if another tab starts a new one, or the
-browser refuses to save, the page says at once that a reload would lose the idea. Nothing is stored on the server. A failure says
+browser refuses to save, the page says at once that a reload would lose the idea. Nothing is stored on the server. A page that was open while the app was updated must be reloaded. If the update changed what is saved,
+the page shows what you wrote before, to copy, but cannot continue that idea. A failure says
 whether the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
 exports. If the browser stops accepting storage, the saved copy is removed, so a reload
 starts empty. Review the JSON before downloading: it includes all of your messages.

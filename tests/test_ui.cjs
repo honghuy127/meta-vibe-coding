@@ -507,7 +507,7 @@ test('The page says that the agent stopped only when the server knows it', async
   const ui = await page();
   ui.replies.push((body) => ({...failed(body), error: {code: 'still_running', message: 'It may still be running.', next_action: 'Check the log.', retry: true, stopped: false}}));
   await ui.start('Fictional idea');
-  assert.match(ui.el('status').textContent, /^Stopped waiting\. It may still be running\. Check the log\./);
+  assert.match(ui.el('status').textContent, /^Stopped waiting\. It may still be running\. .*end the one named in its log\. Check the log\./);
   ui.replies.push(() => { throw new Error('Fictional lost response.'); });
   await ui.el('retry').fire('click');
   assert.match(ui.el('status').textContent, /^Stopped waiting\..*may still be running/);
@@ -636,50 +636,52 @@ test('Input that can never be used is not promised another attempt before the fi
   assert.equal(ui.el('submitted').textContent, 'Your last input was not used. Copy it if you need it: “Members only.”');
 });
 
-test('Unused input saved by an earlier version stays with the idea', async () => {
-  const ui = await page();
-  ui.replies.push((body) => answered(body, result(null, 'ready')));
-  await ui.start('Fictional idea');
-  const saved = JSON.parse(ui.storage.get('meta-vibe-coding.chat.v2'));
-  delete saved.leftOut;
-  saved.failure = {code: 'too_long', message: 'Too long.', next_action: 'Send a shorter entry.', retry: false, kept: 'Members only.'};
-  const later = await page(new Map([['meta-vibe-coding.chat.v2', JSON.stringify(saved)]]));
-  assert.match(later.el('disposition').textContent, /^provisional/);
-  assert.deepEqual(JSON.parse(later.el('brief').textContent).not_assessed.texts, ['Members only.']);
-  later.replies.push((body) => answered(body, result(null, 'ready')));
-  await later.correct('Add photos.');
-  assert.deepEqual(JSON.parse(later.el('brief').textContent).not_assessed.texts, ['Members only.']);
-});
-
-test('A too long entry an earlier version left in the conversation no longer blocks the idea', async () => {
-  const ui = await page();
-  ui.replies.push((body) => failed(body));
-  await ui.start('Fictional idea');
-  const saved = JSON.parse(ui.storage.get('meta-vibe-coding.chat.v2'));
-  delete saved.leftOut;
-  saved.session.conversation.push({role: 'owner', text: 'A long entry.'});
-  saved.failure = {code: 'too_long', message: 'Too long.', next_action: 'Send a shorter entry.', retry: false};
-  const later = await page(new Map([['meta-vibe-coding.chat.v2', JSON.stringify(saved)]]));
-  assert.match(later.el('submitted').textContent, /^This input was not used.*A long entry/);
-  later.replies.push((body) => answered(body, result(null)));
-  await later.correct('Short.');
-  assert.doesNotMatch(JSON.stringify(later.sent()), /A long entry/);
-  assert.equal(later.el('download').disabled, false);
-});
-
-test('A page from before an update keeps its input for after the reload', async () => {
-  const ui = await page();
+test('After an update, the page shows what the owner wrote before and leaves the old copy to its own tab', async () => {
+  const conversation = [{role: 'owner', text: 'Fictional idea'}, {role: 'assistant', text: '{}'}, {role: 'owner', text: 'Add photos.'}];
+  const old = JSON.stringify({session: {conversation}, failure: {code: 'too_long', kept: 'Members only.'}, unsent: {answer: 'And dates.'}});
+  const storage = new Map([['meta-vibe-coding.chat.v2', old]]);
+  const ui = await page(storage);
+  assert.match(ui.el('status').textContent, /cannot be continued.*“Fictional idea” “Add photos\.” “Members only\.” “And dates\.”/);
+  assert.equal(ui.el('original').textContent, '');
+  assert.equal(storage.get('meta-vibe-coding.chat.v2'), old, 'A reload still shows it');
   ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('New idea');
+  assert.deepEqual([...storage.keys()], ['meta-vibe-coding.chat.v3']);
+  storage.set('meta-vibe-coding.chat.v2', old);  // A tab from before the update writes again.
+  const later = await page(storage);
+  assert.equal(later.el('original').textContent, 'New idea');
+  for (const broken of ['not JSON', 'null', '{}']) assert.equal((await page(new Map([['meta-vibe-coding.chat.v2', broken]]))).el('entry').hidden, false);
+});
+
+test('The page says so when a request never reached the agent, and keeps the warning about a process', async () => {
+  const ui = await page();
+  ui.replies.push((body) => ({...failed(body), error: {code: 'busy', message: 'Another request is running.', next_action: 'Wait.', retry: true, stopped: true, ran: false}}));
   await ui.start('Fictional idea');
-  ui.replies.push(() => response({code: 'old_page', error: 'Reload this page.',
-    failure: {code: 'old_page', message: 'The app was updated.', next_action: 'Reload this page, then press Retry.', retry: true}}, false));
-  await ui.correct('Members only.');
-  assert.equal(ui.el('download').disabled, true);
-  const later = await page(ui.storage);
-  later.replies.push((body) => answered(body, result(null)));
-  await later.el('retry').fire('click');
-  assert.equal(later.sent().answer, 'Members only.');
-  assert.equal(later.el('download').disabled, false);
+  assert.equal(ui.el('status').textContent, 'Not sent to the agent. Another request is running. Wait.');
+  ui.replies.push((body) => ({...failed(body), server_calls_left: 0, error: {code: 'still_running', message: 'M.', next_action: 'Then press Retry.', retry: true, stopped: false, ran: true}}));
+  await ui.el('retry').fire('click');
+  assert.match(ui.el('status').textContent, /^Stopped waiting\. M\. .*end the one named in its log\. No agent call is left/);
+});
+
+test('A page from before an update shows the input it could not send and does not lock the brief', async () => {
+  const oldPage = () => response({code: 'old_page', error: 'M.',
+    failure: {code: 'old_page', message: 'The app was updated. Reload this page.', next_action: 'Then send it again.', retry: false, stopped: true, ran: false}}, false);
+  for (const withResult of [true, false]) {
+    const ui = await page();
+    ui.replies.push((body) => withResult ? answered(body, result(null, 'ready')) : failed(body), oldPage);
+    await ui.start('Fictional idea');
+    await ui.correct('Members only.');
+    assert.match(ui.el('status').textContent, /^Not sent to the agent\. The app was updated/);
+    assert.match(ui.el('submitted').textContent, /^This input was not used.*“Members only\.”/);
+    assert.equal(ui.el('download').disabled, !withResult);
+    const later = await page(ui.storage);
+    assert.match(later.el('status').textContent, /your latest input was not sent\. Send it again\./);
+    assert.match(later.el('submitted').textContent, /“Members only\.”/);
+    assert.equal(later.el('retry').hidden, withResult, 'The idea itself still waits for its first result');
+    later.replies.push((body) => answered(body, result(null, 'ready')));
+    await later.correct('Members only.');
+    assert.equal(later.el('download').disabled, false);
+  }
 });
 
 test('With no agent call left, a refused entry does not offer a Retry for earlier input', async () => {

@@ -18,18 +18,18 @@ NEXT_ACTIONS = {
     "invalid_input": "Check your entry and send it again. If that fails too, start a new idea.",
     "too_long": "Send a shorter entry. If that fails too, start a new idea.",
     "timeout": "Press Retry to ask the agent again.",
-    "still_running": "Whoever runs this app should end the process named in its log before you press Retry.",
+    "still_running": "Then press Retry.",
     "busy": "Wait for the running request to finish, then press Retry. This did not use an assessment.",
     "limit": "Retry cannot help. Start a new idea to continue; the last result stays on this page until then.",
     "server_limit": "Retry and a new idea cannot help. Whoever runs this app must restart it to allow more agent calls.",
-    "old_page": "Then press Retry.",
+    "old_page": "Then send it again.",
     "disabled": "Whoever runs this app must connect the coding agent first.",
     "unavailable": "Check the agent's installation and account, then press Retry.",
     "free_limit": "Wait, or check the agent's workspace settings, then press Retry.",
     "usage_limit": "Wait until the agent account's usage limit resets, then press Retry.",
     "agent_request": "Check the agent's model settings, then press Retry.",
 }
-NO_RETRY = {"limit", "server_limit", "disabled", "invalid_input", "too_long"}
+NO_RETRY = {"limit", "server_limit", "disabled", "invalid_input", "too_long", "old_page"}
 log = logging.getLogger("meta_vibe_coding")
 
 
@@ -40,9 +40,6 @@ def failure_detail(exc: BaseException) -> str:
         places = [(*e["loc"][:-1], "(unexpected field)") if e["type"] == "extra_forbidden" else e["loc"] for e in exc.errors()]
         return "; ".join(f"{'.'.join(map(str, place)) or '(root)'}: {e['msg']}" for place, e in list(zip(places, exc.errors()))[:10])
     return f"{type(exc).__name__}: {exc}"[:300]
-
-
-STILL_RUNNING = "An earlier agent process may still be running. Whoever runs this app should end the process named in its log."
 
 
 class FlowError(Exception):
@@ -57,10 +54,10 @@ class FlowError(Exception):
     def payload(self) -> dict:
         return {"code": self.code, "message": self.message,
                 "next_action": NEXT_ACTIONS.get(self.code, "Press Retry."), "retry": self.code not in NO_RETRY,
-                "stopped": self.code != "still_running"}
+                "stopped": self.code != "still_running", "ran": self.charged()}
 
     def charged(self) -> bool:
-        return self.invoked if self.invoked is not None else self.code not in {"busy", "disabled", "limit", "server_limit", "too_long"}
+        return self.invoked if self.invoked is not None else self.code not in {"busy", "disabled", "limit", "server_limit", "too_long", "invalid_input", "old_page"}
 
 
 def spent(session: ChatSession, limits: Limits) -> FlowError | None:
