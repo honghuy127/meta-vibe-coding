@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -21,10 +21,15 @@ class StartRequest(Model):
     idea: Text
 
 
-def build_id() -> str:
-    """Changes with the code, so that a page opened before an update can be told apart."""
-    here = Path(__file__).parent
-    return hashlib.sha256(b"".join(p.read_bytes() for p in [*sorted(here.glob("*.py")), here / "static/app.js"])).hexdigest()[:16]
+STATIC = Path(__file__).parent / "static"
+
+
+def page_script() -> tuple[str, str]:
+    """The page's code with a name for this version of the app, so that a page opened before an update can be told apart."""
+    script = (STATIC / "app.js").read_text()
+    code = "".join([script, *(path.read_text() for path in sorted(STATIC.parent.glob("*.py")))])
+    build = hashlib.sha256(code.encode()).hexdigest()[:16]
+    return build, script.replace("__BUILD__", build)
 
 
 def create_app(agent: Agent | None = None) -> FastAPI:
@@ -32,15 +37,15 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"])
     limits = load_limits()
     adapter = agent if agent is not None else CodingAgent(limits=limits)
-    build = build_id()
+    build, script = page_script()
 
     def reported(error: FlowError) -> dict:
         failure = error.payload()
         return {**failure, "stopped": failure["stopped"] and not getattr(adapter, "still_running", False)}
 
-    def refused(status: int, code: str, message: str) -> JSONResponse:
+    def refused(status: int, code: str, message: str, **more) -> JSONResponse:
         """A request that was not accepted. It never echoes the input."""
-        return JSONResponse({"code": code, "error": message, "failure": reported(FlowError(code, message))}, status_code=status)
+        return JSONResponse({"code": code, "error": message, "failure": {**reported(FlowError(code, message)), **more}}, status_code=status)
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
@@ -49,8 +54,11 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             expected = f"{request.url.scheme}://{request.headers.get('host', '')}"
             if origin and origin != expected:
                 return refused(403, "invalid_input", "Cross-origin requests are not allowed.")
-            if origin and request.headers.get("x-app-build") != build:  # Only browsers send an origin.
-                return refused(409, "old_page", "The app was updated after this page was opened, so nothing was sent. Copy your latest text, then reload this page.")
+            page = request.headers.get("x-app-build")
+            if origin and page != build:  # Only browsers send an origin.
+                # Pages without a build forget refused input at the next entry, so they must hold on to this one.
+                return refused(409, "old_page", "The app was updated after this page was opened, so nothing was sent. "
+                               "Copy what you still need from this page, then reload it.", **({} if page else {"retry": True}))
             if request.headers.get("content-type", "").split(";")[0] != "application/json":
                 return refused(415, "invalid_input", "Use application/json.")
             if len(await request.body()) > 128_000:
@@ -65,9 +73,13 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     async def invalid_request(_request, _exc):
         return refused(422, "invalid_input", "The app could not accept this request.")
 
+    @app.get("/app.js")
+    async def page_code():
+        return Response(script, media_type="text/javascript")
+
     @app.get("/api/config")
     async def config():
-        return {"build": build, "agent": getattr(adapter, "agent", "test-double"),
+        return {"agent": getattr(adapter, "agent", "test-double"),
                 "requested_model": getattr(adapter, "model", None),
                 "enabled": getattr(adapter, "enabled", True), "implemented_agents": list(AGENTS),
                 "limits": {"request_seconds": limits.request_seconds, "session_seconds": limits.session_seconds,
@@ -126,7 +138,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             return respond(kept, usage, FlowError("invalid_output", "The agent's reply was too long to keep. Your answers are retained."))
         return respond(session, usage)
 
-    app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="ui")
+    app.mount("/", StaticFiles(directory=STATIC, html=True), name="ui")
     return app
 
 

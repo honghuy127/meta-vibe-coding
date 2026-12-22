@@ -603,7 +603,7 @@ test('An idea started without an agent call left survives the restart the page a
   const ui = await page(new Map(), {server_calls_left: 0});
   await ui.start('Fictional idea');
   assert.equal(ui.calls.length, 1, 'Nothing is sent to the agent');
-  assert.match(ui.el('status').textContent, /not sent to the agent yet.*restart it; then reload this page and press Retry/);
+  assert.match(ui.el('status').textContent, /^Not sent to the agent\. Your idea is kept here.*restart it; then reload this page and press Retry/);
   const waiting = await page(ui.storage, {server_calls_left: 0});
   assert.equal(waiting.el('retry').hidden, true);
   const restarted = await page(ui.storage, {server_calls_left: 3});
@@ -637,11 +637,11 @@ test('Input that can never be used is not promised another attempt before the fi
 });
 
 test('After an update, the page shows what the owner wrote before and leaves the old copy to its own tab', async () => {
-  const conversation = [{role: 'owner', text: 'Fictional idea'}, {role: 'assistant', text: '{}'}, {role: 'owner', text: 'Add photos.'}];
-  const old = JSON.stringify({session: {conversation}, failure: {code: 'too_long', kept: 'Members only.'}, unsent: {answer: 'And dates.'}});
+  const conversation = [{role: 'owner', text: 'Fictional idea'}, {role: 'assistant', text: '{}'}, {role: 'owner', text: 'Add photos.'}, {role: 'owner', text: 'Fictional idea'}];
+  const old = JSON.stringify({session: {conversation}, failure: {code: 'still_running', stopped: false, kept: 'Members only.'}, unsent: {answer: 'And dates.'}});
   const storage = new Map([['meta-vibe-coding.chat.v2', old]]);
   const ui = await page(storage);
-  assert.match(ui.el('status').textContent, /cannot be continued.*“Fictional idea” “Add photos\.” “Members only\.” “And dates\.”/);
+  assert.match(ui.el('status').textContent, /^The app was updated.*its result can no longer be shown.*“Fictional idea” “Add photos\.” “Fictional idea” .*never used in a result: “Members only\.” “And dates\.” .*end the one named/);
   assert.equal(ui.el('original').textContent, '');
   assert.equal(storage.get('meta-vibe-coding.chat.v2'), old, 'A reload still shows it');
   ui.replies.push((body) => answered(body, result(null)));
@@ -675,13 +675,31 @@ test('A page from before an update shows the input it could not send and does no
     assert.match(ui.el('submitted').textContent, /^This input was not used.*“Members only\.”/);
     assert.equal(ui.el('download').disabled, !withResult);
     const later = await page(ui.storage);
-    assert.match(later.el('status').textContent, /your latest input was not sent\. Send it again\./);
+    assert.match(later.el('status').textContent, /nothing was sent\. Send your latest input again\./);
     assert.match(later.el('submitted').textContent, /“Members only\.”/);
     assert.equal(later.el('retry').hidden, withResult, 'The idea itself still waits for its first result');
     later.replies.push((body) => answered(body, result(null, 'ready')));
     await later.correct('Members only.');
     assert.equal(later.el('download').disabled, false);
+    assert.equal(later.el('disposition').textContent, 'ready', 'The same words were sent again and count now');
+    assert.equal(later.el('submitted').hidden, true);
   }
+});
+
+test('A Retry refused by an update is offered again after the reload', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)), (body) => failed(body), () => response({code: 'old_page', error: 'M.',
+    failure: {code: 'old_page', message: 'The app was updated.', next_action: 'Then send it again.', retry: false, stopped: true, ran: false}}, false));
+  await ui.start('Fictional idea');
+  await ui.correct('Members only.');
+  await ui.el('retry').fire('click');
+  const later = await page(ui.storage);
+  assert.equal(later.el('status').textContent, 'Not sent to the agent. The app was updated, so nothing was sent. Press Retry.');
+  assert.match(later.el('submitted').textContent, /^Your last input is kept.*“Members only\.”$/);
+  later.replies.push((body) => answered(body, result(null, 'ready')));
+  await later.el('retry').fire('click');
+  assert.equal(later.sent().session.conversation.filter((turn) => turn.text === 'Members only.').length, 1);
+  assert.equal(later.el('disposition').textContent, 'ready');
 });
 
 test('With no agent call left, a refused entry does not offer a Retry for earlier input', async () => {

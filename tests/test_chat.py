@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import time
 
 import pytest
@@ -394,10 +395,11 @@ def test_an_unexpected_field_name_is_not_written_to_the_log():
 
 def test_a_page_opened_before_an_update_is_told_to_reload():
     with TestClient(create_app(ChatDouble(reply()))) as client:
-        build = client.get("/api/config").json()["build"]
+        build = re.search("const BUILD = '(\\w{16})'", client.get("/app.js").text)[1]
         origin = {"Origin": "http://testserver"}
         for headers in (origin, {**origin, "X-App-Build": "earlier"}):
             response = client.post("/api/chat/start", json={"idea": "Fictional idea"}, headers=headers)
-            assert response.status_code == 409 and "Copy your latest text, then reload" in response.json()["error"]
-            assert not response.json()["failure"]["retry"] and not response.json()["failure"]["ran"]
+            assert response.status_code == 409 and "Copy what you still need from this page" in response.json()["error"]
+            assert not response.json()["failure"]["ran"]
+            assert response.json()["failure"]["retry"] is (headers is origin), "The oldest pages would forget it otherwise"
         assert client.post("/api/chat/start", json={"idea": "Fictional idea"}, headers={**origin, "X-App-Build": build}).status_code == 200

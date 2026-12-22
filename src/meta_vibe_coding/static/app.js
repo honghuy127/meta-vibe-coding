@@ -1,6 +1,7 @@
 // The Level 0 page (D030). The server applies every step; this page only sends the owner's
 // input, keeps the session in this browser and builds the brief from the current result.
 const $ = (id) => document.getElementById(id);
+const BUILD = '__BUILD__';  // Filled in by the server, so that a page from before an update is told to reload.
 const STORE = 'meta-vibe-coding.chat.v3';  // A new name whenever the saved fields change.
 const EARLIER = 'meta-vibe-coding.chat.v2';
 // Ideas saved by still earlier versions, which this page can no longer show or delete with “New idea”.
@@ -14,7 +15,6 @@ let configured = false;
 let requestSeconds = 300;
 let ideaLimit = 7;
 let serverCallsLeft = null;
-let build = '';  // Sent back with every request, so that a page from before an update is told to reload.
 let unsent = null;
 let failure = null;
 let leftOut = [];  // What the owner sent and no result will ever cover. Only a new idea clears it.
@@ -25,7 +25,7 @@ let storedRevision = null;  // Marks the copy this page last put in, or read fro
 const revisionOf = (raw) => (raw === null ? null : JSON.parse(raw)?.revision ?? raw);
 
 async function api(path, data) {
-  const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-App-Build': build}, body: JSON.stringify(data)});
+  const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-App-Build': BUILD}, body: JSON.stringify(data)});
   const result = await response.json();
   if (!response.ok) {
     const error = new Error(result.error || 'The request failed. Your answers are still on this page.');
@@ -83,9 +83,9 @@ function showEarlier() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(EARLIER)); } catch (error) { /* blocked storage or no idea in it */ }
   if (!saved?.session) return;
-  const texts = [...saved.session.conversation.filter((turn) => turn.role === 'owner').map((turn) => turn.text),
-    saved.failure?.kept, ...(saved.leftOut ?? []), saved.unsent?.answer].filter(Boolean);
-  status(`The app was updated, and the idea you had here cannot be continued. Starting a new idea deletes it. Copy what you need from what you wrote: ${quoted([...new Set(texts)])}`);
+  const texts = saved.session.conversation.filter((turn) => turn.role === 'owner').map((turn) => turn.text);
+  const unused = [saved.failure?.kept, ...(saved.leftOut ?? []), saved.unsent?.answer].filter(Boolean);
+  status(`${$('status').textContent} The app was updated. The idea you had here and its result can no longer be shown or continued, and starting a new idea deletes them. Copy what you need from what you wrote: ${quoted(texts)}${unused.length ? ` Written too, but never used in a result: ${quoted(unused)}` : ''}${saved.failure?.stopped === false ? ` ${END_IT}` : ''}`.trim());
 }
 function restore() {
   try {
@@ -96,7 +96,8 @@ function restore() {
     storedRevision = revisionOf(raw);
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: LOST, retry: true};
-    if (failure?.code === 'old_page') failure = {...failure, message: 'The app was updated, so your latest input was not sent.', next_action: 'Send it again.'};
+    if (failure?.code === 'old_page') failure = {...failure, message: 'The app was updated, so nothing was sent.',
+      next_action: failure.retry ? 'Press Retry.' : 'Send your latest input again.'};
     // These end when whoever runs the app connects the agent or restarts the server.
     if (configured && serverCallsLeft !== 0 && ['server_limit', 'disabled'].includes(failure?.code)) {
       failure = {...failure, next_action: 'The app can take requests again. Press Retry.', retry: true};
@@ -159,6 +160,10 @@ function showExportHint() {
 }
 const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
 const answeredTo = () => session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
+const latestInput = () => {  // What the newest result answers.
+  const turns = session.conversation.slice(0, -1);
+  return turns.slice(turns.findLastIndex((turn) => turn.role === 'assistant') + 1).map((turn) => turn.text);
+};
 const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
 const LOST = 'The agent may still be running. Press Retry to send your input again.';
 const END_IT = 'An agent process may still be running. Whoever runs this app should end the one named in its log.';
@@ -167,7 +172,7 @@ function showFailure() {
   const last = session?.conversation[session.conversation.length - 1];
   const waiting = !session?.result && last?.role === 'owner';  // Sent before, and still without a result.
   // A refused entry does not stop what was waiting before it.
-  const refusedAfter = ['too_long', 'invalid_input', 'old_page'].includes(failure?.code) && waiting && !ideaOver();
+  const refusedAfter = ['too_long', 'invalid_input', 'old_page'].includes(failure?.code) && !failure.retry && waiting && !ideaOver();
   const noCalls = serverCallsLeft === 0 && (failure?.retry !== false || refusedAfter);  // Another idea can use up the allowance.
   const goOn = refusedAfter && !noCalls;
   $('retry').hidden = !goOn && (!failure || failure.retry === false || noCalls);
@@ -275,6 +280,10 @@ async function send(answer = null, provisional = false, resend = false) {
     failure = result.error;
     if (result.server_calls_left !== undefined) serverCallsLeft = result.server_calls_left;
     dropUnusable(failure?.code === 'too_long' ? answer : null);
+    if (!failure) {  // The same words sent again are covered now.
+      const covered = latestInput();
+      leftOut = leftOut.filter((text) => !covered.includes(text));
+    }
     setPending(false);
     if (!failure) status('Finished. Check the interpretation and any open decisions.', 'done');
     showFailure();
@@ -282,7 +291,9 @@ async function send(answer = null, provisional = false, resend = false) {
   } catch (error) {
     if (currentRequest !== requestId) return;
     failure = error.failure || {message: error.message, next_action: LOST, retry: true};
-    if (failure.retry === false) { unsent = null; dropUnusable(answer); }
+    if (failure.code === 'old_page' && answer === null) {  // Nothing was typed, so nothing has to be sent again.
+      failure = {...failure, next_action: 'Then press Retry.', retry: true}; unsent = null;
+    } else if (failure.retry === false) { unsent = null; dropUnusable(answer); }
     setPending(false);
     showFailure();
   }
@@ -315,7 +326,7 @@ $('idea-form').addEventListener('submit', async (event) => {
     if (serverCallsLeft === 0) {
       // Keep the idea, so that it can be sent after the restart that the page asks for.
       unsent = {answer: null, provisional: false};
-      failure = {code: 'server_limit', message: 'Your idea was not sent to the agent yet.', retry: true};
+      failure = {code: 'server_limit', message: 'Your idea is kept here.', retry: true, ran: false};
       save(); showFailure(); showUsage(); render();
       return;
     }
@@ -363,7 +374,6 @@ fetch('/api/config').then((r) => { if (!r.ok) throw new Error('Backend unavailab
   ideaLimit = config.limits?.idea_assessments || 7;
   configured = config.enabled === true;
   serverCallsLeft = config.server_calls_left ?? null;
-  build = config.build ?? '';
   $('start').disabled = pending || !configured;
   if (!configured) status('The coding agent is not connected yet. Configure it before exploring an idea.');
   restore();
