@@ -652,6 +652,24 @@ no model-quality result or actual live UI flow.
   comprehension. This covers review only: the owner still decides scope, accepted risk,
   spending, live-call allowances and publication, as AGENTS.md requires.
 
+## D030: Make the chat the Level 0 product
+
+- Date: 2026-12-22; status: proposed; decision owner: repository owner. Recommended by the rule
+  fixed for T041 before the T040 results existed.
+- Context: the wrapper has to earn its extra state, cost and code. It has not. Reviewers of plan 8
+  found no clear difference, the T040 handoff test found no advantage for its briefs, and its rule
+  that only the owner's words confirm a fact has reproducible holes (T043). In plan 8 the chat used
+  25 calls, 788 s and $1.37 against 33 calls, 1,943 s and $4.11.
+- Choice: serve the transcript-only chat at `/` and remove the wrapper page, its adoption rules and
+  its native contract from the product. Git history and the recorded evidence keep them. Before
+  Level 0 is accepted, the chat brief must separate what the owner confirmed, with their words, from
+  assumptions and open questions, as L0-02 and L0-08 require.
+- Consequences: T043 is dropped. D009 to D013, D022, D026 to D028 and schema 1 no longer describe
+  the product, and Level 0 scope needs the matching edits. The chat has no program check that a fact
+  is really the owner's; the new brief field can check that quotes exist, not that they support the
+  claim. The evidence shows no difference rather than chat superiority, so a later test that shows a
+  concrete wrapper benefit would be a reason to revisit this.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

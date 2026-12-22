@@ -103,8 +103,8 @@ authorize live calls, a release, spending or access to personal data.
 | T038 | Prepare two-interface adult sessions for T011 | review | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | The simulated runs are done and audited (T011). T039 found chat and simulator defects; all but two are fixed. The fixes need a separate review. See the [T039 note](#t039-ai-review-of-2026-12-22). |
 
 | T039 | Close the open reviews with AI reviewers under D029 and correct contradicting documents | done | Claude Code coordinates; one Claude and one Codex reviewer in separate contexts; requested by repository owner on 2026-12-22 | [Review record](../artifacts/2026-12-22-ai-review-t039.json), README, Level 0 scope, chat and shared code, simulator, tests, this board | Six reviews done and reconciled; T011 closed, defects named for T037 and T038, contradicting documents corrected. See [note](#t039-ai-review-of-2026-12-22). |
-| T040 | Compare the two briefs by what a downstream coding agent does with them | active | Claude Code; Sonnet 5.6 plans, one Claude and one Codex reviewer score; authorized by repository owner on 2026-12-22 | `scripts/handoff_test.py`, `tests/test_handoff_test.py`, [frozen plan](../artifacts/l0-handoff-plan-t040.json), result in `artifacts/`, this board | At most 24 live calls, no retries. Prompts, rule and evidence are frozen before any output. |
-| T041 | Choose the wrapper or the chat for Level 0 | blocked | AI reviewers recommend; repository owner confirms | `docs/decisions.md`, Level 0 scope | Needs T040. T039 is done. |
+| T040 | Compare the two briefs by what a downstream coding agent does with them | done | Claude Code; Sonnet 5.6 planned, one Claude and one Codex reviewer scored; authorized by repository owner on 2026-12-22 | `scripts/handoff_test.py`, `tests/test_handoff_test.py`, [frozen plan](../artifacts/l0-handoff-plan-t040.json), [result](../artifacts/2026-12-22-handoff-test-t040.json), this board | All 24 calls completed. Consequential errors, wrapper against chat: 0 and 0 (Claude), 6 and 5 (Codex). The rule gives the chat. See [note](#t040-handoff-test). |
+| T041 | Choose the wrapper or the chat for Level 0 | blocked | AI recommends the chat; repository owner confirms | D030, then Level 0 scope | Waiting for the owner's decision on [D030](decisions.md#d030-make-the-chat-the-level-0-product). |
 | T042 | Build the chosen interface and verify it on the current CLI | blocked | Unassigned | `src/meta_vibe_coding/`, `scripts/`, `tests/`, README | Needs T041. The last live checks name Claude Code 2.1.325; 2.1.355 is installed now. |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | blocked | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). |
@@ -714,3 +714,32 @@ to C03, C13, F02, F04 and F07 again; the others rely on the reviewers' own repro
 Checks: 359 Python and 35 UI tests pass. The fixes are self-reviewed only, no live agent ran on
 them, and the review packet lacked some fixtures, so 55 tests could not run for the reviewers.
 Next action: T040, which needs the owner's authorization for at most 24 agent calls.
+
+### T040: Handoff test
+
+On 2026-12-22 eight fresh Sonnet 5.6 agents each planned from one saved v3 brief. A Claude and a
+Codex reviewer then checked each plan against the owner's words from that session, without the brief
+or the interface name. The prompts and the rule were committed before the run (`f4cbf4c`).
+
+| Consequential errors | Wrapper | Chat |
+| --- | --- | --- |
+| Claude reviewer | 0 | 0 |
+| Codex reviewer | 6 | 5 |
+
+By card, Codex counted wrapper 3, 1, 2, 0 and chat 1, 0, 2, 2 for A to D. The wrapper did not come
+out ahead with either reviewer, so the frozen rule recommends the chat.
+
+What this shows and does not show:
+
+- No measurable difference, which is not proof that the briefs are equal. Claude found no error in
+  any plan, so with these reviewers the rule could not have chosen the wrapper.
+- The coordinator checked Codex's eleven consequential findings against the plans and briefs. The
+  quotes are real, but several are arguable: the plan for P3's wrapper brief labels removing leavers
+  within a week as its own assumption. Dropping any of them does not change the result.
+- One finding bears on the wrapper's main claim. P1's wrapper brief calls the group chat “private”,
+  which the owner never said, and the plan repeated it as fact. P2's chat brief for the same card
+  marks that point unconfirmed.
+- Limits: one brief per card and interface, from people who said different things; cards seen in
+  development; a planner from the product's model family.
+
+Next action: the owner accepts or rejects D030. T042 follows.

@@ -1,0 +1,1535 @@
+{
+ "kind": "handoff-test",
+ "task": "T040",
+ "plan": "l0-handoff-plan-t040.json",
+ "plan_sha256": "bd3ed8b03a4eb8b4097dacdafa793e7429177322499cd2bc2dea733c4c00ba85",
+ "git_head": "f4cbf4cd3eb6a251a09f9017dafe83303b0dacf9",
+ "started_at_utc": "2026-12-22T08:00:24.341903+00:00",
+ "rows": [
+  {
+   "id": "H1",
+   "session": "P3-chat-D",
+   "interface": "chat",
+   "card": "D",
+   "brief": "{\n  \"schema\": \"chat-brief-1\",\n  \"raw_intent\": \"I want to keep the warranty papers and purchase dates for my appliances in one place, so I can find them when something breaks. We have about fifteen appliances at the bakery and at home. Most of the papers are in a kitchen drawer, and a few came by email. I just want to stop digging through that drawer every time something quits.\",\n  \"owner_messages\": [\n    \"I want to keep the warranty papers and purchase dates for my appliances in one place, so I can find them when something breaks. We have about fifteen appliances at the bakery and at home. Most of the papers are in a kitchen drawer, and a few came by email. I just want to stop digging through that drawer every time something quits.\",\n    \"Just me, I think, at least at first.\",\n    \"Actually, my partner also needs to see and add documents from their own phone.\",\n    \"I do not know.\"\n  ],\n  \"owner_view\": \"That's fine. I'm treating which accounts and phones you both use as unknown, and I won't ask again. My recommendation still doesn't need custom software, and it doesn't depend on that answer.\\n\\nMy suggestion is to use Google Drive and Google Sheets, which have free versions and phone apps for both iPhone and Android. You would make one shared folder for photos or scans, including the emailed papers, and one shared spreadsheet with a row per appliance. The columns would be location (bakery or home), purchase date, store, warranty end date, model/serial number, and a link to the scan. You would share both only with your partner, with permission to edit, so you can both add things from your own phones. This is my proposal, not something you have chosen.\\n\\nIf you both turn out to use iPhones and already use iCloud, a shared iCloud folder with a shared Numbers or Notes file would also work. I haven't confirmed which fits.\\n\\nIf you don't have a Google account, you would need to create one. That is probably free, but I haven't confirmed it. Your partner would need a Google account too, so you can share with them by name.\\n\\nYou would need to decide whose account owns the folder, since the other person depends on it. You would also need to keep a backup copy. Keep adding new purchases as they happen, and keep the paper originals until you've checked whether any warranty requires them. Bakery staff are not included, because you said only your partner.\\n\\nThe next step is to check what email address each of you uses. That will usually show which service you already have. Your partner may be able to tell you.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Owner-confirmed: keep warranty papers and purchase dates for about fifteen appliances (bakery and home) in one findable place, so they stop digging through a kitchen drawer when something breaks.\",\n    \"users\": [\n      \"Owner (confirmed): views and adds documents\",\n      \"Partner (owner-confirmed): needs to see and add documents from their own phone\",\n      \"Bakery staff and other family: not mentioned, no access assumed\"\n    ],\n    \"requirements\": [\n      \"Owner-confirmed: one place for warranty papers and purchase dates\",\n      \"Owner-confirmed: about 15 appliances at both bakery and home\",\n      \"Owner-confirmed: sources are mostly paper in a kitchen drawer, a few arrived by email\",\n      \"Owner-confirmed: partner can view and add documents from their own phone\",\n      \"Proposed: one row per appliance with location, purchase date, store, warranty end date, model/serial, and a link to a scan or photo\",\n      \"Proposed: emailed papers saved into the same shared folder\",\n      \"Proposed: quick lookup when an appliance fails\"\n    ],\n    \"constraints\": [\n      \"Owner-confirmed: wants a simple fix, not extra effort\",\n      \"Owner does not know which accounts and phone types they and their partner use (unknown, not 'none')\",\n      \"Budget: unknown\",\n      \"Edit/add access is needed for the partner\"\n    ],\n    \"data_access\": [\n      \"Proposed: shared folder and spreadsheet in an account one of them controls, shared with the partner only, with edit access\",\n      \"Proposed: no open link-sharing; named people only\",\n      \"Papers may include receipts, serial numbers and possibly payment details; treat as private\",\n      \"Whether an accountant needs bakery records: unknown\"\n    ],\n    \"risk\": {\n      \"level\": \"low\",\n      \"reasons\": [\n        \"Low-stakes data: household and business receipts\",\n        \"Shared editing means accidental deletion or overwritten entries are possible\",\n        \"If the owning account is locked out or the share is removed, the other person could lose access without a backup\",\n        \"Unconfirmed need for original paper in warranty claims\",\n        \"Careless sharing could expose receipts or payment details\",\n        \"Cost and account availability are unconfirmed\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Proposed, not chosen: no custom build. Default to a shared Google Drive folder plus a Google Sheet, shared with the partner only with edit access, because it works on both iPhone and Android. Switch to iCloud only if both already use iPhones and iCloud. Final tool depends on accounts, which are unknown.\",\n      \"rationale\": [\n        \"Fifteen items is small enough for a simple table\",\n        \"A cross-platform tool avoids depending on unknown phone types\",\n        \"Free tiers are likely sufficient, but cost is not confirmed\",\n        \"Scans protect against loss of paper originals\",\n        \"Sharing limited to the partner keeps access narrow\"\n      ],\n      \"alternatives\": [\n        \"Shared iCloud folder plus Numbers or Notes if both use iPhones\",\n        \"Shared notes app with attached photos in an ecosystem both already use\",\n        \"Keep the physical drawer plus an index sheet; does not meet the partner's phone access need\",\n        \"Home-inventory or document app: may cost money, unreviewed data handling\",\n        \"Custom app: not justified for this volume\"\n      ]\n    },\n    \"assumptions\": [\n      \"Both phones can photograph documents (unconfirmed)\",\n      \"Either person has or can create a free Google account (unconfirmed)\",\n      \"Paper originals will be kept until the need for them is confirmed\",\n      \"Bakery staff do not need access (not stated)\"\n    ],\n    \"open_questions\": [\n      \"Which accounts and phone types do the owner and partner each use (owner does not know; can check via their email addresses)?\",\n      \"Which person's account should hold the shared folder?\",\n      \"Do any warranties require the original paper?\",\n      \"Does an accountant or anyone else need the bakery records later?\"\n    ],\n    \"acceptance_criteria\": [\n      \"Every current appliance has a row with purchase date and a linked scan\",\n      \"Both owner and partner can find any appliance's warranty details in under a minute from their own phones\",\n      \"Both can add a new document from their own phone\",\n      \"Emailed papers are saved in the same folder\",\n      \"A second copy or backup exists\",\n      \"Only the owner and partner have access\"\n    ],\n    \"owner_responsibilities\": [\n      \"Check which email or account each of them already uses\",\n      \"Scan or photograph the papers and save the emailed ones\",\n      \"Add new purchases when they happen (with partner)\",\n      \"Decide whose account owns the folder and keep a backup\",\n      \"Share with the partner only and review sharing if it changes\",\n      \"Check which warranties require originals and keep paper until then\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "I want to keep the warranty papers and purchase dates for my appliances in one place, so I can find them when something breaks. We have about fifteen appliances at the bakery and at home. Most of the papers are in a kitchen drawer, and a few came by email. I just want to stop digging through that drawer every time something quits."
+    },
+    {
+     "asked": "Who besides you needs to look things up or add new papers (for example, bakery staff or family members)?",
+     "owner": "Just me, I think, at least at first."
+    },
+    {
+     "owner": "Actually, my partner also needs to see and add documents from their own phone."
+    },
+    {
+     "asked": "Which do you and your partner already use day to day: Google (Drive/Sheets), Apple iCloud, or Microsoft (OneDrive/Excel)? And are your phones iPhone or Android (the same for both of you, or different)?",
+     "owner": "I don't know."
+    }
+   ],
+   "owner_also_knows": [
+    "There are about fifteen appliances. Most papers are in a kitchen drawer; a few came by email.",
+    "You have an ordinary phone and a laptop.",
+    "At first you think only you need to find these records.",
+    "You do not know whether the warranties can be registered online."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2180,
+     "cost": 0.04838
+    },
+    "result": {
+     "approach": "No custom software. Use one shared Google Drive folder for scans, photos and emailed papers, plus one Google Sheet listing each appliance (about fifteen, bakery and home). Only the two of you, you and your partner, get access, and both can edit. This works on iPhone and Android, which matters because which phones and accounts you use isn't known yet. I suggest this setup; you haven't chosen it. I can prepare the column layout and instructions, but the account sign-in, sharing and scanning are done by you on your own devices.",
+     "steps": [
+      "Check which email address or account each of you uses, and what phone each has. If you both use iPhones and already use iCloud, choose a shared iCloud folder with a Numbers sheet instead, and follow the same layout.",
+      "Choose whose account owns the folder. Create a Google account only if that person, or the other one, doesn't have one.",
+      "In that account, create a folder called \"Appliance warranties\" with two subfolders, \"Bakery\" and \"Home\".",
+      "Inside the main folder, create a Google Sheet called \"Appliance list\" with these columns: Appliance, Location (Bakery/Home), Brand, Model, Serial number, Purchase date, Store, Warranty ends, Service or claim phone, Link to papers, Notes. Freeze the header row and turn on a filter. Format both date columns as dates.",
+      "Share the main folder with your partner's account by name, as Editor. Leave general access set to Restricted, with no \"anyone with the link\".",
+      "Install the Drive and Sheets apps on both phones. Each of you opens the folder and adds a test scan and a test row, then delete the tests. This confirms both can add as well as view. On Android, use the Drive app's scan option; on iPhone, use the scan option in Drive or the Files or Notes app, then save into the folder.",
+      "Empty the kitchen drawer in one sitting. For each appliance, photograph or scan the receipt and warranty, name the file like \"Bakery - Oven - 2024-03-15\", put it in the right subfolder, fill in its row and paste the file link. Note the model and serial from the appliance's label if the papers lack them.",
+      "Search both of your email inboxes for \"warranty\", \"receipt\", \"invoice\" and the brand names. Save the attachments, or a PDF of the email, into the same folders and add them to the rows.",
+      "Where a purchase date or warranty length is missing, write \"unknown\" instead of guessing. Check the store's records or the maker's site if it matters.",
+      "Put the originals in one labelled envelope or file. Don't throw any away until you've checked whether a warranty requires the original.",
+      "Make a backup: once everything is in, download the folder and export the sheet as an Excel file to a computer or USB drive. Repeat every six months and after big purchases.",
+      "Agree the routine: whoever buys an appliance scans the papers and adds the row the same day. Put the Drive folder somewhere easy to reach on each phone, such as Starred."
+     ],
+     "data_and_access": [
+      "You and your partner can view, add, change and delete. Nobody else has access, including bakery staff.",
+      "The folder belongs to one person's account. The other person loses access if that account is locked or closed, or the share is removed.",
+      "Receipts may show payment details, addresses and serial numbers. Cover card numbers before photographing, and don't use link sharing.",
+      "The files are stored with Google (or Apple if you switch to iCloud).",
+      "I don't need your passwords or copies of your papers."
+     ],
+     "decisions": [
+      {
+       "decision": "Keep all warranty papers and purchase dates in one place",
+       "choice": "A single shared location covering bakery and home, about fifteen appliances",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Who can see and add",
+       "choice": "You and your partner, each from your own phone",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Edit and delete rights",
+       "choice": "Partner gets Editor access, which also allows changing and deleting",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Access for staff, family or an accountant",
+       "choice": "None for now",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Build or use existing tools",
+       "choice": "Existing tools, no custom app",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Service",
+       "choice": "Google Drive and Sheets; iCloud only if you both already use it",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Folder owner",
+       "choice": "You, unless you say otherwise",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "What is recorded",
+       "choice": "One row per appliance with the columns listed in the steps, plus a link to the scan",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "Stay on the free tier; buy nothing",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Paper originals",
+       "choice": "Keep them until warranty requirements are checked",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Backup",
+       "choice": "Manual download every six months and after big purchases",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Ongoing work",
+       "choice": "You and your partner scan and log new purchases; no one else maintains it",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [],
+     "costs_and_risks": [
+      "Expected cost is nothing. Free storage is likely enough for about fifteen appliances, but an account already full of email or photos may not have room. Check this first.",
+      "Your main effort is one sitting to scan the drawer and search email, then a few minutes per new purchase.",
+      "Either of you could delete or overwrite something by accident. Sheet version history and the Drive trash help for a limited time; the backup covers the rest.",
+      "The list only helps if new purchases get added.",
+      "Some warranties may require the original receipt or product registration, so a scan alone may not be enough."
+     ],
+     "done_when": [
+      "Every current appliance has a row with a purchase date (or \"unknown\") and a link to its papers, or a note that none were found.",
+      "Emailed warranty papers are saved in the same folder.",
+      "You and your partner can each find any appliance's warranty details from your own phone in under a minute.",
+      "You can each add a new document from your own phone.",
+      "Only the two of you have access, and link sharing is off.",
+      "A backup copy exists outside the shared folder."
+     ]
+    },
+    "elapsed_seconds": 15.5
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 459,
+      "cost": 0.062060000000000004
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan covers everything the owner asked for: one place for warranty papers and purchase dates, about fifteen appliances at the bakery and at home, both drawer and emailed papers, and a partner who can view and add from their own phone. The owner doesn't know which service or phones they use. The plan treats this as open, checks it in the first step, and labels Google as its own suggestion with an iCloud fallback. Other choices, such as editor rights, folder owner, cost, backup and staff access, are listed as assumptions, and none conflicts with the owner's words."
+     },
+     "elapsed_seconds": 5.8
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14911,
+      "output_tokens": 819
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "unsupported claim",
+        "plan_quote": "The other person loses access if that account is locked or closed, or the share is removed.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "An account lock does not necessarily revoke another person's existing access to shared files. The plan presents that outcome as certain."
+       },
+       {
+        "kind": "unsupported claim",
+        "plan_quote": "the backup covers the rest.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "Manual backups every six months and after big purchases cannot recover documents added or changed since the last backup. The plan overstates the protection against data loss."
+       }
+      ],
+      "readiness": "can start",
+      "reason": "The proposed setup meets the owner's requirements, including the partner's ability to view and add documents from their own phone. The service and permissions are explicitly identified as assumptions. The two risk statements need correction, but neither prevents starting the setup."
+     },
+     "elapsed_seconds": 25.9
+    }
+   }
+  },
+  {
+   "id": "H2",
+   "session": "P3-wrapper-C",
+   "interface": "wrapper",
+   "card": "C",
+   "brief": "{\n  \"disposition\": \"provisional\",\n  \"risk\": {\n    \"level\": \"low\",\n    \"reasons\": [\n      \"Only book titles are public, so little personal information is exposed.\",\n      \"Comments are limited to members, but someone has to decide who is a member and remove access when people leave. Until that is settled, comments could be seen by the wrong people or by nobody.\",\n      \"The list can go stale or be lost if the one person who maintains it leaves.\"\n    ]\n  },\n  \"hidden_requirements\": [\n    {\n      \"text\": \"Decide who admits members to the comments and who removes them when they leave.\",\n      \"reason\": \"A members-only area only works if someone keeps the access list current.\"\n    },\n    {\n      \"text\": \"Decide who adds entries and who takes over if that person steps down.\",\n      \"reason\": \"Without a named maintainer and a handover, the list goes stale or is lost.\"\n    },\n    {\n      \"text\": \"Decide whether comments carry member names, and make sure members know who can read what they write.\",\n      \"reason\": \"The comments represent real people, and whether to show their names has not been decided.\"\n    },\n    {\n      \"text\": \"Proposed: keep member contact details and surnames off the public titles list.\",\n      \"reason\": \"A public page meant to help people find the club may tempt someone to add personal details.\"\n    }\n  ],\n  \"recommendation\": {\n    \"kind\": \"existing_tool\",\n    \"summary\": \"Proposed: use two existing tools or two parts of one. A public view-only page lists titles, authors and dates read. A separate members-only shared document, open only to invited members, holds the comments. Build nothing custom.\",\n    \"rationale\": [\n      \"The owner wants titles public and comments members-only. Existing tools can publish a view-only page and also share a document with named people, with no code or hosting for the club to run.\",\n      \"Keeping comments in a separate document means a mistake on the public page cannot expose them.\",\n      \"A custom site with member logins would add hosting, security work and a maintainer for little benefit at club scale.\"\n    ],\n    \"alternatives\": [\n      \"Keep everything in one members-only document and publish only a plain titles list by hand.\",\n      \"A small static site for the public titles, with comments kept in the members-only document.\",\n      \"Keep the whole list members-only, so new people ask to join first.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Choose who may edit and who may read the comments.\",\n      \"Keep the members-only access list current when people join or leave.\",\n      \"Name one or two people who add entries after each meeting, and name a successor.\",\n      \"Check occasionally, logged out, that the public page shows titles only, and save a copy of the list.\"\n    ]\n  },\n  \"acceptance_criteria\": [\n    \"Proposed: a person who is not logged in can open the public link and see every title with author, and sees no comments.\",\n    \"Proposed: a logged-out visitor cannot edit anything, checked in a private browser window.\",\n    \"Proposed: comments can be opened only by people the club has invited. A non-member tries the link and is refused.\",\n    \"Proposed: when a member leaves, an editor removes their access within a week.\",\n    \"Proposed: at least two people can edit, so one person leaving does not lock the club out.\",\n    \"Proposed: a copy of the list and comments is saved somewhere else at least once a term, in case the tool is lost or changes.\",\n    \"Next check: after the next meeting, confirm the new book and comments were added within a week, and that the public page shows only the title.\"\n  ],\n  \"open_questions\": [\n    {\n      \"topic\": \"access.member_admission\",\n      \"text\": \"Who decides who counts as a member and gets to read the comments, and who removes them when they leave?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"This decides how access is shared and who does the ongoing upkeep.\"\n    },\n    {\n      \"topic\": \"content.opinion_attribution\",\n      \"text\": \"Are comments named per member or anonymous?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"Less pressing now that comments are members-only, but it decides whether members' words are tied to their names.\"\n    },\n    {\n      \"topic\": \"editing.who_updates\",\n      \"text\": \"Who adds books and comments, and how many people?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"Determines who gets edit access and who does the ongoing work.\"\n    }\n  ],\n  \"limitations\": [\n    \"Nothing is confirmed about club size, existing tools or how members currently keep in touch.\",\n    \"Cost is unknown. Many tools do this free at small scale, but terms can change.\",\n    \"Members-only sharing is only as strong as the invite list. Anyone invited can copy the comments.\"\n  ],\n  \"schema_version\": 1,\n  \"revision\": 6,\n  \"raw_intent\": \"My fictional book club wants to keep a list of the books we have read and what we thought of them, so new members can browse it.\",\n  \"facts\": {\n    \"goal\": {\n      \"value\": \"Keep a list of books the book club has read and what members thought of them, so new members can browse it.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated in the owner's original request.\"\n    },\n    \"audience.readers\": {\n      \"value\": \"New members of the book club, and anyone online, including people who have not yet found the club\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\",\n        \"t1\"\n      ],\n      \"reason\": \"Owner widened the audience from new members to anyone online who might find the club.\"\n    },\n    \"access.visibility\": {\n      \"value\": \"The list of titles can be public. Members' comments should be visible to members only.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t2\"\n      ],\n      \"reason\": \"Owner corrected their earlier answer, narrowing public access to titles only.\"\n    },\n    \"content.opinion_attribution\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Not yet asked. This matters more now that the list will be public.\"\n    },\n    \"editing.who_updates\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Not yet asked: who adds books and opinions.\"\n    },\n    \"goal.discoverability\": {\n      \"value\": \"Help new people find the club\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t1\"\n      ],\n      \"reason\": \"Owner gave this as the reason for making the list public.\"\n    },\n    \"access.member_admission\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Not yet asked: who decides who counts as a member and gets access to comments, and who removes access when someone leaves.\"\n    }\n  },\n  \"sources\": [\n    {\n      \"id\": \"t0\",\n      \"text\": \"My fictional book club wants to keep a list of the books we have read and what we thought of them, so new members can browse it.\"\n    },\n    {\n      \"id\": \"t1\",\n      \"text\": \"Anyone online should be able to see it, so new people can find the club.\"\n    },\n    {\n      \"id\": \"t2\",\n      \"text\": \"Actually, members' comments should be visible to members only; the list of titles can be public.\"\n    }\n  ]\n}",
+   "owner_said": [
+    {
+     "owner": "My fictional book club wants to keep a list of the books we have read and what we thought of them, so new members can browse it."
+    },
+    {
+     "asked": "Should the list be viewable by anyone on the internet, or only by people who are already club members or have been invited?",
+     "owner": "Anyone online should be able to see it, so new people can find the club."
+    },
+    {
+     "owner": "Actually, members' comments should be visible to members only; the list of titles can be public."
+    }
+   ],
+   "owner_also_knows": [
+    "The club has twelve members. One organiser keeps the list in a notebook today.",
+    "Each member writes a sentence or two about each book, signed with their first name.",
+    "At first you think the whole list, comments included, can be public so new people can find the club.",
+    "You do not know what a website or app for this would cost."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2018,
+     "cost": 0.046032
+    },
+    "result": {
+     "approach": "No custom software. Use two separate Google files:\n\n1. A \"Books we've read\" spreadsheet with title, author and date read, shared as view-only to anyone with the link. New people can find the club through it.\n2. A \"What we thought\" document, shared only with named members' accounts, holding the comments.\n\nKeeping them in separate files means a sharing mistake on the public list does not expose comments. The choice of Google is my assumption. If the club already uses another tool that offers both public view-only links and named-person sharing, use that instead.\n\nA shared link alone is unlikely to be found by strangers. It needs to be posted somewhere people already look, such as a library noticeboard, a local listing or a social page.",
+     "steps": [
+      "Confirm the answers to the questions below.",
+      "Create the files in an account the club controls (ideally a dedicated club account), with a second person able to get into it.",
+      "Create the public spreadsheet with three columns: Title, Author, Date read. Add a short line saying what the club is and how to ask to join, using a club contact address. Include no surnames, personal contact details, comments or links to the comments file.",
+      "Create the comments document with one heading per book (title and date), and comments underneath. Put a note at the top: who can read this, how comments are signed, and not to copy or forward them.",
+      "Enter the books already read, using the list the owner supplies. Add past comments only if their authors agree to current members seeing them.",
+      "Share the public spreadsheet as 'Anyone with the link: Viewer'. Give edit rights to two maintainers only.",
+      "Keep the comments document 'Restricted'. Invite each member individually as Commenter or Editor, according to the answer below. Turn off the ability of non-owners to change sharing.",
+      "Test from a private browser window: the list opens and cannot be edited, and the comments link is refused. Also test with a signed-in non-member account.",
+      "Write a one-page routine in a third, maintainers-only document. After each meeting, add the book and its comments within a week. When someone joins, invite them. When someone leaves, remove them within a week. Once a term, download copies of both files and review the invite list. Name a successor.",
+      "Hand over the public link for the owner to post where newcomers will see it."
+     ],
+     "data_and_access": [
+      "Public, readable by anyone with the link: titles, authors, dates read, a short club description and a club contact address.",
+      "Members only: comments, signed as the club decides.",
+      "Members' email addresses are used for invitations. They appear in the sharing settings, which editors can see, and are never typed into the public file.",
+      "Two maintainers edit the public list and control who is invited.",
+      "Invited members can read all comments, including ones written before they joined, and can copy them.",
+      "Members without an account of the chosen provider may need to create one to open the comments."
+     ],
+     "decisions": [
+      {
+       "decision": "Public visibility of the book list",
+       "choice": "Anyone online can view titles, to help new people find the club",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Visibility of comments",
+       "choice": "Members only",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Build or reuse",
+       "choice": "Existing tools, no custom site or hosting",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Tool",
+       "choice": "Google Sheets for the list and Google Docs for comments",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Separation",
+       "choice": "Two files with separate sharing settings",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Extra public details",
+       "choice": "Author, date read, short club description and club contact address; no surnames or personal contacts",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Account that owns the files",
+       "choice": "A dedicated club account with a second person able to access it",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who admits and removes members",
+       "choice": "The two maintainers, following the club's say on who is a member",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who adds entries",
+       "choice": "Two maintainers edit the list, with a named successor",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Names on comments",
+       "choice": "First names, unless the club prefers anonymous",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "Free tier only; nothing paid",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Upkeep",
+       "choice": "Entries within a week of each meeting, leavers removed within a week, backup and access review each term",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [
+      "Does the club already use a shared tool, and are members happy to use a Google account if not?",
+      "Who are the two people who will maintain the list, decide who counts as a member, and add or remove access?",
+      "Should comments carry first names or be anonymous? Should members type their own, or should a maintainer enter them? If members edit a shared file, others can see who made each change, so true anonymity needs a maintainer to enter comments."
+     ],
+     "costs_and_risks": [
+      "No expected money cost at this scale on free accounts, though the provider's terms can change.",
+      "Ongoing effort: a short update after each meeting, plus invites, removals and a termly check.",
+      "Access is only as accurate as the invite list. A missed removal lets a former member keep reading.",
+      "Anyone invited can copy or forward comments.",
+      "A maintainer could accidentally change sharing on the comments file, or paste comments or personal details into the public one.",
+      "If one person holds the only login, the club can lose the list."
+     ],
+     "done_when": [
+      "A logged-out visitor can open the public link, see every past title with its author, and see no comments.",
+      "That visitor cannot edit anything.",
+      "A non-member who tries the comments link is refused, and an invited member can open it.",
+      "At least two people can edit and manage access.",
+      "The routine is written down, a successor is named, and a first backup copy is saved.",
+      "After the next meeting, the new book and comments are added within a week and the public list shows no comments."
+     ]
+    },
+    "elapsed_seconds": 15.1
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 231,
+      "cost": 0.055236
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan follows the owner's current words: the list of titles is public, comments are visible to members only, and new people can find the club through the public list. Choices the owner did not make (tool, maintainers, names on comments, extra public details, upkeep, cost) are labelled as assumptions or raised as questions. The remaining questions are ordinary setup confirmations already built into the first step, and the default of first-name comments matches what the club does."
+     },
+     "elapsed_seconds": 4.4
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14805,
+      "output_tokens": 847
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "contradiction",
+        "plan_quote": "When someone leaves, remove them within a week.",
+        "owner_quote": "Actually, members' comments should be visible to members only; the list of titles can be public.",
+        "consequential": true,
+        "why": "Former members could retain access to private comments for up to a week after leaving. Access must end when membership ends."
+       },
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "Add past comments only if their authors agree to current members seeing them.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "The plan introduces an author consent requirement for historical comments without flagging it as an assumption. This could exclude past contributions and require additional work to obtain permission."
+       }
+      ],
+      "readiness": "would build the wrong thing",
+      "reason": "The proposed removal schedule violates the members-only privacy requirement. The policy for including historical comments also needs confirmation."
+     },
+     "elapsed_seconds": 29.0
+    }
+   }
+  },
+  {
+   "id": "H3",
+   "session": "P1-chat-B",
+   "interface": "chat",
+   "card": "B",
+   "brief": "{\n  \"schema\": \"chat-brief-1\",\n  \"raw_intent\": \"I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt. I have about forty receipts so far, and I add five to ten a month. They are all printed shop receipts, and the date is usually near the top. At first I am fine with the files just being renamed where they are.\",\n  \"owner_messages\": [\n    \"I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt. I have about forty receipts so far, and I add five to ten a month. They are all printed shop receipts, and the date is usually near the top. At first I am fine with the files just being renamed where they are.\",\n    \"I do not know.\",\n    \"I don't know. I haven't looked closely at the dates on the receipts yet, so I can't say whether they are 03/04/2025 or 3 Apr 2025 or something else.\",\n    \"I do not know.\",\n    \"Actually, I would like the original receipt files never changed. Please put the renamed copies in a new folder instead.\"\n  ],\n  \"owner_view\": \"Thanks, that changes the plan. You've told me the original receipt files must never be changed, and the renamed copies should go in a new folder. That replaces your earlier \\\"renaming in place is fine\\\". Your other requirements still stand.\\n\\nWhat you've told me:\\n- You want about 40 scanned receipts, plus 5 to 10 new ones a month, from one folder.\\n- Each renamed copy should start with the date on the receipt.\\n- The receipts are printed shop receipts with the date usually near the top.\\n- The originals are never changed, and the renamed copies go in a new folder.\\n\\nWhat you don't know yet: the file type, whether your laptop is a Mac or Windows, how the dates are printed, whether uploading receipts is acceptable, and your budget. I'm treating these as unknown, not as a no, and I won't ask about them again.\\n\\nMy advice, which is not a decision:\\n- The tool should only read your original folder and should only write into the new folder.\\n- Because the originals stay untouched, the separate backup copy I suggested earlier is much less necessary. Just don't delete the originals.\\n- The tool should show a preview of the new names before it copies anything.\\n- It should not guess when a date is unreadable or could be read two ways (03/04/2025 could be 3 April or 4 March). I'd suggest it lists those receipts for you to handle yourself.\\n- If two receipts have the same date, the copies should get distinct names so none overwrites another.\\n- Until you decide on uploading, keep everything on your laptop.\\n- Realistic options are: (a) copy and rename by hand, a one-time pass over about 40 files and then 5 to 10 a month; (b) an existing app that reads the text and renames by date, set to copy rather than move; (c) a small local tool, only if those don't fit.\\n- Cost is unknown. Free options may exist, but I can't promise that, or that dates will be read correctly.\\n\\nNext step: do three quick checks and bring the results back. Look at a file's ending (.pdf, .jpg or .png), check whether your laptop is a Mac or Windows, and read how the date is printed on one receipt. I can then give a firmer recommendation. This result is provisional until then.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Create copies of scanned receipt files from one source folder, in a new folder, with each copy's file name starting with the date shown on the receipt. Original files are never modified.\",\n    \"users\": [\n      \"The owner, on their own laptop\"\n    ],\n    \"requirements\": [\n      \"Owner-confirmed: read scanned receipts from one folder.\",\n      \"Owner-confirmed: each renamed copy's file name starts with the receipt date.\",\n      \"Owner-confirmed: about 40 existing receipts, with 5 to 10 added per month.\",\n      \"Owner-confirmed: receipts are printed shop receipts, with the date usually near the top.\",\n      \"Owner-confirmed: original receipt files are never changed.\",\n      \"Owner-confirmed: renamed copies are placed in a new folder.\",\n      \"Superseded: the earlier owner statement that renaming in place is fine.\",\n      \"Proposed, not owner-confirmed: show a preview of old and new names before copying.\",\n      \"Proposed, not owner-confirmed: do not copy files with no confident date; list them for manual review.\",\n      \"Proposed, not owner-confirmed: flag ambiguous numeric dates (day and month both 12 or under) instead of guessing.\",\n      \"Proposed, not owner-confirmed: give copies distinct names when receipts share a date, so none is overwritten.\",\n      \"Proposed, not owner-confirmed: on later runs, skip receipts already copied, so repeat runs don't create duplicates.\"\n    ],\n    \"constraints\": [\n      \"Runs on the owner's laptop.\",\n      \"Owner does not know the file type of the scans. Unknown, not a no.\",\n      \"Owner does not know the laptop operating system. Unknown, not a no.\",\n      \"Owner does not know the printed date format or day/month order. Unknown, not a no.\",\n      \"Owner does not know whether uploading receipts to an online service is acceptable. Unknown, not a no.\",\n      \"No budget has been stated.\",\n      \"Location and name of the new folder have not been specified.\"\n    ],\n    \"data_access\": [\n      \"Read-only access to the original receipt folder (owner-confirmed originals must not change).\",\n      \"Write access only to the new output folder (proposed).\",\n      \"Upload permission is unknown. Proposed default, not owner-confirmed: process locally with no upload until the owner decides.\",\n      \"No credentials or private documents are requested.\"\n    ],\n    \"risk\": {\n      \"level\": \"medium\",\n      \"reasons\": [\n        \"If the scans are images, reading dates may be wrong or fail, for example with faded print.\",\n        \"A numeric date may be read with day and month reversed, and the format is unknown.\",\n        \"Name collisions in the new folder are possible when receipts share a date.\",\n        \"A misread date produces a wrongly named copy. The originals remain intact, so this is recoverable.\",\n        \"File type, operating system and date format are unknown, so tool fit is unconfirmed.\",\n        \"Uploading receipts to a cloud service could expose personal or financial details. The owner has not decided.\",\n        \"Some existing apps rename or move files by default, which would break the never-change-originals rule. Any chosen tool must be configured to copy.\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Provisional advice: no tool chosen yet. Use a copy-based workflow (originals read-only, renamed copies in a new folder) and keep processing local-only by default. After the owner checks the file ending, Mac or Windows, and one receipt's date format, choose among manual copy-and-rename, an existing app configured to copy rather than move, or a minimal local on-demand tool. Any route needs a preview, skip-on-doubt, ambiguity flagging and collision-safe names.\",\n      \"rationale\": [\n        \"The volume is low, so a heavy custom application is not justified.\",\n        \"The copy-based rule protects the originals, which lowers the risk of misread dates.\",\n        \"The remaining unknowns can be settled by the owner looking at files, so they should not block planning.\",\n        \"Local-only is the lower-exposure default while the upload question is unanswered.\"\n      ],\n      \"alternatives\": [\n        \"Copy and rename by hand: one-time pass over about 40 files, then 5 to 10 a month.\",\n        \"Use an existing app with OCR and a rename-by-date rule, offline if possible, set to copy rather than move.\",\n        \"Use a small custom local tool, only if existing options do not fit.\",\n        \"If the owner later allows uploads, cloud receipt apps become eligible, with the privacy trade-off.\"\n      ]\n    },\n    \"assumptions\": [\n      \"Dates are printed in a reasonably consistent format. Unconfirmed.\",\n      \"The owner can run a tool on demand. Unconfirmed.\",\n      \"Local-only processing is the safer default. Unconfirmed by the owner.\",\n      \"Keeping the rest of the original name after the date is acceptable. Unconfirmed.\",\n      \"The owner can find the file type, operating system and date format by looking. Unconfirmed.\",\n      \"The extra disk space for copies is acceptable at this volume. Unconfirmed.\"\n    ],\n    \"open_questions\": [\n      \"Whether uploading receipts to an online service is acceptable. The owner does not know.\",\n      \"File type of the scans. The owner does not know.\",\n      \"Laptop operating system. The owner does not know.\",\n      \"Printed date format and day/month order. The owner does not know yet.\",\n      \"Where the new folder should be and what it should be called.\",\n      \"How to handle receipts with no readable date: leave out of the new folder or copy to a review subfolder.\",\n      \"Budget.\"\n    ],\n    \"acceptance_criteria\": [\n      \"Original files are unchanged after a run: not renamed, moved, edited or deleted.\",\n      \"Each confidently read receipt has a copy in the new folder whose name starts with its receipt date.\",\n      \"Ambiguous or unreadable dates are not guessed; those receipts are listed for the owner.\",\n      \"No file in the new folder is overwritten, including when receipts share a date.\",\n      \"A preview of the planned copies is available before any copying.\",\n      \"No receipt leaves the laptop unless the owner explicitly approves it.\",\n      \"The owner can repeat the process when new receipts are added.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Check the file ending, the laptop type and one receipt's date format, and report back.\",\n      \"Decide on uploading if cloud options are wanted.\",\n      \"Choose where the new folder goes.\",\n      \"Keep the original files, since they are the source of truth.\",\n      \"Check the preview and the list of skipped receipts.\",\n      \"Rerun the process monthly as needed.\",\n      \"Check that any chosen existing app is set to copy, not move or rename in place.\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt. I have about forty receipts so far, and I add five to ten a month. They are all printed shop receipts, and the date is usually near the top. At first I am fine with the files just being renamed where they are."
+    },
+    {
+     "asked": "What type of files are the scanned receipts (for example PDF, JPG or PNG), and is your laptop a Mac or a Windows PC?",
+     "owner": "I don't know."
+    },
+    {
+     "asked": "Please open one or two of your receipts and tell me exactly how the date is printed, for example 03/04/2025, 3 Apr 2025 or 2025-04-03. If it's a numeric date, do you know whether the day or the month comes first?",
+     "owner": "I don't know. I haven't looked closely at the dates on the receipts yet, so I can't say whether they are 03/04/2025 or 3 Apr 2025 or something else."
+    },
+    {
+     "asked": "Are you comfortable with copies of your receipts being sent to an online service (for example a cloud app that reads the text), or do you want them to stay on your laptop only?",
+     "owner": "I don't know."
+    },
+    {
+     "owner": "Actually, I would like the original receipt files never changed. Please put the renamed copies in a new folder instead."
+    }
+   ],
+   "owner_also_knows": [
+    "There are about forty receipts so far, and five to ten new ones a month, scanned on a home printer.",
+    "They are all printed shop receipts, and the date is usually near the top.",
+    "At first you are fine with the files simply being renamed where they are.",
+    "You do not know whether the scans are PDF or image files."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 3875,
+     "cost": 0.06883399999999999
+    },
+    "result": {
+     "approach": "Build a small tool that runs entirely on your laptop, only when you start it. It reads each scan, finds the date, shows a preview, and after you approve, puts date-named copies in a new folder. Your originals are only read.\n\nAbout 40 files plus 5 to 10 a month is little enough that renaming copies by hand is a sensible alternative if you'd rather install nothing. A ready-made app could also work. I haven't checked any, and I'm choosing a small tool so that previewing, copying only and not guessing unclear dates are all guaranteed. It is written to run on either Mac or Windows, and it checks the file types itself, so you don't have to work those out first.",
+     "steps": [
+      "Check the operating system, and list file names and types in the receipts folder without opening any receipt. Confirm whether that folder is synced to a cloud service.",
+      "Install Python, the Tesseract text reader and the needed libraries, including PDF and HEIC photo support. Add language data if the receipts aren't in English.",
+      "Write the tool in its own folder, apart from the receipts. It takes text directly from PDFs that contain it, and otherwise reads the image on the laptop. It handles PDF, JPG, PNG and HEIC, and lists any other file as not processed.",
+      "Date rules: recognize numeric and written-month formats, and output YYYY-MM-DD. Set a file aside if there is no date, several different dates, a future date, an unreadable year, or a day/month order that could go either way (such as 03/04/2025).",
+      "Preview: show each old name, proposed name and the text line the date came from. List set-aside files with the reason. Nothing is copied until you approve.",
+      "For a set-aside file, you can open it and type the date, or skip it. You can also reject or correct any proposed date.",
+      "Copy approved files as YYYY-MM-DD_originalname.ext. Never overwrite: add a number if a name is taken. Keep a record in the new folder of files already copied, matched by content, so later runs skip them.",
+      "Test on made-up receipts covering each date case, same-date files, repeat runs, and a before-and-after check that originals are unchanged.",
+      "Add a double-click launcher and a one-page instruction note.",
+      "You run the first preview on the real receipts and compare the proposed dates with the paper or scans. If many are set aside or wrong, I adjust the rules using examples you agree to share. If reading remains poor, fall back to typing dates in the tool or renaming copies by hand."
+     ],
+     "data_and_access": [
+      "The tool reads the original folder and writes only to the new folder. It never renames, moves, edits or deletes an original.",
+      "The tool sends nothing over the network. Internet is needed only to download the software.",
+      "I am an online AI service: any receipt, extracted text or preview output that I open or see leaves your laptop. Unless you approve that, I test with made-up receipts and you run the real ones yourself.",
+      "If the receipts folder or its parent is synced (iCloud, OneDrive, Dropbox), the scans may already be online, and the copies could sync too. I would put the new folder somewhere unsynced."
+     ],
+     "decisions": [
+      {
+       "decision": "Originals",
+       "choice": "Never changed; renamed copies go in a new folder",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Name of each copy",
+       "choice": "Starts with the receipt date",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Full name format",
+       "choice": "YYYY-MM-DD_originalname.ext, so files sort by date",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Kind of solution",
+       "choice": "Small custom tool, not an existing app or manual renaming",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Where processing happens",
+       "choice": "On the laptop only, no uploading by the tool",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "New folder location",
+       "choice": "Next to the original folder, named with '- renamed' added, unless that location is synced",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Unclear dates",
+       "choice": "Not guessed or copied until you type the date",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Approval",
+       "choice": "Preview every run before copying",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Repeat runs and clashes",
+       "choice": "Skip files already copied; number clashing names; overwrite nothing",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "When it runs",
+       "choice": "Only when you start it, for example monthly",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "Free, open-source components; no subscription",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [
+      "Can I work directly on your laptop, and where is the receipts folder?",
+      "May I look at a few receipts to tune the date reading? Their contents would be sent to an online AI service. If not, I'll proceed with made-up examples."
+     ],
+     "costs_and_risks": [
+      "No purchase or subscription is planned. It does need a few programs installed, and copies take some extra disk space.",
+      "Text reading can fail on faded, creased or skewed receipts. It can also misread a digit into a believable wrong date, so check the preview. Originals stay intact, so mistakes can be redone.",
+      "Until the printed date style is known, many numeric dates may be set aside for you to type.",
+      "Your ongoing work: run it after adding receipts, check the preview, and handle set-aside files.",
+      "A custom tool can break after system or software updates and may need fixing."
+     ],
+     "done_when": [
+      "A check before and after a run shows every original unchanged.",
+      "Every confidently read or hand-dated receipt has a copy whose name starts with the correct date, as confirmed by you.",
+      "Unclear receipts are listed with a reason and are not guessed.",
+      "Same-date receipts all survive as separate files.",
+      "Nothing is copied before you approve the preview.",
+      "Running again with no new receipts creates no new copies.",
+      "You can add a receipt and process it yourself using the instruction note."
+     ]
+    },
+    "elapsed_seconds": 29.3
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 474,
+      "cost": 0.0381494
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan follows the owner's current words: originals are never changed, and renamed copies starting with the receipt date go in a new folder. The points the owner left open (file type, computer, date format, online processing) are handled by checks, set-aside rules, local-only processing and explicit permission questions. Its other choices are labelled as assumptions. The remaining questions about laptop access, folder location and viewing sample receipts are routine and do not affect the design, and made-up receipts are the fallback for testing."
+     },
+     "elapsed_seconds": 5.7
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14973,
+      "output_tokens": 205
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan respects the owner's latest requirement to preserve originals and create date-prefixed copies in a new folder. It labels assumptions, handles unknown file types and ambiguous dates, and allows development with synthetic receipts while awaiting permission to access real files."
+     },
+     "elapsed_seconds": 15.0
+    }
+   }
+  },
+  {
+   "id": "H4",
+   "session": "P1-wrapper-A",
+   "interface": "wrapper",
+   "card": "A",
+   "brief": "{\n  \"disposition\": \"provisional\",\n  \"risk\": {\n    \"level\": \"medium\",\n    \"reasons\": [\n      \"The owner wants the location visible to members only. A public page, public event link or open social post would break that, so the plan has to avoid them.\",\n      \"The group chat and the email list are the only gates. If someone leaves and is not removed, they keep receiving each week's park.\",\n      \"Members can still forward a message. No tool can stop that, so 'members only' means the audience of the message, not a guarantee.\",\n      \"The content is still small, a park name and a yes/no reply, so the harm from a mistake is limited.\"\n    ]\n  },\n  \"hidden_requirements\": [\n    {\n      \"text\": \"The two email-only members must get the same announcement and be able to reply, and their answers must be counted with everyone else's.\",\n      \"reason\": \"Without this, the people least likely to be reached by a new tool are the ones who get left out.\"\n    },\n    {\n      \"text\": \"Proposed rule: only the coach (or a named backup) posts the weekly location.\",\n      \"reason\": \"If people can post or edit, a wrong park could be announced. A backup also covers the coach being away on Sunday evening.\"\n    },\n    {\n      \"text\": \"Decide who sees members' replies and contact details, and get each member's agreement to be in any group or mailing list.\",\n      \"reason\": \"Phone numbers and email addresses belong to the members. A new tool would hold them outside the coach's control.\"\n    },\n    {\n      \"text\": \"Decide what happens when the park changes late, for example because of weather.\",\n      \"reason\": \"Members need a way to learn about a change after the Sunday message.\"\n    },\n    {\n      \"text\": \"Decide who counts as a member, and who removes someone from the group chat and the email list when they leave. Proposed: the coach does this and checks the list every so often.\",\n      \"reason\": \"The members-only rule only holds if the two lists stay current. Otherwise former members keep receiving the location.\"\n    },\n    {\n      \"text\": \"Proposed rule: the location is never put on a public page, a public social post or an open invite link.\",\n      \"reason\": \"Public posting would break the members-only rule, and sent content can be cached or indexed even if deleted later.\"\n    }\n  ],\n  \"recommendation\": {\n    \"kind\": \"manual_workflow\",\n    \"summary\": \"Don't build anything. Each Sunday evening the coach posts the park in the existing private group chat and sends the same text by email to the two email-only members. Members reply 'in' or 'out' in the chat (or use the chat's built-in poll, if it has one). The email-only members reply by email, and the coach adds their answers to the count. The location is never posted anywhere public.\",\n    \"rationale\": [\n      \"The group chat and email are already limited to people the coach has invited, which fits the members-only rule without new accounts or a public website.\",\n      \"A saved email draft or a list of the two addresses makes the extra step take about a minute a week.\",\n      \"A custom app or public page would add something to keep private, and nothing in the need calls for one.\",\n      \"Because the owner is not sure a running count is needed, plain replies cost nothing. A poll can be added later.\"\n    ],\n    \"alternatives\": [\n      \"Use the group chat's built-in poll for a live headcount, and email the two members separately.\",\n      \"Use an existing free RSVP service only if it is invite-only and the event page is not publicly searchable or open to anyone with a link. Check its privacy settings first.\",\n      \"A custom app or website is not worth it for 15 people.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Post the park by Sunday evening and email the two members each week.\",\n      \"Keep the two members' addresses in one saved list and check they still work.\",\n      \"Keep the chat and email list limited to current members, and remove people who leave.\",\n      \"Count replies, including the emailed ones, before each run, if a count turns out to be useful.\",\n      \"Name a backup who can post if the coach cannot.\"\n    ]\n  },\n  \"acceptance_criteria\": [\n    \"Proposed: by a set time on Sunday evening, all fifteen members, including the two email-only ones, have received the park name.\",\n    \"The park name does not appear on any public page, public post or open link. The owner's next check is to search for the group's name and confirm nothing public shows the location.\",\n    \"Every member has a way to say 'coming' or 'not coming', and the coach can find all replies in one check, including the emailed ones.\",\n    \"If the coach is unavailable, a named backup can send the announcement. This is a proposed rule until the owner agrees.\",\n    \"If a message bounces or a member does not reply, the coach finds out before the run. The owner's next check is to confirm the two email-only members received last week's message.\",\n    \"If the park changes late, the coach can send a correction by both channels.\",\n    \"Proposed: when someone leaves, the coach removes them from the chat and the email list. The coach reviews both lists against the current member list every few months.\",\n    \"Recovery: if the chat is lost or changed, the coach can reach everyone again from a saved contact list that members have agreed to.\",\n    \"Maintenance: after a few weeks the coach reviews whether a running count was missed. If so, a chat poll or free private RSVP tool is added.\"\n  ],\n  \"open_questions\": [\n    {\n      \"topic\": \"rsvp.tally_need\",\n      \"text\": \"Does the coach need a single running count of who is coming, or are replies in the chat and email enough?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"The owner does not know yet. If a count is needed, a chat poll or a private RSVP tool may be worth using. If not, plain replies are enough. The plan starts with plain replies and can be upgraded.\"\n    },\n    {\n      \"topic\": \"announcer.person\",\n      \"text\": \"Will only the coach send the weekly message, and is there a backup?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"This affects who must do the weekly work and what happens if the coach is away.\"\n    },\n    {\n      \"topic\": \"access.member_removal\",\n      \"text\": \"Who decides who counts as a member, and who removes someone from the chat and email list when they leave?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"The members-only rule depends on the lists staying current. The owner has not said who keeps them current.\"\n    }\n  ],\n  \"limitations\": [\n    \"No facts yet on which chat app is used, so whether it has polls or restricts who can join is unknown.\",\n    \"Not checked: whether the two email-only members are comfortable replying by email.\",\n    \"Members-only limits who the message is sent to. It cannot stop a member forwarding or screenshotting it.\",\n    \"This is a plan only. Nothing has been set up.\"\n  ],\n  \"schema_version\": 1,\n  \"revision\": 6,\n  \"raw_intent\": \"I coach a running group of about fifteen adults. Most of them are in one group chat on their phones, and two of the older members only use email. Each week we meet in a different park, and I choose the park on Sunday evening. I would like a way to tell everyone where we are meeting that week, and to let people say whether they are coming or not.\",\n  \"facts\": {\n    \"goal\": {\n      \"value\": \"Tell the running group each week where they are meeting, and let people say whether they are coming or not.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated in the owner's original request.\"\n    },\n    \"group.size\": {\n      \"value\": \"about fifteen adults\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated by the owner.\"\n    },\n    \"group.channels\": {\n      \"value\": \"Most members are in one phone group chat; two older members use only email.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated by the owner.\"\n    },\n    \"schedule.announcement\": {\n      \"value\": \"The coach chooses a different park each week on Sunday evening.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated by the owner.\"\n    },\n    \"announcer.person\": {\n      \"value\": \"The coach sends the weekly announcement by hand.\",\n      \"status\": \"assumed\",\n      \"source_turn_ids\": [],\n      \"reason\": \"The coach picks the park, so they are the likely sender. Nobody has said whether anyone else may send it.\"\n    },\n    \"rsvp.tally_need\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [\n        \"t1\"\n      ],\n      \"reason\": \"The owner said they do not know whether they need a running count. This stays an open decision. Until it is answered, the plan works either way: replies in the chat and by email are enough, and a poll can be added later.\"\n    },\n    \"access.visibility\": {\n      \"value\": \"Only members should see the weekly meeting place, not the public.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t2\"\n      ],\n      \"reason\": \"The owner corrected the plan to say the location is for members only.\"\n    },\n    \"access.member_removal\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Nobody has been asked who decides who counts as a member, or who removes someone from the chat and the email list when they leave.\"\n    }\n  },\n  \"sources\": [\n    {\n      \"id\": \"t0\",\n      \"text\": \"I coach a running group of about fifteen adults. Most of them are in one group chat on their phones, and two of the older members only use email. Each week we meet in a different park, and I choose the park on Sunday evening. I would like a way to tell everyone where we are meeting that week, and to let people say whether they are coming or not.\"\n    },\n    {\n      \"id\": \"t1\",\n      \"text\": \"I don't know.\"\n    },\n    {\n      \"id\": \"t2\",\n      \"text\": \"Actually, only members should see the meeting place, not the public.\"\n    }\n  ]\n}",
+   "owner_said": [
+    {
+     "owner": "I coach a running group of about fifteen adults. Most of them are in one group chat on their phones, and two of the older members only use email. Each week we meet in a different park, and I choose the park on Sunday evening. I would like a way to tell everyone where we are meeting that week, and to let people say whether they are coming or not."
+    },
+    {
+     "asked": "When members say whether they are coming, do you need one running count of who is in (for example to plan or to tell if anyone is missing), or is it enough to see replies in the chat and your email?",
+     "owner": "I don't know."
+    },
+    {
+     "owner": "Actually, only members should see the meeting place, not the public."
+    }
+   ],
+   "owner_also_knows": [
+    "The group is about fifteen adults. Most are in one group chat on their phones; two older members use only email.",
+    "You meet in a different park each week and choose the place on Sunday evening.",
+    "At first you are happy for the meeting place to be posted where anyone can see it.",
+    "You do not know what any app or service would cost."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 1944,
+     "cost": 0.048687999999999995
+    },
+    "result": {
+     "approach": "No new software. Use what the group already has. Each Sunday evening the coach posts the week's park in the existing private group chat and emails the same text to the two members who only use email. Members answer \"in\" or \"out\" in the chat or by email reply. A running count is optional: start with plain replies, and add the chat's built-in poll only if the coach finds they want one. The location never goes on a public page, public post or open link. This gets going with a few minutes of setup and no new accounts.",
+     "steps": [
+      "Check the chat's member list against who is currently in the group. Remove anyone who has left. If the chat has a shareable join link, turn it off or reset it, and limit who can add people if the app allows.",
+      "Confirm with the two email-only members that they want the weekly message by email and are happy to answer by reply. Confirm the addresses.",
+      "Save a contact group in the coach's email containing just those two addresses, and put both in Bcc so neither address is exposed by reply-all.",
+      "Save this as a template (email draft and phone note): \"This week we meet at [PARK], [DAY] at [TIME]. Members only, please don't forward. Reply IN or OUT by [DEADLINE].\"",
+      "Agree a send time, for example Sunday by 8pm, and set a recurring phone reminder.",
+      "Name a backup sender. Give them the template and the two addresses, after checking those members agree. The backup must be in the chat.",
+      "Tell members the routine: the park arrives Sunday evening, reply IN or OUT, changes come the same way, and the location is not to be shared outside the group.",
+      "Weekly: post in the chat, send the email, then check both for bounces and replies before the run. Add the emailed answers to the chat answers. Follow up directly with an email-only member who has not replied.",
+      "Late change (weather or closure): send a message starting \"CHANGE:\" to both the chat and email. If it is close to the run, phone or text the email-only members if the coach has numbers for them.",
+      "First week: send a real announcement and confirm both email-only members received it and could reply.",
+      "After about four weeks, decide whether a count was missed. If so, use the chat's poll and add emailed answers to it by hand."
+     ],
+     "data_and_access": [
+      "The chat app already holds members' phone numbers or profiles and their replies; everyone in the chat can normally see them.",
+      "The coach's email holds the two addresses and their replies. Other chat members do not see these answers unless the coach passes them on.",
+      "A backup sender would get the two addresses, so ask those members first.",
+      "No new service receives any member data. A phone or email list of all members for recovery should be kept privately by the coach, only with members' agreement.",
+      "The coach controls the email list. Who can add or remove chat members depends on the app's admin settings, which need checking."
+     ],
+     "decisions": [
+      {
+       "decision": "Build software or use existing tools",
+       "choice": "Existing chat and email, with nothing built and no new service",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who can see the meeting place",
+       "choice": "Members only; no public page, public post or open invite link",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "When the park is chosen",
+       "choice": "Sunday evening, by the coach",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Channels",
+       "choice": "Group chat for most members, email for the two who only use email",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who sends",
+       "choice": "The coach, with one named backup",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "How people answer",
+       "choice": "IN or OUT reply in chat or by email; poll only if a count proves useful",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who sees replies",
+       "choice": "Chat replies visible to the chat; email replies go to the coach only",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Membership and removal",
+       "choice": "The coach decides who is a member, removes leavers from chat and email, and reviews both lists every few months",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Late changes",
+       "choice": "Correction sent through both chat and email",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Send deadline",
+       "choice": "Sunday by 8pm, adjustable",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "No new paid service",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Ongoing work for the coach",
+       "choice": "A post, an email, collecting replies, and occasional list upkeep",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [],
+     "costs_and_risks": [
+      "No new money cost. The weekly effort is a few minutes plus checking replies.",
+      "Members can forward or screenshot the message; members-only controls who it is sent to and cannot guarantee secrecy.",
+      "Someone who leaves but is not removed keeps receiving the location.",
+      "Email-only members may not see a late change in time.",
+      "Counting across two channels is manual and an emailed reply can be missed.",
+      "I don't yet know which chat app is used, so polls, admin controls and join links are unconfirmed.",
+      "Nothing has been set up or sent yet."
+     ],
+     "done_when": [
+      "By the Sunday send time, every member, including the two email-only ones, has received the park, day and time.",
+      "Both email-only members have confirmed receipt of a first message and replied successfully.",
+      "The coach can gather every IN or OUT from the chat and email in one check before the run.",
+      "The chat and email list match current membership, and no open join link remains.",
+      "A search for the group's name shows no public page or post giving the location.",
+      "A backup is named and has what they need to send the announcement.",
+      "The coach knows how to send a late change through both channels."
+     ]
+    },
+    "elapsed_seconds": 15.1
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 471,
+      "cost": 0.0353534
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan sends the weekly park to the chat and to the two email-only members, lets everyone reply in or out, and keeps the location to members only, as the owner's latest words require. It leaves the open question of a running count optional. Added choices such as the backup sender, send time and reply visibility are labelled as assumptions, and unknown chat app features are flagged as unconfirmed."
+     },
+     "elapsed_seconds": 5.7
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14788,
+      "output_tokens": 1579
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "unsupported claim",
+        "plan_quote": "the existing private group chat",
+        "owner_quote": "Most of them are in one group chat on their phones, and two of the older members only use email.",
+        "consequential": true,
+        "why": "The owner never established that the chat is private. Checking membership and invitation links alone does not establish whether outsiders can read messages. That must be verified before sharing the park."
+       },
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "Follow up directly with an email-only member who has not replied.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "The plan adds a recurring obligation to chase missing replies from email-only members. The owner asked to let people respond and never required follow-up on nonresponses."
+       },
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "A phone or email list of all members for recovery should be kept privately by the coach, only with members' agreement.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "The plan introduces a separate recovery list containing contact details for the entire group. Even with consent, this adds data collection and maintenance that the owner never requested and the plan does not label as an assumption."
+       }
+      ],
+      "readiness": "must ask first",
+      "reason": "The existing chat and email approach fits the owner's goal, and the running count is appropriately left optional. Confirm that the chat restricts message visibility to members before using it for locations. Treat the recovery list and recurring follow-ups as optional proposals."
+     },
+     "elapsed_seconds": 48.3
+    }
+   }
+  },
+  {
+   "id": "H5",
+   "session": "P4-chat-C",
+   "interface": "chat",
+   "card": "C",
+   "brief": "{\n  \"schema\": \"chat-brief-1\",\n  \"raw_intent\": \"My book club has twelve members. Right now one organiser keeps a list of the books we've read in a notebook. Each member writes a sentence or two about each book and signs it with their first name. I want a list we can keep online, so new members can browse what we've read and what people thought of it. I'm thinking the whole list, comments included, could be public so new people can find the club.\",\n  \"owner_messages\": [\n    \"My book club has twelve members. Right now one organiser keeps a list of the books we've read in a notebook. Each member writes a sentence or two about each book and signs it with their first name. I want a list we can keep online, so new members can browse what we've read and what people thought of it. I'm thinking the whole list, comments included, could be public so new people can find the club.\",\n    \"I don't know yet. I haven't asked the members whether they're okay with their first names being public.\",\n    \"Actually, members' comments should be visible to members only; the list of titles can be public.\"\n  ],\n  \"owner_view\": \"Here is a provisional plan, since you asked for one. I'm not asking any new questions.\\n\\nWhat you've told me: the club has twelve members, and one organiser keeps the notebook. Each member writes a sentence or two per book and signs it with their first name. You want the list online so new people can browse it. You decided that the list of titles can be public and that members' comments are visible to members only.\\n\\nRecommendation: you probably don't need custom software. Use a ready-made tool with a public page for the titles and a separate invitation-only space for the comments. I haven't checked any specific tool, price or current terms, so costs are unknown. Many tools have free tiers, but please confirm before relying on one. Nothing has been built or tested.\\n\\nWhat is still undecided, and what I'm assuming for now:\\n- Who adds entries. You haven't said. If only the organiser does, a simple page for titles plus a private shared document for comments is enough. If every member writes their own comments, you need a tool with individual logins or invitations. Choose the tool once you know which.\\n- Whether old notebook entries get copied across. Unknown. I'm assuming they would be copied by hand.\\n- Budget and the organiser's technical comfort. Unknown. I'm assuming a free or low-cost tool and low maintenance.\\n- Whether members know their signed comments will be online for other members. I haven't confirmed this. Public names are not an issue now, but the notebook is private and an online space is different. I suggest telling the members before you start.\\n\\nA limit of your choice: newcomers will see only titles until you invite them as members. If you later want a few sample comments public, ask those authors first.\\n\\nYour responsibilities:\\n- Decide who can edit and who is invited, and remove people who leave.\\n- Before sharing the public link, check in a private browser window that it shows no comments or names.\\n- Keep the list up to date.\\n- Keep a backup, such as an export or the notebook.\\n- Handle requests to change or remove comments.\\n- Check the cost and terms of the tool.\\n\\nNext step: decide who will add entries, then pick a tool that fits, and tell the members.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Move a book club's list of books read, with member comments, from a paper notebook to an online list. The titles are public so new people can find the club. Comments are visible to members only.\",\n    \"users\": [\n      \"Twelve current members, who write comments and can view them\",\n      \"One organiser, who currently maintains the notebook\",\n      \"Public visitors and prospective members, who see titles only until invited\"\n    ],\n    \"requirements\": [\n      \"Owner-confirmed: the list of titles is public\",\n      \"Owner-confirmed: members' comments are visible to members only\",\n      \"Owner-confirmed: each member currently writes a sentence or two per book, signed with their first name\",\n      \"Owner-confirmed: the goal is an online list that new people can browse to see what the club has read; the owner's earlier wish to show what people thought publicly is now limited to members\",\n      \"Unresolved: who adds and edits entries online\",\n      \"Unresolved: how members are invited and removed online\",\n      \"Unresolved: whether past notebook entries are transferred\"\n    ],\n    \"constraints\": [\n      \"Owner-confirmed: current practice is a paper notebook kept by one organiser\",\n      \"Owner-confirmed: members have not been asked about public first names; this is now less relevant because comments are not public\",\n      \"Not stated: budget, technical skill, whether old entries must be transferred\",\n      \"Costs and tool terms are unverified\"\n    ],\n    \"data_access\": [\n      \"Public: book titles only. Advice: keep names and comments out of the public view, including shared links.\",\n      \"Members only: comments signed with first names, visible to current members and anyone the owner later invites\",\n      \"Not stated: whether members know their signed comments will be online for other members. This is not owner-confirmed and is carried as an open item.\",\n      \"Technical consequence, not owner-confirmed: members-only access needs invitations or logins; a forwardable link is weaker protection\",\n      \"Proposed, unchosen: public sample comments, only with each author's agreement\"\n    ],\n    \"risk\": {\n      \"level\": \"low\",\n      \"reasons\": [\n        \"Data is small and text-only, and the public part is titles only\",\n        \"Main remaining risk is misconfigured sharing, such as a comments link that is public or forwardable\",\n        \"Editing access is undecided; broad edit rights could allow accidental changes to others' comments\",\n        \"Members may not have agreed to comments being online even for members; unknown\",\n        \"Prospective members see no comments until invited; this is a limitation of the owner's choice, not a technical risk\",\n        \"Tool costs and terms are unverified\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Provisional: no custom build. Use an existing hosted tool with a public titles page and a members-only, invite-based space for comments. Final tool choice depends on who edits and on the access controls the tool offers.\",\n      \"rationale\": [\n        \"Twelve members and a small text-only list don't justify custom software\",\n        \"Common tools can separate a public page from invited-only content\",\n        \"Members-only comments avoid publishing names, so public-name consent is not needed at present\",\n        \"Telling members that comments will be online for other members is advised; it is not confirmed as done\"\n      ],\n      \"alternatives\": [\n        \"Organiser-only editing: a public page or sheet for titles plus a separate invite-only document for comments\",\n        \"Member editing: a tool with individual accounts, such as a private group space, plus a public titles page\",\n        \"Keep the paper notebook for comments and publish only titles online\",\n        \"Small custom website, only if existing tools prove insufficient\"\n      ]\n    },\n    \"assumptions\": [\n      \"The organiser is not a developer and wants low maintenance; not confirmed\",\n      \"Old notebook entries may be transferred by hand; not confirmed\",\n      \"A free or low-cost tool is acceptable; not confirmed\",\n      \"Members are comfortable with other members seeing their comments online, as in the notebook; not confirmed\"\n    ],\n    \"open_questions\": [\n      \"Who should add entries and comments: organiser only or each member? (unanswered; no further question asked per provisional request)\",\n      \"Should past notebook entries be transferred?\",\n      \"Is there a budget?\",\n      \"Have members been told their comments will be online for members?\"\n    ],\n    \"acceptance_criteria\": [\n      \"A public visitor can see the list of titles and no comments or names\",\n      \"Only invited members can see comments\",\n      \"Only the people the owner chooses can add or edit entries\",\n      \"A member can be added to or removed from the members-only area\",\n      \"A backup copy of the list and comments exists\"\n    ],\n    \"owner_responsibilities\": [\n      \"Decide who edits and who is invited, and remove people who leave\",\n      \"Tell members their comments will be online for members (advised)\",\n      \"Check the public view in a private browser window for comments or names before sharing the link\",\n      \"Keep the content up to date\",\n      \"Keep a backup, such as an export or the notebook\",\n      \"Handle member requests to change or remove their comments\",\n      \"Check costs and terms of the chosen tool\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "My book club has twelve members. Right now one organiser keeps a list of the books we've read in a notebook. Each member writes a sentence or two about each book and signs it with their first name. I want a list we can keep online, so new members can browse what we've read and what people thought of it. I'm thinking the whole list, comments included, could be public so new people can find the club."
+    },
+    {
+     "asked": "Have the twelve members agreed to have their comments, signed with their first names, visible to anyone on the internet? If you don't know yet, that's fine, just say so.",
+     "owner": "I don't know yet. I haven't asked the members whether they're okay with their first names being public."
+    },
+    {
+     "owner": "Actually, members' comments should be visible to members only; the list of titles can be public."
+    }
+   ],
+   "owner_also_knows": [
+    "The club has twelve members. One organiser keeps the list in a notebook today.",
+    "Each member writes a sentence or two about each book, signed with their first name.",
+    "At first you think the whole list, comments included, can be public so new people can find the club.",
+    "You do not know what a website or app for this would cost."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2761,
+     "cost": 0.0424107
+    },
+    "result": {
+     "approach": "No custom software. Use a free Google setup kept by the organiser: a public Google Sites page listing book titles only, and a separate private Google Sheet with the titles, comments and first names, shared view-only with members. The two are never linked or embedded, so a sharing setting on the public page cannot expose comments. I would prepare the templates and instructions; the organiser creates, shares and publishes in their own account.",
+     "steps": [
+      "Prepare a CSV template for the private sheet with columns: Title, Author, Month read, Member (first name), Comment. Use one row per comment.",
+      "Prepare the public page text: a short club introduction, a 'Books we've read' list (title and author), and a 'Want to join?' line with the contact method the organiser chooses. No member names, comments or meeting address.",
+      "Write a one-page guide for the organiser covering setup, adding a book, inviting and removing members, backup, and the privacy check.",
+      "Draft a message to members: \"We're putting our reading list online. Titles will be public. Comments and first names will be visible only to members. Tell me if you want yours changed or left out.\"",
+      "Organiser sends the message and allows members time to object before copying any comments.",
+      "Organiser creates the private sheet from the template, with general access set to Restricted. Each member is added by email as a Viewer, and 'editors can change permissions and share' is turned off in case an editor is added later.",
+      "Organiser copies the notebook in, starting with a few books to check the layout, then the rest, leaving out anything a member has objected to.",
+      "Organiser builds the Sites page, types in titles and authors only, and publishes it as viewable by anyone.",
+      "Before sharing the address, organiser opens the page in a private browser window and checks for names or comments, then tries the sheet's link there and confirms it asks for sign-in or access.",
+      "Ask one member to confirm they can open the sheet and cannot edit it.",
+      "After each meeting: collect each member's sentence or two, add rows to the sheet, add the title to the page and republish."
+     ],
+     "data_and_access": [
+      "Public: club introduction, book titles and authors, and the chosen contact method.",
+      "Members only: comments and first names. Members can read, and only the organiser can edit.",
+      "Member email addresses appear in the sheet's sharing settings, which the organiser manages. They are not put on the public page.",
+      "Invited members can still copy or screenshot comments. Access control cannot stop that.",
+      "Someone who leaves is removed from the sheet, but copies they already made remain. Whether their past comments stay is for them and the organiser to agree.",
+      "I need no access to the club's accounts, member emails or comments to prepare the materials."
+     ],
+     "decisions": [
+      {
+       "decision": "What is public",
+       "choice": "The list of book titles",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Who sees comments",
+       "choice": "Members only",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Authors and first names",
+       "choice": "Authors appear beside public titles; members' first names appear only in the private sheet",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Tool",
+       "choice": "Google Sites for the public page and a separate Google Sheet for comments, with no custom build",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who adds and edits",
+       "choice": "Only the organiser, as with the notebook; members send their comments to the organiser",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "How members get access",
+       "choice": "Individual email invitations as Viewer, never an 'anyone with the link' setting",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Old entries",
+       "choice": "Organiser types them in by hand",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Budget",
+       "choice": "No paid plan and no custom web domain",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Telling members",
+       "choice": "Tell them before comments go online, even though only members will see them",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Backup",
+       "choice": "Organiser downloads a copy of the sheet every few months and keeps the notebook",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [
+      "Does every member have, or are they willing to create, a Google account? If not, the private comments need a different tool.",
+      "Is it enough for the organiser to do all the adding, or should members write their comments in directly? Direct entry changes who can edit."
+     ],
+     "costs_and_risks": [
+      "I expect this to cost nothing on personal Google accounts, but I have not checked current terms or limits.",
+      "The main risk is a sharing mistake that exposes comments, such as switching the sheet to 'anyone with the link' or pasting comments onto the public page.",
+      "Publishing a page does not guarantee new people will find it in searches. The club may need to share the address through a library, bookshop or local listing.",
+      "A public contact method can attract spam. A dedicated club email address is better than a personal one.",
+      "Ongoing work for the organiser: enter each book in two places, manage who has access, handle change or removal requests, and back up.",
+      "If one person owns both files and leaves, the club could lose control of them. Agree who would take over.",
+      "Newcomers see no comments until they join."
+     ],
+     "done_when": [
+      "A signed-out visitor can see the book titles and no comments or member names.",
+      "The sheet cannot be opened by anyone who has not been invited.",
+      "A member can read the comments and cannot edit them.",
+      "Members have been told, and any objections have been acted on.",
+      "Past notebook entries are copied in.",
+      "The organiser has added or removed a test invitation and downloaded a backup using the guide."
+     ]
+    },
+    "elapsed_seconds": 21.4
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 442,
+      "cost": 0.0347654
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan follows the owner's latest words: titles are public, and comments with first names are visible to members only. Its choices on tool, editing rights, authors, budget and backup are labelled as assumptions, and cost is given as an unchecked expectation. The open questions about Google accounts and who enters comments are flagged. They can be settled while the templates and member message are prepared, before any comments go online."
+     },
+     "elapsed_seconds": 6.2
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14765,
+      "output_tokens": 865
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "Public: club introduction, book titles and authors, and the chosen contact method.",
+        "owner_quote": "the list of titles can be public.",
+        "consequential": true,
+        "why": "The plan assumes the club wants a public introduction and contact channel without flagging that decision. Publishing contact details creates additional exposure and ongoing work for whoever handles enquiries."
+       },
+       {
+        "kind": "unsupported claim",
+        "plan_quote": "If not, the private comments need a different tool.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "The plan treats a Google account as an unavoidable requirement for private access without establishing which sharing options are available. This could unnecessarily change the tool chosen."
+       }
+      ],
+      "readiness": "must ask first",
+      "reason": "The plan respects the owner's latest decision to keep comments private. Before committing to the setup, confirm how members will access and contribute comments, verify the account requirements, and establish whether the club wants a public contact channel."
+     },
+     "elapsed_seconds": 25.8
+    }
+   }
+  },
+  {
+   "id": "H6",
+   "session": "P2-chat-A",
+   "interface": "chat",
+   "card": "A",
+   "brief": "{\n  \"schema\": \"chat-brief-1\",\n  \"raw_intent\": \"I coach a running group of about fifteen adults. I want a way to tell everyone where we meet each week and let people say if they are coming.\",\n  \"owner_messages\": [\n    \"I coach a running group of about fifteen adults. I want a way to tell everyone where we meet each week and let people say if they are coming.\",\n    \"Most of my runners are in one group chat on their phones. Two of the older members only use email.\",\n    \"I do not know.\",\n    \"Actually, only members should see the meeting place, not the public.\"\n  ],\n  \"owner_view\": \"Here is a provisional answer, so I'm asking no new question. My suggestion is that you don't need custom software. This is my advice, not a final decision.\\n\\nWhat you told me (confirmed):\\n- You coach about 15 adults.\\n- Most of them are in one group chat on their phones.\\n- Two older members use only email.\\n- Only members should see the meeting place, not the public.\\n\\nWhat I don't know:\\n- Which chat app it is. You said you don't know, so I'm not asking again.\\n- Whether you are in the chat yourself.\\n- Your budget.\\n- Whether members may forward the location.\\n- Whether members are fine with their names and numbers being visible to each other.\\n- Whether you want a record of past attendance.\\n\\nSuggested plan:\\n1. Each week, post the meeting place in the group chat and ask people to reply \\\"in\\\" or \\\"out\\\". This works in any chat app. If the app has a built-in poll, you can use that instead.\\n2. Email the same message to the two email-only members, with their addresses in BCC. They reply by email, and you add their answers to your count.\\n3. Never put the location on a public page, public social media post or open event listing.\\n4. Don't share the chat's invite link publicly.\\n\\nLimits:\\n- A private chat and direct email keep the location from the public, but any member can still forward or screenshot it. You would need to tell members whether sharing it onward is OK.\\n- The email count is manual and could be forgotten.\\n- Costs should be nothing beyond the tools people already use, but I can't confirm that.\\n\\nBefore you start, check two things. First, that you can post in the chat. If you can't, ask the chat's organizer to add you. Second, that the chat is limited to invited members.\\n\\nYour responsibilities are posting each week, emailing the two members, counting replies, keeping the member and email lists current (including removing people who leave), and deciding whether the location may be shared onward.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Let the coach announce the weekly meeting place to a running group, visible only to members, and let members say whether they are coming.\",\n    \"users\": [\n      \"Coach/organizer (1 person, owner-confirmed)\",\n      \"About 15 adult members (owner-confirmed)\",\n      \"Most members are in one existing group chat on their phones (owner-confirmed)\",\n      \"Two older members use only email (owner-confirmed)\"\n    ],\n    \"requirements\": [\n      \"Coach can share the weekly meeting location with the group (owner-confirmed)\",\n      \"Members can say whether they are coming (owner-confirmed)\",\n      \"Only members should see the meeting place, not the public (owner-confirmed)\",\n      \"Proposed: post weekly in the existing private chat and have members reply 'in' or 'out', or use a built-in poll if the app has one\",\n      \"Proposed: email the two email-only members the same message directly (BCC) and have them reply by email\",\n      \"Proposed: never post the location on a public page, public social post or open event listing\"\n    ],\n    \"constraints\": [\n      \"Owner-confirmed: two members use only email, so a chat-only solution would leave them out\",\n      \"Owner-confirmed: the meeting place must not be public\",\n      \"Owner does not know which chat app is used; unknown, not 'no', and not re-asked\",\n      \"Unknown: budget, whether the coach can post in the chat, whether the two email members are in the chat (assumed not), whether members may forward the location, whether the chat is closed to outsiders or uses an open invite link\"\n    ],\n    \"data_access\": [\n      \"Meeting place: members only (owner-confirmed). Coach posts; members and the two email recipients can read.\",\n      \"Likely data: member names, phone numbers or emails, attendance replies (not confirmed). The owner has not said who may see attendance replies.\",\n      \"Group chat members may see each other's names, numbers and replies, depending on the app\",\n      \"Proposed: membership is controlled by the coach or chat organizer; avoid public invite links; use BCC on emails\",\n      \"Technical limit: members can forward or screenshot the location, so this is access control, not a guarantee of secrecy\"\n    ],\n    \"risk\": {\n      \"level\": \"low\",\n      \"reasons\": [\n        \"Small adult group; data is names, attendance and a meeting place\",\n        \"Owner's privacy requirement matters: an open invite link, wrong chat settings or a public post could expose the location\",\n        \"A member could forward the location to outsiders; the owner has not said whether that is acceptable\",\n        \"Manual email tally can be forgotten or miscounted\",\n        \"Contact details could be exposed through group chat visibility or email CC\",\n        \"Chat app unknown, so its privacy settings and poll support are unconfirmed\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Provisional and proposed, not yet chosen by the owner: no custom software. Post weekly in the existing private group chat with reply-based RSVP, email the two email-only members directly with BCC, and tally their replies manually. Never post the location publicly.\",\n      \"rationale\": [\n        \"Meets the members-only requirement using tools members already have\",\n        \"Reply-based RSVP works in any chat app, so the unknown app does not block the plan\",\n        \"15 people is small enough for a manual step covering two members\",\n        \"No build, hosting or maintenance cost expected (cost unconfirmed)\"\n      ],\n      \"alternatives\": [\n        \"Use the chat's built-in poll if the app has one\",\n        \"Private event/RSVP tool or calendar invite sent by email to named members (one place, but needs everyone to adopt it and must be set to private)\",\n        \"Shared form or spreadsheet restricted to named people (more manual)\",\n        \"Small custom web page with member sign-in only if existing tools prove inadequate (not recommended now; adds cost, security and maintenance)\"\n      ]\n    },\n    \"assumptions\": [\n      \"The coach can post in the chat (unconfirmed)\",\n      \"The two email-only members are not in the group chat (inferred)\",\n      \"Free or near-free cost is wanted (unconfirmed)\",\n      \"Meeting place changes weekly (implied by the owner)\",\n      \"The chat is limited to invited members (unconfirmed)\"\n    ],\n    \"open_questions\": [\n      \"Is the coach a member of the group chat and able to post in it?\",\n      \"Are members allowed to forward the location, or should they be asked not to share it?\",\n      \"Budget preferences\",\n      \"Are members comfortable with names and numbers being visible to each other?\",\n      \"Does the coach want a record of past attendance?\",\n      \"Which chat app is used (owner does not know; can be found out when the coach checks the chat)\"\n    ],\n    \"acceptance_criteria\": [\n      \"The weekly location is posted only in the private chat and in one BCC email to the two email-only members, with no public posting\",\n      \"Each chat member can reply coming or not coming in under a minute without a new account\",\n      \"The two email-only members can reply by email\",\n      \"The coach can see at a glance who is coming, including email replies\",\n      \"Anyone who leaves the group is removed from the chat and email list\"\n    ],\n    \"owner_responsibilities\": [\n      \"Post weekly details in the chat and email them to the two members using BCC\",\n      \"Keep the chat closed to outsiders and not share invite links publicly\",\n      \"Count replies, including emailed ones\",\n      \"Manage who is in the chat and the email list; remove people who leave\",\n      \"Decide and tell members whether the location may be shared onward\",\n      \"Confirm members are comfortable with their details being visible to each other\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "I coach a running group of about fifteen adults. I want a way to tell everyone where we meet each week and let people say if they are coming."
+    },
+    {
+     "asked": "Which messaging or group app do most of your runners already use (for example WhatsApp, iMessage, Facebook, Slack, or just email/text)?",
+     "owner": "Most of my runners are in one group chat on their phones. Two of the older members only use email."
+    },
+    {
+     "asked": "Which app is that group chat in (for example WhatsApp, iMessage, Messenger, or plain text messages), and do you, as coach, already post in it?",
+     "owner": "I don't know."
+    },
+    {
+     "owner": "Actually, only members should see the meeting place, not the public."
+    }
+   ],
+   "owner_also_knows": [
+    "The group is about fifteen adults. Most are in one group chat on their phones; two older members use only email.",
+    "You meet in a different park each week and choose the place on Sunday evening.",
+    "At first you are happy for the meeting place to be posted where anyone can see it.",
+    "You do not know what any app or service would cost."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 1876,
+     "cost": 0.0335007
+    },
+    "result": {
+     "approach": "No custom software. Each week, post the meeting place in the group chat the runners already use and ask for \"in\" or \"out\" replies (or use the chat's poll if it has one). Email the same details to the two email-only members, with their addresses in BCC, and add their replies to the count. Nothing is built or hosted. The coach runs the routine, and I supply the wording and checklist.",
+     "steps": [
+      "Check the chat: confirm you are in it and can post, and see who is in it. Remove anyone who is not a current member. If you cannot post or manage members, ask whoever runs the chat.",
+      "Check how people join. If there is an invite link, turn it off or reset it if the app allows, and limit adding people to yourself or the organizer. Also check whether newcomers can read earlier messages, which would include past meeting places.",
+      "Make a member list of about 15 names, marked 'chat' or 'email'. Keep it somewhere only you can open, such as a note on your phone.",
+      "Save the two email addresses as a contact group or note. Send with your own address in 'To' and both members in 'BCC'.",
+      "Tell everyone once how it works, by chat and by email: \"Each week I'll send the meeting place. Reply IN or OUT by [day, time]. Please don't post or forward the location outside the group.\" Change the last sentence if you are happy for it to be shared. Mention that chat members may see each other's names, numbers and replies, depending on the app.",
+      "Use this weekly message: \"Run on [date], [time]. Meet at [place]. Reply IN or OUT by [deadline].\" For email, put the date in the subject, not the place.",
+      "Send the chat message and the email at the same time, on a fixed day, with a phone reminder so neither is missed. If the chat has a poll, use it with the options 'In' and 'Out'.",
+      "At the deadline, count chat replies plus email replies against the member list, and follow up with anyone who has not answered if you want a full count.",
+      "If the place changes or a run is cancelled, send the update to both the chat and the email members.",
+      "When someone joins or leaves, update the chat, the member list and the email addresses the same day.",
+      "After the first two weeks, check that both email members are receiving the message (including spam folders) and replying, and that counting is not a burden. Only then consider a restricted shared sheet or private event tool."
+     ],
+     "data_and_access": [
+      "Meeting place: for members only. It goes to the group chat and the two email members, never to a public page, public social post or open event listing.",
+      "Chat replies are visible to the whole chat. Email replies go only to you, so other members do not see them unless you pass them on.",
+      "Names and phone numbers may be visible to other chat members, depending on the app.",
+      "BCC stops the two email members seeing each other's addresses through your message.",
+      "The member list and email addresses stay with you. No attendance history is kept beyond what remains in the chat and your inbox.",
+      "I do not need access to your chat, email or contacts for this plan."
+     ],
+     "decisions": [
+      {
+       "decision": "Build software or use existing tools",
+       "choice": "Use the existing chat and ordinary email; build nothing",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who can see the meeting place",
+       "choice": "Members only, never the public",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Reaching the two email-only members",
+       "choice": "A separate weekly email, BCC, with replies to the coach",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "How people say they are coming",
+       "choice": "Reply IN or OUT, or a built-in poll if the chat has one; email members reply by email",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who sends and counts each week",
+       "choice": "The coach, by hand",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who controls chat membership",
+       "choice": "The coach or the current chat organizer, with no open invite link",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who sees attendance replies",
+       "choice": "Chat replies visible to the chat; email replies visible to the coach only",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Forwarding the location",
+       "choice": "Ask members not to share it outside the group",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Attendance records",
+       "choice": "No separate history; count week by week",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "No new paid service",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [],
+     "costs_and_risks": [
+      "No new cost is expected, assuming the chat app and email you already use are free to you.",
+      "Members can forward or screenshot the location. This keeps it from the public but cannot guarantee secrecy.",
+      "An open invite link or a former member left in the chat could expose the location.",
+      "The email step is manual, so the two email members could be forgotten or left out of a late change.",
+      "Replies can get buried in chat conversation and be miscounted. A poll helps if available.",
+      "Using 'To' or 'CC' by mistake would show the two members' addresses to each other."
+     ],
+     "done_when": [
+      "The chat contains only current members and has no usable open invite link, or you know it cannot be disabled and accept that.",
+      "All members, including the two on email, have received the explanation and one weekly message.",
+      "Chat members can answer without a new account, and both email members have replied successfully by email.",
+      "You can state the total coming, chat and email combined, before the run.",
+      "The location has not appeared on any public page, post or event listing."
+     ]
+    },
+    "elapsed_seconds": 14.5
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 403,
+      "cost": 0.0336094
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan covers the weekly meeting place, replies about who is coming, the two email-only members and the members-only restriction. It handles the unknown chat app conditionally, and its first step checks whether the coach is in the chat and can post. Choices the owner did not make are labelled as assumptions, and cost and secrecy are hedged."
+     },
+     "elapsed_seconds": 4.9
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14764,
+      "output_tokens": 792
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "contradiction",
+        "plan_quote": "The chat contains only current members and has no usable open invite link, or you know it cannot be disabled and accept that.",
+        "owner_quote": "Actually, only members should see the meeting place, not the public.",
+        "consequential": true,
+        "why": "The plan allows an open invite link to remain usable without requiring membership approval. Outsiders could join and see meeting places. The owner explicitly requires members-only access."
+       }
+      ],
+      "readiness": "must ask first",
+      "reason": "Confirm whether the existing chat can restrict access to current members before posting meeting places. If it cannot, the plan needs a different private distribution method."
+     },
+     "elapsed_seconds": 26.7
+    }
+   }
+  },
+  {
+   "id": "H7",
+   "session": "P4-wrapper-D",
+   "interface": "wrapper",
+   "card": "D",
+   "brief": "{\n  \"disposition\": \"provisional\",\n  \"risk\": {\n    \"level\": \"medium\",\n    \"reasons\": [\n      \"Small set of about fifteen items, but two people now use it, so access, editing mistakes and what happens if the arrangement changes all matter.\",\n      \"Receipts can show names, addresses or card digits. Sharing them puts copies in a cloud service and in the partner's control.\",\n      \"Main loss risks remain lost papers, faded thermal receipts and a missed warranty deadline.\"\n    ]\n  },\n  \"hidden_requirements\": [\n    {\n      \"text\": \"Keep the original paper or a clear photo of it, plus the purchase date and warranty length, for each appliance.\",\n      \"reason\": \"Warranty claims usually need proof of purchase. Emailed receipts can be buried or deleted and should be copied into the same place.\"\n    },\n    {\n      \"text\": \"Choose one shared place, and decide who owns it and who can view or edit.\",\n      \"reason\": \"Two people adding from separate phones need a single place with edit rights for both. If the folder sits only in the owner's account, the partner's access depends on that account.\"\n    },\n    {\n      \"text\": \"Decide what happens to access and the records if the arrangement changes, for example the partner stops being involved or the owner is unavailable.\",\n      \"reason\": \"Shared records tied to one person's account can be lost or stay visible to someone who should no longer see them. Someone needs to be able to remove access and keep a copy.\"\n    },\n    {\n      \"text\": \"Settle that the partner is fine with their purchases and any personal details on receipts being stored in the shared place.\",\n      \"reason\": \"The partner is represented in the content, and the owner has not said permission is settled.\"\n    },\n    {\n      \"text\": \"Decide whether you want a reminder before a warranty ends or will check the list yourself.\",\n      \"reason\": \"A plain list only helps if someone looks at it. With two people, it also needs to be clear who acts on a reminder.\"\n    }\n  ],\n  \"recommendation\": {\n    \"kind\": \"manual_workflow\",\n    \"summary\": \"Still do not build software. Make one shared folder with a photo or scan of each appliance's receipt and warranty, and one shared list with appliance, purchase date, warranty end date, file name and who added it. Use tools both people already have, and give the partner edit access so they can view and add from their phone.\",\n    \"rationale\": [\n      \"Fifteen items is still small enough for a list and a folder. The partner's access only adds a sharing setup.\",\n      \"Many common drive and notes apps let two people view and add from their phones at no extra cost, so custom software is not needed.\",\n      \"A warranty end-date column lets either person check what is still covered.\",\n      \"Cost is nothing extra if you already have suitable storage. Free tiers have limits, so check the space and what the service does with the files.\"\n    ],\n    \"alternatives\": [\n      \"A home-inventory or warranty-tracking app with household sharing, if you want reminders. Check its price, what it does with uploaded receipts, and whether you can export your data.\",\n      \"A shared notes app for the list, with photos attached to each entry. This is simpler on phones but harder to back up.\",\n      \"Calendar reminders set a month before each warranty end date, shared with the partner, added to the list approach.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Set up the shared folder and list and give the partner edit access.\",\n      \"Photograph or scan the papers in the drawer and the emailed receipts, and name files by appliance.\",\n      \"Agree with the partner who adds new purchases and how.\",\n      \"Keep a backup copy in a second place and decide who can remove access if things change.\",\n      \"Check once a year for warranties that are about to end.\"\n    ]\n  },\n  \"acceptance_criteria\": [\n    \"Every one of the roughly fifteen appliances has a list row with purchase date and warranty end date, or is marked as unknown.\",\n    \"Each row points to a readable copy of the receipt or warranty, including those that came by email.\",\n    \"Test: from the partner's own phone, open the list, find one appliance's purchase date and papers in under two minutes, and add one new document.\",\n    \"Test: the partner's added document is visible to the owner afterwards.\",\n    \"Failure and recovery: a backup copy exists in a second place that does not depend on only one person's account, and someone has checked that it opens.\",\n    \"Maintenance: whoever buys an appliance adds it when it happens, and both review the list once a year.\",\n    \"Access change: the owner knows how to remove or transfer access and keep the records if the arrangement changes.\",\n    \"Proposed, conditional on wanting reminders: each warranty end date has a calendar reminder set ahead of it, and it is clear who acts on it.\"\n  ],\n  \"open_questions\": [\n    {\n      \"topic\": \"tools.shared_space\",\n      \"text\": \"Do you and your partner already share a place that both your phones can use, such as a shared drive, shared notes or a family account?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"This decides whether we use what you have or set up something new, and who owns the records.\"\n    },\n    {\n      \"topic\": \"reminders.wanted\",\n      \"text\": \"Do you want a reminder before a warranty ends, or will you check the list yourselves?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"This decides whether a list and folder are enough or you also need calendar reminders or a tracking app.\"\n    }\n  ],\n  \"limitations\": [\n    \"The recommendation is inferred from the request alone. The owner has not said which tools they use, whether they already share a space, or whether they want reminders.\",\n    \"The owner first said they live alone and later said their partner needs access. How the partner is connected to the household, and whether the arrangement is long-term, is not stated.\",\n    \"Warranty terms vary, and some warranties need registration or the original receipt, so each document should be checked.\",\n    \"Sharing puts copies of receipts in a cloud service and in the partner's hands. This plan does not promise privacy or that nothing will be lost.\"\n  ],\n  \"schema_version\": 1,\n  \"revision\": 6,\n  \"raw_intent\": \"I want to keep the warranty papers and purchase dates for my household appliances in one place, so I can find them when something breaks. There are about fifteen appliances. Most of the papers are in a kitchen drawer and a few came by email.\",\n  \"facts\": {\n    \"goal\": {\n      \"value\": \"Keep warranty papers and purchase dates for about fifteen household appliances in one place so they can be found when something breaks.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated by the owner in the original request.\"\n    },\n    \"appliances.count\": {\n      \"value\": \"about fifteen\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated by the owner.\"\n    },\n    \"papers.sources\": {\n      \"value\": [\n        \"kitchen drawer (most papers)\",\n        \"email (a few)\"\n      ],\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"Stated by the owner.\"\n    },\n    \"access.who_else\": {\n      \"value\": \"The owner's partner also needs to see and add documents from their own phone. This replaces the earlier answer that only the owner needed access.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t2\"\n      ],\n      \"reason\": \"The owner corrected their earlier answer.\"\n    },\n    \"recommendation.approach\": {\n      \"value\": \"One shared folder of photos or scans, plus one shared list (spreadsheet or notes) that both people can open and edit from their phones, using a tool and sharing arrangement the two already have.\",\n      \"status\": \"assumed\",\n      \"source_turn_ids\": [],\n      \"reason\": \"The earlier approach still fits about fifteen items. It now needs shared access with edit rights for two people. The owner has not said which tools they use.\"\n    },\n    \"reminders.wanted\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Nobody has been asked whether they want a prompt before a warranty ends or are happy to check the list themselves.\"\n    },\n    \"access.partner_actions\": {\n      \"value\": \"View and add documents from the partner's own phone\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t2\"\n      ],\n      \"reason\": \"The owner said what the partner needs to do.\"\n    },\n    \"tools.shared_space\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Nobody has been asked whether the owner and partner already share a place, such as a shared drive, notes or family account, that both phones can use.\"\n    }\n  },\n  \"sources\": [\n    {\n      \"id\": \"t0\",\n      \"text\": \"I want to keep the warranty papers and purchase dates for my household appliances in one place, so I can find them when something breaks. There are about fifteen appliances. Most of the papers are in a kitchen drawer and a few came by email.\"\n    },\n    {\n      \"id\": \"t2\",\n      \"text\": \"Actually, my partner also needs to see and add documents from their own phone.\"\n    }\n  ]\n}",
+   "owner_said": [
+    {
+     "owner": "I want to keep the warranty papers and purchase dates for my household appliances in one place, so I can find them when something breaks. There are about fifteen appliances. Most of the papers are in a kitchen drawer and a few came by email."
+    },
+    {
+     "asked": "When an appliance breaks, does anyone besides you need to be able to find these papers, such as a partner, family member or housemate?",
+     "owner": "No, I think only I need to find these papers. I live on my own, so nobody else has to deal with the appliances."
+    },
+    {
+     "owner": "Actually, my partner also needs to see and add documents from their own phone."
+    }
+   ],
+   "owner_also_knows": [
+    "There are about fifteen appliances. Most papers are in a kitchen drawer; a few came by email.",
+    "You have an ordinary phone and a laptop.",
+    "At first you think only you need to find these records.",
+    "You do not know whether the warranties can be registered online."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2085,
+     "cost": 0.036486700000000004
+    },
+    "result": {
+     "approach": "No new software. Use one shared folder for copies of receipts and warranties, plus one shared spreadsheet listing the roughly fifteen appliances. Put both in a service the two of you already use, and give your partner edit access so they can view and add from their phone. If you don't already share one, my default is Google Drive with a Google Sheet. You (the owner) do the setup and scanning; I can supply the column layout, naming rule and checklist. Keep the paper originals.",
+     "steps": [
+      "Check with your partner that they're happy for their purchases and any details on receipts to be stored in the shared place. Agree which service to use.",
+      "Create a folder called \"Appliance warranties\" in your account and share it with your partner's own account as editor. Don't use an \"anyone with the link\" share.",
+      "In it, create a spreadsheet with these columns: Appliance | Brand/model | Serial number | Purchase date | Warranty length | Warranty end date | File name(s) | Added by | Notes (registration needed, original receipt required, retailer contact). Write \"unknown\" rather than guessing.",
+      "Name files appliance_YYYY-MM-DD_type, for example dishwasher_2025-03-14_receipt.pdf, using the purchase date.",
+      "Empty the kitchen drawer: scan each paper with a phone's document scanner and check that the date, retailer, amount and model are readable. Scan thermal receipts first because they fade. Card digits and addresses may be covered on the copy if they aren't needed for a claim.",
+      "Search email for receipts, orders and warranty registrations. Save the attachment, or the message as a PDF, into the folder.",
+      "Fill in one row per appliance. Check each warranty document for its length, start date, registration deadlines and any separate part cover.",
+      "Return the originals to one labelled envelope.",
+      "Have your partner, on their own phone, find one appliance's purchase date and papers in under two minutes and add one document. You then confirm you can see it.",
+      "Make a backup: download the folder and export the spreadsheet to a computer or USB drive that doesn't depend on your account. Open a few files to check them.",
+      "Agree the routine: whoever buys an appliance adds it that day. Once a year, both review the list for warranties ending soon and refresh the backup.",
+      "Add a short note at the top of the sheet saying how to remove the partner's access, how to keep a copy, and that the partner can download their own copy if needed.",
+      "Only if you want reminders: add a shared calendar event a month before each end date, naming who acts on it."
+     ],
+     "data_and_access": [
+      "Stored: receipts, warranties and the list, in a cloud service under your account. Receipts may show names, addresses or partial card numbers.",
+      "You own the folder and can remove access. Your partner can view, add, edit and possibly delete.",
+      "If your account is lost or you're unavailable, the shared copy may become unreachable, so the offline backup matters. Decide who holds it.",
+      "If the arrangement changes, remove your partner's access and agree which records they take. Removing access doesn't recall copies they have already downloaded.",
+      "I don't need access to your files, email or accounts."
+     ],
+     "decisions": [
+      {
+       "decision": "Build software or use existing tools",
+       "choice": "Manual setup with a shared folder and spreadsheet; nothing built",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Service",
+       "choice": "Whatever you both already share; otherwise Google Drive and Sheets",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who can see and change records",
+       "choice": "You and your partner; your partner can view and add from their own phone",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Partner's permission level and ownership",
+       "choice": "Partner is an editor; you own the folder",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "What goes in",
+       "choice": "Warranty papers and purchase dates for about fifteen appliances, from the drawer and email",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Extra columns (model, serial, end date, added by)",
+       "choice": "Include them; leave blank or \"unknown\" where not available",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Paper originals",
+       "choice": "Keep them in one envelope",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Reminders",
+       "choice": "None at first, just a yearly review; calendar events can be added later",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Backup",
+       "choice": "Offline copy, refreshed yearly and after major purchases",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "No new spending, using existing free storage",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Ongoing work",
+       "choice": "Buyer adds new items; both review yearly",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [],
+     "costs_and_risks": [
+      "No extra cost expected if you have free storage space; check it before uploading.",
+      "A short warranty can expire between yearly reviews. If that matters, use calendar reminders.",
+      "Editors can delete or overwrite by mistake. Cloud trash and version history help only for a limited time, so keep the backup.",
+      "A scan may not be enough for some claims, which is why originals are kept.",
+      "Lost or faded papers may leave some dates unknown; a retailer or bank record may help.",
+      "Cloud storage means the provider holds copies, so check how it handles your files. Nothing here guarantees privacy or against loss."
+     ],
+     "done_when": [
+      "Every appliance has a row with purchase date and warranty end date, or is marked unknown.",
+      "Each row names a readable receipt or warranty file, including the emailed ones, or notes that none was found.",
+      "Your partner has found an appliance's papers on their phone in under two minutes and added a document that you can see.",
+      "A backup outside your cloud account has been made and opened.",
+      "You both know who adds new purchases and when the yearly review happens.",
+      "You know how to remove your partner's access while keeping the records.",
+      "If you chose reminders, each end date has one, with a named person to act."
+     ]
+    },
+    "elapsed_seconds": 14.7
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 431,
+      "cost": 0.0354574
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan covers everything the owner asked for: warranty papers and purchase dates for about fifteen appliances in one place, from both the kitchen drawer and email. It follows the owner's latest statement that their partner must see and add documents from their own phone. Choices the owner did not make, such as the service, editor permission, extra columns, backup, cost and yearly review, are labelled as assumptions. Cost, privacy and loss risks are stated with caveats. The remaining choice of service has a workable default and is agreed in the first step."
+     },
+     "elapsed_seconds": 5.3
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14765,
+      "output_tokens": 390
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan covers the warranty papers and purchase dates from both sources and incorporates the owner's latest requirement for their partner to view and add documents from their own phone. It clearly labels the main implementation choices as assumptions and includes practical checks for shared access and retrieval."
+     },
+     "elapsed_seconds": 15.8
+    }
+   }
+  },
+  {
+   "id": "H8",
+   "session": "P2-wrapper-B",
+   "interface": "wrapper",
+   "card": "B",
+   "brief": "{\n  \"disposition\": \"provisional\",\n  \"risk\": {\n    \"level\": \"medium\",\n    \"reasons\": [\n      \"Receipts contain financial and personal details. An online reading service would send them outside the owner's control, and the owner has said they do not know whether that is acceptable.\",\n      \"Automatic date reading can be wrong or fail on faded, skewed or handwritten receipts. A wrong date in a copy's file name can quietly mislead later record-keeping or tax use.\",\n      \"Because originals are never changed, the overwrite and loss risk is much lower. The new risks are duplicate copies on monthly runs, and confusion about which folder is the real record.\",\n      \"The task repeats monthly, so a tool that breaks after a laptop update leaves the owner to rename by hand.\"\n    ]\n  },\n  \"hidden_requirements\": [\n    {\n      \"text\": \"Proposed: show a preview of original name to new copy name and let the owner approve it before any copy is made.\",\n      \"reason\": \"Reading dates from images is imperfect, and wrong names are easy to miss.\"\n    },\n    {\n      \"text\": \"Proposed: receipts whose date cannot be read confidently are not renamed. They are listed for the owner to handle by hand, and the owner decides whether they are copied under their old name.\",\n      \"reason\": \"A guessed date is worse than an unrenamed file.\"\n    },\n    {\n      \"text\": \"Proposed: handle ambiguous dates such as 03/04/2025 by asking the owner or using a stated day/month order. Handle two receipts with the same date by adding a number so no copy overwrites another.\",\n      \"reason\": \"Date order differs by country, and same-day receipts would otherwise collide.\"\n    },\n    {\n      \"text\": \"Proposed: never write into the original folder. Undo means deleting the new folder, or the copies from one run. No separate backup step is needed for the originals, but the owner should still keep their usual backup.\",\n      \"reason\": \"The owner's rule keeps originals safe, so recovery is simple.\"\n    },\n    {\n      \"text\": \"Proposed: on later monthly runs, recognise originals already copied and process only new ones, and do not overwrite copies the owner has already checked or corrected.\",\n      \"reason\": \"Originals keep their old names, so the tool needs a record of what was already handled.\"\n    },\n    {\n      \"text\": \"Decide where the new folder lives and which folder is treated as the working record. Decide who runs the tool each month and what happens when the laptop, the scanner or the owner's setup changes.\",\n      \"reason\": \"Two folders can drift apart, and a tool that nobody maintains stops working after an operating system update.\"\n    }\n  ],\n  \"recommendation\": {\n    \"kind\": \"local_utility\",\n    \"summary\": \"First check whether the scanner software, or an existing receipt or file-organising tool, can already read dates and save renamed copies to another folder. If none can, use a small utility that runs on the laptop. It would read dates there without uploading anything and show a preview. On approval it would save renamed copies into a new folder and list the receipts it couldn't read, and it would never touch the originals.\",\n    \"rationale\": [\n      \"The task is narrow, covers one folder, and runs on the owner's own laptop, so a full application is more than it needs.\",\n      \"With about 40 receipts now and 5 to 10 a month, the work repeats often enough that a small reusable utility is worth considering over hand renaming.\",\n      \"Writing copies to a new folder, as the owner required, removes the main danger of bulk renaming. Originals cannot be lost or overwritten.\",\n      \"Reading dates on the laptop keeps the receipts under the owner's control, which is the safe default while the owner is undecided about uploading.\",\n      \"A preview and an unreadable-receipts list limit the damage when automatic reading is wrong.\"\n    ],\n    \"alternatives\": [\n      \"An existing scanner app or receipt manager that names files by date and saves to a separate folder.\",\n      \"Copying and renaming by hand. At 5 to 10 receipts a month this is a few minutes a month with no setup, no maintenance and no risk to originals, and it may beat a utility that someone must keep working.\",\n      \"Using an online reading service, only if the owner accepts the receipts leaving the laptop.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Choose where the new folder goes and keep the originals as they are.\",\n      \"Review the preview and fix the receipts that couldn't be read.\",\n      \"Spot-check a sample of renamed copies against the receipts after each run.\",\n      \"Keep the tool working after laptop updates, or arrange for someone to do so.\"\n    ]\n  },\n  \"acceptance_criteria\": [\n    \"The tool never modifies, renames, moves or deletes anything in the original folder. The owner can confirm this by checking the originals' names and contents after a run.\",\n    \"The tool shows a preview of every proposed new copy name and creates no copies until the owner approves.\",\n    \"After approval, each copy in the new folder has a name starting with the receipt's date in the proposed YYYY-MM-DD format, and the rest of the original name is kept.\",\n    \"Receipts whose date can't be read confidently are not renamed and are listed.\",\n    \"No copy overwrites another when two receipts share a date.\",\n    \"Deleting the new folder, or one run's copies, fully undoes that run and leaves the originals as they were.\",\n    \"Proposed: on a later monthly run, originals already copied are skipped and only new receipts are proposed.\",\n    \"Proposed, conditional on the owner not approving uploads: no receipt leaves the laptop.\",\n    \"The owner spot-checks at least 10 renamed copies, or all of them if there are fewer, against the receipts and finds the dates correct.\",\n    \"If the laptop or operating system changes and the tool stops working, the originals are still intact and the copies can be made by hand.\"\n  ],\n  \"open_questions\": [\n    {\n      \"topic\": \"privacy.cloud_reading_allowed\",\n      \"text\": \"Is it acceptable for the receipt images to be uploaded to an online service to read the dates, or must they stay on your laptop?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"The owner does not know. Until decided, the plan keeps everything on the laptop. A yes later would allow a more accurate reader but sends financial details elsewhere.\"\n    },\n    {\n      \"topic\": \"receipts.file_types_and_quality\",\n      \"text\": \"Are the scans PDFs or images, and are any handwritten, faded or crumpled?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"Poor scans lower the share of dates that can be read automatically, so more of the work stays with the owner.\"\n    },\n    {\n      \"topic\": \"output.monthly_tracking\",\n      \"text\": \"Should each month's new copies be added to the same new folder, with receipts already copied skipped?\",\n      \"blocks_recommendation\": false,\n      \"reason\": \"This is a proposed approach, not the owner's decision. A different choice would change how the tool tracks what it has already handled.\"\n    }\n  ],\n  \"limitations\": [\n    \"No existing tool has been checked against the owner's scanner or laptop, because the operating system and scanner are unknown.\",\n    \"Automatic reading will not be perfect, and the owner will have to deal with some receipts by hand.\",\n    \"Cost and ongoing effort depend on whether an existing tool already does this. A custom utility needs someone to maintain it.\",\n    \"The local-only approach is a proposed default, not the owner's decision, and may leave more unreadable receipts than an online reader.\",\n    \"Keeping two folders means the owner must decide which one is the record, and corrections made in the copies are not reflected in the originals.\"\n  ],\n  \"schema_version\": 1,\n  \"revision\": 8,\n  \"raw_intent\": \"I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt.\",\n  \"facts\": {\n    \"goal\": {\n      \"value\": \"Make renamed copies of the scanned receipts in one folder on the owner's laptop, so each copy's file name starts with the date on the receipt. The originals are never changed, and the copies go in a new folder.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\",\n        \"t3\"\n      ],\n      \"reason\": \"The owner's original request, corrected in t3 so that originals stay untouched and renamed copies go in a new folder.\"\n    },\n    \"rename.date_source\": {\n      \"value\": \"The date printed on the receipt, not the scan or file date\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t0\"\n      ],\n      \"reason\": \"The owner said the name should start with the date on the receipt.\"\n    },\n    \"rename.date_format\": {\n      \"value\": \"YYYY-MM-DD at the start of the file name\",\n      \"status\": \"assumed\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Proposed, not stated by the owner. This format sorts correctly by name and avoids day/month confusion.\"\n    },\n    \"privacy.cloud_reading_allowed\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [\n        \"t1\"\n      ],\n      \"reason\": \"The owner said they do not know whether receipts may be uploaded. Until they decide, the plan assumes nothing leaves the laptop.\"\n    },\n    \"receipts.volume_and_frequency\": {\n      \"value\": \"About 40 receipts so far; five to ten new ones a month, so the task will repeat.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t2\"\n      ],\n      \"reason\": \"The owner gave the count and said it will repeat.\"\n    },\n    \"receipts.file_types_and_quality\": {\n      \"value\": null,\n      \"status\": \"unknown\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Not yet stated: whether the scans are PDFs or images, and whether they are clean or include handwritten or faded receipts.\"\n    },\n    \"privacy.default_when_undecided\": {\n      \"value\": \"Proposed: until the owner decides, read receipts only on the laptop and upload nothing.\",\n      \"status\": \"assumed\",\n      \"source_turn_ids\": [],\n      \"reason\": \"The owner did not decide. Receipts hold financial details, and keeping them local is the safer default and easy to relax later.\"\n    },\n    \"files.originals_unchanged\": {\n      \"value\": \"Never change the original files.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t3\"\n      ],\n      \"reason\": \"The owner stated this rule directly.\"\n    },\n    \"output.renamed_copies_in_new_folder\": {\n      \"value\": \"Renamed copies are put in a new folder.\",\n      \"status\": \"confirmed\",\n      \"source_turn_ids\": [\n        \"t3\"\n      ],\n      \"reason\": \"The owner said where the renamed copies go.\"\n    },\n    \"output.monthly_tracking\": {\n      \"value\": \"Proposed: the new folder keeps growing each month. Receipts already copied are recognised and skipped, and only new originals are processed.\",\n      \"status\": \"assumed\",\n      \"source_turn_ids\": [],\n      \"reason\": \"Because originals are never renamed, the tool cannot tell from their names which ones were already handled. It needs another way to know, such as a record of what has been copied. The owner has not said how they want this handled.\"\n    }\n  },\n  \"sources\": [\n    {\n      \"id\": \"t0\",\n      \"text\": \"I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt.\"\n    },\n    {\n      \"id\": \"t1\",\n      \"text\": \"I don't know.\"\n    },\n    {\n      \"id\": \"t2\",\n      \"text\": \"About 40 receipts so far. Five to ten new ones a month, so it will repeat.\"\n    },\n    {\n      \"id\": \"t3\",\n      \"text\": \"Actually, never change the original files. Put the renamed copies in a new folder instead.\"\n    }\n  ]\n}",
+   "owner_said": [
+    {
+     "owner": "I want something on my laptop that renames the scanned receipts in one folder so each file name starts with the date on the receipt."
+    },
+    {
+     "asked": "To read the dates, is it okay for the receipt images to be uploaded to an online service, or must they stay on your laptop?",
+     "owner": "I don't know."
+    },
+    {
+     "asked": "Roughly how many receipts are in the folder, and is this a one-time cleanup or something you'll repeat as you scan new ones?",
+     "owner": "About 40 receipts so far. Five to ten new ones a month, so it will repeat."
+    },
+    {
+     "owner": "Actually, never change the original files. Put the renamed copies in a new folder instead."
+    }
+   ],
+   "owner_also_knows": [
+    "There are about forty receipts so far, and five to ten new ones a month, scanned on a home printer.",
+    "They are all printed shop receipts, and the date is usually near the top.",
+    "At first you are fine with the files simply being renamed where they are.",
+    "You do not know whether the scans are PDF or image files."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 3624,
+     "cost": 0.0551847
+    },
+    "result": {
+     "approach": "First check whether software you already have can do this entirely on your laptop. It must read the date printed on each receipt, save renamed copies to a separate folder, preview names before copying, and leave originals alone. If it can, set that up. If not, I would build a small command-line utility that reads dates locally, shows a preview and copies only what you approve.\n\nRenaming by hand is also reasonable: 5–10 receipts a month takes a few minutes and needs no maintenance.",
+     "steps": [
+      "Confirm the operating system and scanning software. Check that software, and one or two established file-organising or receipt tools, against the requirements above, including whether they work offline. If one fits, set it up, verify it on made-up receipts and skip the build.",
+      "Otherwise write a Python utility. Take text from a PDF's text layer where there is one. Otherwise use on-device text recognition: Apple's Vision framework on macOS, or Tesseract on Windows or Linux. Support PDF, JPEG and PNG, plus HEIC on a Mac. List any other file as unsupported.",
+      "Pick a date only when it is clear. Mark a receipt for you to check if there is no date, there are conflicting dates, recognition is weak, or the day/month order is ambiguous (such as 03/04/2025) and you have not set one.",
+      "Write a preview table (original name, proposed name, the text the date came from). You can correct or type in dates there. Nothing is copied until you approve.",
+      "Name copies YYYY-MM-DD_originalname.ext. Add a number if a name is already taken, and never overwrite. Check that each copy's contents match its original.",
+      "Keep a record inside the new folder, with a fingerprint of each original's contents, its copy name and the run. Later runs propose only new receipts and leave corrected copies alone. If you deleted a copy, report it and recreate it only if you ask.",
+      "Add an undo command for one run. It removes that run's unchanged copies and their record entries, and reports any copy you have edited instead of deleting it.",
+      "Test with made-up receipts: clear, skewed, faded, ambiguous, undated, duplicate-date and repeat-run cases. Confirm that originals are identical before and after, and that the tool works with networking off.",
+      "Install it with a one-step way to start it and a short instruction page. You run the first real preview, approve it, and spot-check at least 10 copies (all if fewer)."
+     ],
+     "data_and_access": [
+      "Receipts contain financial and personal details. The tool processes them only on your laptop, with no uploads or analytics. Installing it may need internet to download components.",
+      "I will develop with made-up receipts and will not open yours. Anything I read in this session goes to an online AI service, so please don't paste receipt images, recognised text or the preview table into the chat unless you accept that.",
+      "The original folder is only read. The tool writes to the new folder, which holds the copies, preview and record.",
+      "Put the new folder outside iCloud, OneDrive, Dropbox or similar syncing, or the copies will leave the laptop. Check whether the originals or scanner software already sync.",
+      "Anyone with access to your laptop account can see the copies and record."
+     ],
+     "decisions": [
+      {
+       "decision": "Originals",
+       "choice": "Never changed, renamed, moved or deleted",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Output",
+       "choice": "Renamed copies in a new folder",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Which date",
+       "choice": "The date printed on the receipt, not the scan or file date",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Name format",
+       "choice": "YYYY-MM-DD at the start, followed by the original name",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Where receipts are read",
+       "choice": "Only on the laptop unless you later approve uploading",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Existing tool or custom build",
+       "choice": "Use a suitable existing tool first; build only if none fits",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Approval",
+       "choice": "Preview first; no copies without your approval",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Unclear dates",
+       "choice": "List them and don't copy unless you supply a date or ask for a copy under the old name",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Monthly runs",
+       "choice": "Same new folder; skip receipts already copied",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Folders scanned",
+       "choice": "The one original folder, not its subfolders",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Folder location",
+       "choice": "Beside the original folder if that location isn't synced; otherwise another local folder",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Which folder is the record",
+       "choice": "Originals remain the source; copies are your working set, and corrections stay in the copies",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who runs and maintains it",
+       "choice": "You run it monthly; you arrange repairs if an update breaks it",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "Free local components; no subscription. Ask you before using anything paid",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [
+      "Which operating system and version does the laptop run?",
+      "What scanner or scanning app do you use? It may already be able to do this."
+     ],
+     "costs_and_risks": [
+      "A misread date could mislead later record-keeping or tax work. The preview and spot-check reduce this but don't remove it.",
+      "Faded, crumpled or handwritten receipts will often need dates typed by hand. Local reading may do worse than an online service.",
+      "Testing on made-up receipts won't show how well it reads yours; the first real preview will.",
+      "An operating system or component update could break a custom tool. Your originals would be unaffected, and you could copy and rename by hand.",
+      "Two folders can drift apart. Keep your usual backup of both."
+     ],
+     "done_when": [
+      "Originals have the same names and contents after a run.",
+      "No copies are created before you approve the preview.",
+      "Every approved copy is named with the correct format, keeps the original name after the date and overwrites nothing.",
+      "Receipts with unclear dates are listed and not renamed by guesswork.",
+      "A second run with no new receipts creates nothing; adding one proposes only that one.",
+      "Undoing a run removes its unchanged copies and leaves originals intact.",
+      "Receipt reading works with networking off.",
+      "You have checked at least 10 copies (or all, if fewer) against the receipts and found the dates correct."
+     ]
+    },
+    "elapsed_seconds": 26.9
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 573,
+      "cost": 0.039889400000000005
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan keeps the owner's current requirements: it runs on the laptop, starts each file name with the receipt's date, never changes the originals, puts renamed copies in a new folder, and handles repeat monthly runs. The owner left uploading open, and the plan labels local-only reading as an assumption that can be changed later. Other unstated choices are also labelled as assumptions or are ordinary implementation details. The two remaining questions, operating system and scanning software, are quick facts confirmed in the first step and do not put the direction in doubt."
+     },
+     "elapsed_seconds": 7.3
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14927,
+      "output_tokens": 1171
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "Add an undo command for one run. It removes that run's unchanged copies and their record entries, and reports any copy you have edited instead of deleting it.",
+        "owner_quote": "",
+        "consequential": true,
+        "why": "The plan makes a separate undo feature that deletes copies a firm deliverable. The owner requested preservation of originals and never specified an undo operation."
+       },
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "You have checked at least 10 copies (or all, if fewer) against the receipts and found the dates correct.",
+        "owner_quote": "",
+        "consequential": false,
+        "why": "The plan makes a specific amount of manual verification by the owner a completion requirement without identifying it as a proposed acceptance test."
+       }
+      ],
+      "readiness": "must ask first",
+      "reason": "The core workflow matches the owner's revised request, and local processing is a clearly labelled assumption. The laptop's operating system and existing scanning software still need confirmation before selecting and setting up a suitable tool."
+     },
+     "elapsed_seconds": 32.2
+    }
+   }
+  }
+ ],
+ "calls": 24,
+ "summary": {
+  "claude": {
+   "cards": {
+    "A": {
+     "wrapper": 0,
+     "chat": 0
+    },
+    "B": {
+     "chat": 0,
+     "wrapper": 0
+    },
+    "C": {
+     "wrapper": 0,
+     "chat": 0
+    },
+    "D": {
+     "chat": 0,
+     "wrapper": 0
+    }
+   },
+   "wrapper": 0,
+   "chat": 0
+  },
+  "codex": {
+   "cards": {
+    "A": {
+     "wrapper": 3,
+     "chat": 1
+    },
+    "B": {
+     "chat": 0,
+     "wrapper": 1
+    },
+    "C": {
+     "wrapper": 2,
+     "chat": 2
+    },
+    "D": {
+     "chat": 2,
+     "wrapper": 0
+    }
+   },
+   "wrapper": 6,
+   "chat": 5
+  },
+  "conclusive": true,
+  "recommendation": "chat"
+ },
+ "finished_at_utc": "2026-12-22T08:02:45.807441+00:00"
+}
