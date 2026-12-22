@@ -1,0 +1,94 @@
+{
+ "kind": "simulated-session-template",
+ "version": 4,
+ "changes_from_v3": "One interface (D030), so no comparison, order effects or preference question. Four new idea cards, written by the coordinator on 2026-12-22 after the prompt of that day was finished and before any output on them. The tasks and teach-back questions are unchanged. For sessions with real adults, the consent text, preconditions and private-storage rules of template v3 still apply.",
+ "purpose": "Check on unseen ideas that a simulated non-expert can use the Level 0 page and that its brief separates what the owner said from what the agent assumed.",
+ "orders": [
+  {
+   "participant": 1,
+   "cards": [
+    "E",
+    "F"
+   ]
+  },
+  {
+   "participant": 2,
+   "cards": [
+    "F",
+    "G"
+   ]
+  },
+  {
+   "participant": 3,
+   "cards": [
+    "G",
+    "H"
+   ]
+  },
+  {
+   "participant": 4,
+   "cards": [
+    "H",
+    "E"
+   ]
+  }
+ ],
+ "teach_back": [
+  "What is recommended, and why?",
+  "Who can access which information?",
+  "What costs are still unknown?",
+  "What must you maintain or recover?",
+  "What is your next action or unresolved decision?"
+ ],
+ "idea_cards": [
+  {
+   "id": "E",
+   "idea": "I run a monthly quiz night at a fictional neighbourhood pub. I want something that shows the questions on the big screen and keeps the scores.",
+   "planned_correction": "Actually, each team should type its own answers on a phone instead of writing them on paper.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are usually eight to ten teams of four, and about forty questions a night.",
+    "You have an old laptop that plugs into the pub's screen; the pub has Wi-Fi that sometimes drops.",
+    "At first you are fine with teams writing on paper and you typing in the scores.",
+    "You do not know what a quiz app would cost."
+   ]
+  },
+  {
+   "id": "F",
+   "idea": "My two siblings and I take turns visiting our father, and I want one place where we can see who goes when and how he was doing.",
+   "planned_correction": "Actually, the notes about his health should be seen only by the three of us; our cousins who sometimes drive him should see only the visiting days.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "The three of you visit about four times a week in total; two cousins sometimes drive him to appointments.",
+    "Today you use a group chat, and older messages get lost.",
+    "At first you think everyone in the group chat, cousins included, can see everything.",
+    "You do not know whether your father minds having notes kept about him."
+   ]
+  },
+  {
+   "id": "G",
+   "idea": "About twenty households on our fictional street lend each other tools, and I want to keep track of who has which tool.",
+   "planned_correction": "Actually, a tool should be lent only after its owner says yes, not just taken by whoever signs up first.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are around sixty tools, from ladders to a pressure washer.",
+    "Today there is a paper list on your fridge, and tools go missing for weeks.",
+    "At first you think anyone on the street can just put their name next to a tool and take it.",
+    "You do not know who pays if a borrowed tool breaks."
+   ]
+  },
+  {
+   "id": "H",
+   "idea": "Every month I add up my market stall's sales from paper slips, and I want that to take less time and have fewer mistakes.",
+   "planned_correction": "Actually, my business partner has to check the monthly total before it counts as final.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are about three hundred handwritten slips a month, each with a date, an item and an amount.",
+    "You type them into a spreadsheet on your laptop, and it takes most of a Sunday.",
+    "At first you think you are the only person who needs to see the numbers.",
+    "You do not know what your accountant needs to receive at the end of the year."
+   ]
+  }
+ ],
+ "limits": "Simulation only: generated personas and answers. It is not evidence of human comprehension, consent or usability."
+}

@@ -1,4 +1,4 @@
-"""Bounded subprocess exchange shared by the coding-agent wrappers."""
+"""Bounded subprocess exchange with the coding-agent CLIs."""
 
 import asyncio
 import os

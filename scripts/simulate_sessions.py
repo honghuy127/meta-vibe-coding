@@ -1,9 +1,9 @@
-"""Simulated owner sessions for T011 rehearsal (D025). Evaluation tooling, not product.
+"""Simulated owner sessions (D025). Evaluation tooling, not product.
 
 Each simulated participant is a separate Claude Code process with a non-expert persona.
 It sees only the text the real page controller displays and can use only the controls on
-the page. The product runs in-process with the selected agent; each interface condition
-gets a fresh app, as a fresh server. Teach-back is asked first from the participant's own
+the page. The product runs in-process with the selected agent; each idea gets a fresh app,
+as a fresh server. Teach-back is asked first from the participant's own
 notes (the page hidden), then with the final page. Everything is labelled simulation: it
 supplies no human participant, consent or comprehension evidence.
 
@@ -25,13 +25,14 @@ from meta_vibe_coding.app import create_app  # noqa: E402
 from meta_vibe_coding.contracts import native_schema  # noqa: E402
 from meta_vibe_coding.models import Model  # noqa: E402
 
-TEMPLATE = json.loads((REPO / 'artifacts/l0-adult-session-template-v3.json').read_text())
+TEMPLATE_PATH = 'artifacts/l0-session-template-v4.json'
+TEMPLATE = json.loads((REPO / TEMPLATE_PATH).read_text())
 CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
-TEACH_BACK = [item['prompt'] for item in TEMPLATE['conditions'][0]['teach_back']]
+TEACH_BACK = TEMPLATE['teach_back']
 MAX_STEPS = 12
 RESULT_HEADING = '## What this means for you'
 QUESTION_HEADING = '## One thing that could change the solution'
-AGENT_PATHS = ('/api/advance', '/api/chat')  # the only requests that can reach the agent
+AGENT_PATHS = ('/api/chat',)  # the only request that can reach the agent
 FACILITATOR_REPLY = "Please do whatever you think is right. I can't explain the result to you."
 PERSONAS = {
     1: 'a 68-year-old retired primary-school teacher who uses email and a tablet, reads carefully, and has never built anything technical',
@@ -47,10 +48,10 @@ BEHAVIOURS = {
     3: 'You look first for anything about money, fees or extra work, and you are wary of anything that sounds costly.',
     4: 'You skim headings, act quickly, and try buttons rather than reading instructions.',
 }
-ORDERS = {entry['order']: entry for entry in TEMPLATE['design']['counterbalancing']}
+ORDERS = {entry['participant']: entry['cards'] for entry in TEMPLATE['orders']}
 
 ACTIONS = ('describe_idea', 'answer', 'i_dont_know', 'provisional', 'correct', 'retry', 'open_developer_view',
-           'open_compare', 'download', 'ask_facilitator', 'finish')
+           'download', 'ask_facilitator', 'finish')
 
 
 class Step(Model):
@@ -62,11 +63,6 @@ class Step(Model):
 
 class TeachBack(Model):
     answers: list[str] = Field(min_length=5, max_length=5)
-
-
-class Preference(Model):
-    preferred: Literal['first', 'second', 'no preference']
-    why: str = Field(min_length=1, max_length=2000)
 
 
 SYSTEM = """You are role-playing a participant in a usability study of a software-advice prototype.
@@ -96,7 +92,6 @@ CONTROLS = """To act, name the control. A control only works if the page shows i
 - correct: type in "Change or correct anything" and press Reconsider with this change (your words go in text)
 - retry: press Retry the failed step
 - open_developer_view: unfold the Developer View section
-- open_compare: unfold a folded comparison section
 - download: press Download brief
 - ask_facilitator: ask the facilitator something (your question goes in text)
 - finish: tell the facilitator you are done"""
@@ -134,9 +129,6 @@ class ModelParticipant:
     def teach_back(self, payload):
         return self.ask(TeachBack, payload)
 
-    def preference(self, payload):
-        return self.ask(Preference, payload)
-
 
 class _Collect(logging.Handler):
     def __init__(self):
@@ -166,10 +158,10 @@ def product_call(path: str, status: int, body, server_log: list[str]) -> dict:
 class PageDriver:
     """The real page controller in Node; its HTTP requests are answered by the in-process app."""
 
-    def __init__(self, page: str, app):
+    def __init__(self, app):
         self.client = TestClient(app)
         self.calls = []
-        self.process = subprocess.Popen(['node', str(REPO / 'scripts/page_driver.cjs'), page], stdin=subprocess.PIPE,
+        self.process = subprocess.Popen(['node', str(REPO / 'scripts/page_driver.cjs')], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True, bufsize=1)
 
     def send(self, message: dict) -> dict:
@@ -255,8 +247,8 @@ def task_results(events: list[dict]) -> dict:
     }
 
 
-def run_condition(participant, card: dict, page: str, app) -> dict:
-    driver = PageDriver(page, app)
+def run_condition(participant, card: dict, app) -> dict:
+    driver = PageDriver(app)
     events, notes, history = [], '', []
     answered = False
     try:
@@ -312,37 +304,16 @@ def run_condition(participant, card: dict, page: str, app) -> dict:
                            for prompt, first, second in zip(TEACH_BACK, hidden.answers, shown.answers)]}
 
 
-def plan_for(number: int) -> list[tuple[str, str]]:
-    order = ORDERS[number]
-    pairs = []
-    for key in ('first', 'second'):
-        interface, card = order[key].split(' with card ')
-        pairs.append(('wrapper' if interface == 'wrapper' else 'chat', card.strip()))
-    return pairs
-
-
 def run_participant(number: int, participant, app_factory) -> dict:
-    conditions = []
-    for interface, card_id in plan_for(number):
-        conditions.append({'interface': interface, 'page': '/' if interface == 'wrapper' else '/chat.html',
-                           'card': card_id, **run_condition(participant, CARDS[card_id], interface, app_factory())})
-    # Each version's last page, so the answer can be about the page and not only the idea card.
-    preference = participant.preference({'instruction': 'You tried two versions of the page, first and second, each with a '
-        'different idea. Which version of the page did you prefer to use, and why? Judge the page, not the idea.',
-        'first': {'final_page': conditions[0]['final_page'], 'your_notes': conditions[0]['final_notes']},
-        'second': {'final_page': conditions[1]['final_page'], 'your_notes': conditions[1]['final_notes']}})
+    conditions = [{'card': card_id, **run_condition(participant, CARDS[card_id], app_factory())} for card_id in ORDERS[number]]
     return {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'behaviour': BEHAVIOURS[number],
-            'order': ORDERS[number],
-            'conditions': conditions, 'preference': preference.model_dump(),
-            'participant_calls': getattr(participant, 'calls', [])}
+            'conditions': conditions, 'participant_calls': getattr(participant, 'calls', [])}
 
 
 HASHED = ['requirements.lock', *(f'src/meta_vibe_coding/{name}.py' for name in
-                                  ('agents', 'app', 'contracts', 'core', 'evaluation', 'models', 'process', 'settings')),
-          'scripts/simulate_sessions.py', 'scripts/page_driver.cjs', 'artifacts/l0-adult-session-template-v3.json',
-          'src/meta_vibe_coding/prompt.txt', 'src/meta_vibe_coding/chat_prompt.txt',
-          'src/meta_vibe_coding/static/index.html', 'src/meta_vibe_coding/static/app.js',
-          'src/meta_vibe_coding/static/chat.html', 'src/meta_vibe_coding/static/chat.js']
+                                  ('agents', 'app', 'contracts', 'core', 'models', 'process', 'settings')),
+          'src/meta_vibe_coding/prompt.txt', 'src/meta_vibe_coding/static/index.html', 'src/meta_vibe_coding/static/app.js',
+          'scripts/simulate_sessions.py', 'scripts/page_driver.cjs', TEMPLATE_PATH]
 
 
 def input_hashes() -> dict:
@@ -356,7 +327,7 @@ def main(argv=None) -> int:
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--participants', default='1,2,3,4')
     parser.add_argument('--participant-model', default='claude-haiku-5-5')
-    parser.add_argument('--product-model', default='claude-sonnet-5-5')
+    parser.add_argument('--product-model', default='claude-sonnet-5-6')
     args = parser.parse_args(argv)
     os.environ.update(MVC_AGENT='claude', MVC_ENABLE_AGENT='1', MVC_AGENT_MODEL=args.product_model,
                       MVC_AGENT_MAX_CALLS='7', MVC_AGENT_ENV='')

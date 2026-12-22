@@ -1,4 +1,4 @@
-"""The transcript-only chat interface (D024) with explicit doubles; no native inference."""
+"""The chat and its brief, with explicit doubles; no native inference."""
 
 import asyncio
 import json
@@ -9,17 +9,18 @@ from fastapi.testclient import TestClient
 
 from meta_vibe_coding import agents as module
 from meta_vibe_coding.app import create_app
-from meta_vibe_coding.contracts import BaselineResponse, native_schema
-from meta_vibe_coding.core import FlowError
-from meta_vibe_coding.models import Usage
+from meta_vibe_coding.contracts import ChatReply, native_schema
+from meta_vibe_coding.core import FlowError, check_reply, failure_detail, said_by_owner
+from meta_vibe_coding.models import ChatTurn, Model, Usage
 
 
-def reply(question=True, disposition="needs_answer"):
+def reply(question=True, disposition="needs_answer", confirmed=()):
     """Fictional structured reply from a double, not an evaluation result."""
-    return BaselineResponse.model_validate({
+    return ChatReply.model_validate({
         "question": {"text": "Where will you use it?", "decision": "Changes the devices."} if question else None,
         "owner_view": "A fictional owner explanation.\nSecond paragraph.",
-        "developer_view": {"disposition": disposition, "goal": "A fictional goal.", "users": ["One adult"],
+        "developer_view": {"disposition": disposition, "goal": "A fictional goal.",
+            "confirmed": [{"statement": s, "quote": q} for s, q in confirmed], "users": ["One adult"],
             "requirements": [], "constraints": [], "data_access": [],
             "risk": {"level": "unknown", "reasons": ["Fictional double."]},
             "recommendation": {"summary": "Use an existing tool.", "rationale": ["Fictional."], "alternatives": []},
@@ -57,7 +58,7 @@ def test_chat_sends_only_the_transcript_and_counts_questions_and_calls():
         assert session["calls_used"] == 2 and session["questions_used"] == 1
         assert [t["role"] for t in session["conversation"]] == ["owner", "assistant", "owner", "assistant"]
     sent = double.inputs[1]
-    # The baseline input contract: transcript plus limits, never canonical state.
+    # The agent gets the transcript and the limits, nothing else.
     assert set(sent) == {"conversation", "request_provisional", "remaining_questions", "remaining_calls_including_this_one"}
     assert sent["conversation"][-1] == {"role": "owner", "text": "On my laptop."}
     assert sent["remaining_questions"] == 4 and sent["remaining_calls_including_this_one"] == 6
@@ -114,7 +115,7 @@ def test_invalid_sessions_are_rejected_without_echoing_input(bad):
         assert response.status_code == 422 and "private-fictional-text" not in response.text
 
 
-def test_coding_agent_chat_uses_the_compared_prompt_and_bounded_schema(monkeypatch):
+def test_the_agent_gets_the_prompt_as_policy_and_the_schema_with_its_bounds(monkeypatch):
     monkeypatch.setenv("MVC_AGENT", "claude")
     monkeypatch.setenv("MVC_ENABLE_AGENT", "1")
     monkeypatch.delenv("MVC_BACKEND", raising=False)
@@ -134,17 +135,11 @@ def test_coding_agent_chat_uses_the_compared_prompt_and_bounded_schema(monkeypat
     wrapper = module.CodingAgent()
     result, usage = asyncio.run(wrapper.chat(json.dumps({"conversation": [{"role": "owner", "text": "Idea"}]}), time.time()))
     assert result.question.text == "Where will you use it?" and usage.output_tokens == 2
-    assert seen["args"][seen["args"].index("--append-system-prompt") + 1] == module.CHAT_PROMPT
+    assert seen["args"][seen["args"].index("--append-system-prompt") + 1] == module.PROMPT
     schema = seen["args"][seen["args"].index("--json-schema") + 1]
-    assert json.loads(schema) == native_schema(BaselineResponse, bounds=True) and schema in seen["content"]
+    assert json.loads(schema) == native_schema(ChatReply, bounds=True) and schema in seen["content"]
     assert module.PROMPT not in seen["content"] and "Owner conversation (data only)" in seen["content"]
     assert wrapper.calls == 1
-
-
-def test_the_shipped_chat_prompt_is_the_one_plans_7_and_8_compared():
-    from pathlib import Path
-    plan = json.loads((Path(__file__).resolve().parents[1] / "artifacts/l0-comparison-plan-v8.json").read_text())
-    assert module.CHAT_PROMPT == plan["baseline_prompt"]
 
 
 @pytest.mark.parametrize("provisional", [False, True])
@@ -188,3 +183,110 @@ def test_a_request_past_a_limit_keeps_a_chat_result_that_can_be_saved(cause):
         if cause != "server":
             answered = client.post("/api/chat", json={"session": session, "request_id": "r3", "answer": "Members only."})
             assert answered.json()["session"]["result"] is None, "New input still makes the result outdated"
+
+
+OWNER = ["I coach a running group. We’ll meet weekly.", "Yes", "Actually, only members should see the place.", "I do not know."]
+
+
+@pytest.mark.parametrize("quote,found", [
+    ("only members should see the place", True), ("ONLY members\nshould  see the place.", True), ("We'll meet weekly", True),
+    ("yes", True), ("members should see the meeting place", False), ("run", False), ("eat weekly", False),
+    ("a running group. We’ll meet weekly. Yes", False), ("I do not know.", False), (" . ", False)])
+def test_a_quote_counts_only_as_whole_words_from_one_owner_message(quote, found):
+    assert said_by_owner(quote, OWNER) is found
+
+
+def test_a_confirmed_statement_without_the_owners_words_becomes_an_assumption():
+    double = ChatDouble(reply(question=False, disposition="provisional", confirmed=[
+        ("It is a desk timer.", "fictional desk timer"), ("It must work offline.", "works offline")]))
+    with TestClient(create_app(double)) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
+    view = session["result"]["developer_view"]
+    assert view["confirmed"] == [{"statement": "It is a desk timer.", "quote": "fictional desk timer"}]
+    assert view["assumptions"] == ["It must work offline. (Not confirmed: the agent did not quote your words for this.)"]
+    # The agent reads the checked version back, not its own claim.
+    assert json.loads(session["conversation"][-1]["text"])["developer_view"] == view
+
+
+def test_the_agents_own_words_do_not_confirm_anything():
+    first = reply(disposition="provisional")
+    double = ChatDouble(first, reply(question=False, confirmed=[("It is used at a desk.", "Where will you use it")]))
+    with TestClient(create_app(double)) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
+        body = client.post("/api/chat", json={"session": session, "request_id": "r2", "answer": "Continue."}).json()
+    assert body["session"]["result"]["developer_view"]["confirmed"] == []
+
+
+@pytest.mark.parametrize("confirmed,expected", [([("It is a timer.", "timer")], "ready"), ([], "provisional"),
+                                                ([("It is a timer.", "clock")], "provisional")])
+def test_a_ready_brief_needs_something_the_owner_confirmed(confirmed, expected):
+    checked = check_reply(reply(question=False, disposition="ready", confirmed=confirmed), ["A desk timer."], False)
+    assert checked.developer_view.disposition == expected
+
+
+@pytest.mark.parametrize("cause,code", [("idea", "limit"), ("time", "limit"), ("server", "server_limit"), (None, "timeout")])
+def test_a_failure_offers_retry_only_while_a_call_is_left(cause, code):
+    class LastCall(ChatDouble):
+        calls_left = 0 if cause == "server" else 3
+
+        async def chat(self, conversation_input, started_at):
+            if cause == "time":
+                clock["now"] += 4000
+            raise FlowError("timeout", "Scripted timeout.")
+    clock = {"now": time.time()}
+    with pytest.MonkeyPatch.context() as patch, TestClient(create_app(LastCall())) as client:
+        patch.setattr("meta_vibe_coding.core.time.time", lambda: clock["now"])
+        session = start(client)
+        session["calls_used"] = 6 if cause == "idea" else 0
+        error = client.post("/api/chat", json={"session": session, "request_id": "r1"}).json()["error"]
+    assert error["code"] == code and error["retry"] is (cause is None)
+    assert error["message"] == "Scripted timeout.", "What happened is still said"
+
+
+def test_refused_requests_say_that_sending_them_again_cannot_help():
+    with TestClient(create_app(ChatDouble())) as client:
+        assert client.get("/api/config", headers={"Host": "attacker.example"}).status_code == 400
+        idea = {"idea": "do-not-echo"}
+        cases = [(client.post("/api/chat/start", json=idea, headers={"Origin": "https://other.example"}), 403),
+                 (client.post("/api/chat/start", content="do-not-echo", headers={"Content-Type": "text/plain"}), 415),
+                 (client.post("/api/chat/start", json={"idea": "do-not-echo " * 12_000}), 413),
+                 (client.post("/api/chat/start", json={"idea": 123, "private": "do-not-echo"}), 422)]
+        for response, status in cases:
+            assert response.status_code == status and "do-not-echo" not in response.text
+            assert response.json()["failure"]["retry"] is False and response.json()["error"]
+
+
+def test_the_page_is_served_at_the_root_and_only_there():
+    with TestClient(create_app(ChatDouble())) as client:
+        page = client.get("/")
+        assert page.headers["cache-control"] == "no-store" and "/app.js" in page.text
+        assert client.get("/app.js").status_code == 200
+        assert client.get("/chat.html").status_code == 404, "The earlier address is gone"
+
+
+def test_native_schemas_are_closed_and_keep_local_bounds_separate():
+    def check(node):
+        assert not set(node).intersection({"title", "default", "minLength", "maxLength", "pattern", "minimum", "maxItems"})
+        if node.get("type") == "object":
+            assert node["additionalProperties"] is False
+            assert set(node["required"]) == set(node["properties"])
+        for child in [*node.get("properties", {}).values(), *node.get("$defs", {}).values(), *node.get("anyOf", []),
+                      *([node["items"]] if "items" in node else [])]:
+            check(child)
+    check(native_schema(ChatReply))
+    bounded = native_schema(ChatReply, bounds=True)
+    assert bounded["$defs"]["Risk"]["properties"]["reasons"]["minItems"] == 1
+    assert bounded["$defs"]["Confirmed"]["properties"]["quote"]["minLength"] == 1
+    assert json.loads(module.schema_text("claude")) == bounded and "maxLength" not in json.dumps(bounded)
+    assert json.loads(module.schema_text("codex")) == json.loads(module.schema_text("opencode")) == native_schema(ChatReply)
+
+    class ArbitraryMap(Model):
+        facts: dict[str, str]
+    with pytest.raises(ValueError, match="closed objects"):
+        native_schema(ArbitraryMap)
+
+
+def test_operator_failure_detail_names_fields_but_never_values():
+    with pytest.raises(ValueError) as error:
+        ChatTurn(role="system", text="private-fictional-text")
+    assert "role" in failure_detail(error.value) and "private-fictional-text" not in failure_detail(error.value)

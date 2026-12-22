@@ -1,8 +1,8 @@
-// Runs the real page controller (app.js or chat.js) with DOM doubles and shows a simulated
+// Runs the real page controller (app.js) with DOM doubles and shows a simulated
 // participant only what the page displays. Every HTTP request goes back to the Python
 // orchestrator over stdio, so no network port is opened. Evaluation tooling, not product.
 //
-//   node scripts/page_driver.cjs wrapper|chat
+//   node scripts/page_driver.cjs
 // stdin/stdout carry JSON lines: commands in, {"fetch": ...} requests and results out.
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
@@ -10,11 +10,9 @@ const vm = require('node:vm');
 const readline = require('node:readline');
 const {webcrypto} = require('node:crypto');
 
-const page = process.argv[2];
-if (!['wrapper', 'chat'].includes(page)) throw new Error('Choose wrapper or chat.');
 const staticDir = join(__dirname, '../src/meta_vibe_coding/static');
-const html = readFileSync(join(staticDir, page === 'wrapper' ? 'index.html' : 'chat.html'), 'utf8');
-const script = readFileSync(join(staticDir, page === 'wrapper' ? 'app.js' : 'chat.js'), 'utf8');
+const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
+const script = readFileSync(join(staticDir, 'app.js'), 'utf8');
 
 class Element {
   constructor(tag) { this.tag = tag; this.value = ''; this.hidden = false; this.disabled = false; this.open = false;
@@ -71,7 +69,7 @@ const context = {structuredClone, crypto: webcrypto, fetch, confirm: () => true,
   URL: {createObjectURL: (blob) => { downloads.push(blob); return 'blob:simulation'; }, revokeObjectURL() {}},
   document: {getElementById: (id) => elements.get(id), createElement: (tag) => {
     const element = new Element(tag); element.click = () => {}; return element; }}};
-vm.runInNewContext(script, context, {filename: page + '.js'});
+vm.runInNewContext(script, context, {filename: 'app.js'});
 
 // --- what the participant sees ----------------------------------------------------------
 const el = (id) => elements.get(id);
@@ -80,11 +78,6 @@ function serialize(node) {
   if (node.hidden) return '';
   if (node.tag === 'h3') return `\n### ${node.textContent}`;
   if (node.tag === 'li') return `- ${node.textContent}`;
-  if (node.tag === 'details') {
-    const [summary, ...rest] = node.children;
-    if (!node.open) return `\n[Folded section: ${summary.textContent}]`;
-    return `\n${summary.textContent}\n` + rest.map(serialize).filter(Boolean).join('\n');
-  }
   const own = node.text ? [node.text] : [];
   return [...own, ...node.children.map(serialize)].filter(Boolean).join('\n');
 }
@@ -98,7 +91,7 @@ function view() {
   add('Status: ', 'status'); add('', 'submitted');
   if (visible('workspace')) {
     out.push(`\n## Your idea   [Button: New idea]\n${el('original').textContent}`);
-    if (visible('clarification')) out.push(`\n## One thing that could change the solution\n${el('question').textContent}\n${el('why').textContent}\n[Text box: Your answer] [Button: Use this answer] [Button: I don't know]`);
+    if (visible('clarification')) out.push(`\n## One thing that could change the solution\n${el('question').textContent}\n${el('why').textContent}${visible('draft') ? `\n${el('draft').textContent}` : ''}\n[Text box: Your answer] [Button: Use this answer] [Button: I don't know]`);
     if (visible('provisional')) out.push('[Button: Show a provisional result]');
     if (visible('result')) {
       out.push(`\n## What this means for you   [${el('disposition').textContent}]`);
@@ -125,12 +118,11 @@ function actions() {
     list.push('correct');
     if (visible('retry')) list.push('retry');
     if (visible('result')) { list.push('open_developer_view'); if (!el('download').disabled) list.push('download'); }
-    if ([...el('owner').children].some((child) => child.tag === 'details' && !child.open)) list.push('open_compare');
   }
   return list;
 }
 
-// Some handlers start a request without returning its promise (chat's "I don't know"), so
+// Some handlers start a request without returning its promise ("I don't know"), so
 // wait until no request has been outstanding for a few ticks before showing the page.
 async function quiesce() {
   for (let idle = 0; idle < 3;) { await new Promise((r) => setTimeout(r, 1)); idle = waiting.size ? 0 : idle + 1; }
@@ -145,7 +137,6 @@ async function act(command) {
   if (action === 'correct') { el('correction').value = text; await el('correction-form').fire('submit'); }
   if (action === 'retry') await el('retry').fire('click');
   if (action === 'open_developer_view') developerViewOpen.value = true;
-  if (action === 'open_compare') for (const child of el('owner').children) if (child.tag === 'details') child.open = true;
   if (action === 'download') {
     const before = downloads.length;
     await el('download').fire('click');

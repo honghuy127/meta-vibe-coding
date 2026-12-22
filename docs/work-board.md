@@ -11,10 +11,11 @@ paths. Give each concurrent contributor an identifiable owner. For an agent,
 include the requesting human when a decision needs a human owner. Coordinate
 changes to this file; re-read the latest version before editing it.
 
-Statuses are `ready`, `active`, `blocked`, `review`, and `done`. Ready tasks have
+Statuses are `ready`, `active`, `blocked`, `review`, `done`, and `dropped`. Ready tasks have
 enough scope to begin. A blocked task names the dependency or question that must
 be resolved. Review means the result exists but needs the required review. Done
-means the acceptance evidence and required review are recorded.
+means the acceptance evidence and required review are recorded. Dropped means a later
+decision made the work unnecessary; it was not accepted.
 
 ## Next phase: choose one interface, then close Level 0
 
@@ -98,16 +99,16 @@ authorize live calls, a release, spending or access to personal data.
 
 | T036 | Refresh the next-phase plan from current evidence | done | Codex, requested by repository owner on 2026-11-06 | `docs/work-board.md` | Updated the next-phase sequence above and reconciled T033 status. Checked local links, headings and whitespace; self-review only. No runtime changes or live calls. Next: claim the focused failure-feedback repair. |
 
-| T037 | Report weak updates instead of refusing results; shrink the native contract and prompt; fix counters, failure feedback and session loss | blocked | Claude Code, requested by repository owner on 2026-11-14 | `src/meta_vibe_coding/` (core, models, contracts, agents, app, prompt, static), `tests/`, README, Level 0 scope, D022, D023, this board and its archive | Both T039 reviewers say not done: the confirmation rules have reproducible holes. The wrapper-only ones wait in T043 for the T041 choice; the shared ones are fixed. See [note](#t037-soft-adoption-smaller-contract-and-failure-feedback). |
+| T037 | Report weak updates instead of refusing results; shrink the native contract and prompt; fix counters, failure feedback and session loss | dropped | Claude Code, requested by repository owner on 2026-11-14 | `src/meta_vibe_coding/` (core, models, contracts, agents, app, prompt, static), `tests/`, README, Level 0 scope, D022, D023, this board and its archive | Both T039 reviewers say not done: the confirmation rules have reproducible holes. The wrapper-only ones wait in T043 for the T041 choice; the shared ones are fixed. See [note](#t037-soft-adoption-smaller-contract-and-failure-feedback). D030 removed the wrapper on 2026-12-22, so its open defects are not repaired. |
 
 | T038 | Prepare two-interface adult sessions for T011 | review | Claude Code, requested by repository owner on 2026-11-16 | `src/meta_vibe_coding/` (agents, app, contracts, models, chat prompt and page, wrapper page), `tests/`, session template v2, README, Level 0 scope, D024, this board | The simulated runs are done and audited (T011). T039 found chat and simulator defects; all but two are fixed. The fixes need a separate review. See the [T039 note](#t039-ai-review-of-2026-12-22). |
 
 | T039 | Close the open reviews with AI reviewers under D029 and correct contradicting documents | done | Claude Code coordinates; one Claude and one Codex reviewer in separate contexts; requested by repository owner on 2026-12-22 | [Review record](../artifacts/2026-12-22-ai-review-t039.json), README, Level 0 scope, chat and shared code, simulator, tests, this board | Six reviews done and reconciled; T011 closed, defects named for T037 and T038, contradicting documents corrected. See [note](#t039-ai-review-of-2026-12-22). |
 | T040 | Compare the two briefs by what a downstream coding agent does with them | done | Claude Code; Sonnet 5.6 planned, one Claude and one Codex reviewer scored; authorized by repository owner on 2026-12-22 | `scripts/handoff_test.py`, `tests/test_handoff_test.py`, [frozen plan](../artifacts/l0-handoff-plan-t040.json), [result](../artifacts/2026-12-22-handoff-test-t040.json), this board | All 24 calls completed. Consequential errors, wrapper against chat: 0 and 0 (Claude), 6 and 5 (Codex). The rule gives the chat. See [note](#t040-handoff-test). |
-| T041 | Choose the wrapper or the chat for Level 0 | blocked | AI recommends the chat; repository owner confirms | D030, then Level 0 scope | Waiting for the owner's decision on [D030](decisions.md#d030-make-the-chat-the-level-0-product). |
-| T042 | Build the chosen interface and verify it on the current CLI | blocked | Unassigned | `src/meta_vibe_coding/`, `scripts/`, `tests/`, README | Needs T041. The last live checks name Claude Code 2.1.325; 2.1.355 is installed now. |
+| T041 | Choose the wrapper or the chat for Level 0 | done | AI recommended the chat; repository owner accepted on 2026-12-22 | [D030](decisions.md#d030-make-the-chat-the-level-0-product), Level 0 scope | Accepted together with removing the wrapper from the product. |
+| T042 | Build the chosen interface and verify it on the current CLI | active | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), README, Level 0 scope, decisions, this board | Built; code review, then the simulated run on new idea cards. |
 
-| T043 | Repair the wrapper's confirmation and conflict rules | blocked | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). |
+| T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
 Proposed paths are locations for future work, not existing artifacts. Split tasks
 when contributors need independent ownership; do not reserve the whole repository
@@ -742,4 +743,4 @@ What this shows and does not show:
 - Limits: one brief per card and interface, from people who said different things; cards seen in
   development; a planner from the product's model family.
 
-Next action: the owner accepts or rejects D030. T042 follows.
+The owner accepted D030 on 2026-12-22. T042 follows.

@@ -13,13 +13,20 @@ from fastapi.testclient import TestClient
 from meta_vibe_coding import agents as module
 from meta_vibe_coding import process, settings
 from meta_vibe_coding.app import create_app
-from meta_vibe_coding.core import FlowError, adopt, model_input, reserve_call
-from meta_vibe_coding.models import State
-from test_flow import result, native_result
+from meta_vibe_coding.contracts import ChatReply
+from meta_vibe_coding.core import FlowError
+from meta_vibe_coding.models import ChatSession, ChatTurn
+from test_chat import reply
+
+IDEA = "Fictional idea"
 
 
-def output(agent, state):
-    content = native_result(state)
+def ask(agent, idea=IDEA):
+    return asyncio.run(agent.chat(idea, time.time()))
+
+
+def output(agent):
+    content = reply().model_dump_json()
     if agent == "claude":
         return json.dumps({"type": "result", "subtype": "success", "is_error": False,
             "result": content, "modelUsage": {"reported-model": {}},
@@ -44,24 +51,27 @@ def configured(monkeypatch):
     monkeypatch.setattr(module.shutil, "which", lambda name: f"/test/{name}")
 
 
+def parsed(agent, raw):
+    return ChatReply.model_validate_json(module.parse_completion(agent, raw)[0])
+
+
 def help_text():
     return b"--standalone --format --agent --safe-mode --restricted --tools --strict-mcp-config --no-session-persistence --append-system-prompt --json-schema --json --ephemeral --ignore-user-config --ignore-rules --sandbox --disable --output-schema"
 
 
 @pytest.mark.parametrize("agent", ["opencode", "claude", "codex"])
-def test_three_wrappers_share_state_and_delegate_models(configured, monkeypatch, agent):
+def test_three_agents_share_one_contract_and_delegate_models(configured, monkeypatch, agent):
     monkeypatch.setenv("MVC_AGENT", agent)
     monkeypatch.setenv("UNRELATED_SECRET", "do-not-inherit")
-    state = State(raw_intent="Fictional idea")
     calls = []
     async def runner(args, **kwargs):
         calls.append((args, kwargs))
         assert "UNRELATED_SECRET" not in kwargs["env"]
-        assert state.raw_intent not in json.dumps(args)
+        assert IDEA not in json.dumps(args)
         assert not os.path.exists(os.path.join(kwargs["cwd"], "AGENTS.md"))
         if "--help" in args: return help_text()
         if "--version" in args: return b"test-agent 1.0"
-        assert state.raw_intent in kwargs["content"]
+        assert IDEA in kwargs["content"]
         assert "--model" not in args, "Default model selection belongs to the coding agent"
         if agent == "opencode":
             config = json.loads(kwargs["env"]["OPENCODE_CONFIG_CONTENT"])
@@ -74,55 +84,46 @@ def test_three_wrappers_share_state_and_delegate_models(configured, monkeypatch,
             assert "--safe-mode" in args and "--bare" not in args
             assert args[args.index("--mcp-config") + 1] == '{"mcpServers":{}}'
             assert args[args.index("--append-system-prompt") + 1] == module.PROMPT
-            assert args[args.index("--json-schema") + 1] == module.CLAUDE_SCHEMA
+            assert args[args.index("--json-schema") + 1] == module.schema_text("claude")
         else:
             assert args[args.index("--sandbox") + 1] == "read-only"
             assert "shell_tool" in args and "code_mode_host" in args
             assert "--ignore-user-config" in args and args[-1] == "-"
             schema_path = args[args.index("--output-schema") + 1]
             with open(schema_path) as schema_file:
-                assert schema_file.read() == module.SCHEMA
+                assert schema_file.read() == module.schema_text("codex")
             assert os.stat(schema_path).st_mode & 0o777 == 0o600
-            assert state.raw_intent not in module.SCHEMA
+            assert IDEA not in module.schema_text("codex")
             policy = next(arg for arg in args if arg.startswith("developer_instructions="))
             assert tomllib.loads(policy)["developer_instructions"] == module.PROMPT
         assert module.PROMPT not in kwargs["content"], "Stewardship policy belongs in the native trusted instruction surface"
-        return output(agent, state)
+        return output(agent)
     monkeypatch.setattr(module, "run_cli", runner)
     wrapper = module.CodingAgent()
-    candidate, usage = asyncio.run(wrapper.assess(state, False))
-    assert candidate == result(state) and usage.agent == agent
+    answer, usage = ask(wrapper)
+    assert answer == reply() and usage.agent == agent
     assert usage.input_tokens == 10 and usage.output_tokens == 20
     assert usage.model == ("reported-model" if agent == "claude" else None)
     assert wrapper.calls == 1 and len(calls) == 3
     assert not os.path.exists(calls[-1][1]["cwd"])
-    with pytest.raises(FlowError) as error: asyncio.run(wrapper.assess(State(raw_intent="New tab"), False))
+    with pytest.raises(FlowError) as error: ask(wrapper, "New tab")
     # The server allowance is separate from the idea's, and a refusal starts no process.
     assert error.value.code == "server_limit" and error.value.invoked is False and len(calls) == 3
     assert wrapper.calls_left == 0
 
 
-def test_oversized_previous_assessment_stops_before_any_process_and_is_retained(configured, monkeypatch):
+def test_an_oversized_conversation_stops_before_any_process_and_keeps_the_reply(configured, monkeypatch):
     monkeypatch.setenv("MVC_AGENT", "codex")
     async def forbidden(*args, **kwargs): raise AssertionError("Input cap must precede help, version and inference")
     monkeypatch.setattr(module, "run_cli", forbidden)
-    base = State(raw_intent="Manage equipment loans.")
-    candidate = result(base, disposition="provisional")
-    candidate.assessment.limitations = ["Fictional long prior advice. " * 250] * 5
-    state = adopt(base, candidate)
-    snapshot = state.assessment.model_dump()
+    session = ChatSession(conversation=[ChatTurn(role="owner", text="Manage equipment loans. " * 300)] * 9)
     wrapper = module.CodingAgent()
     with TestClient(create_app(wrapper)) as client:
-        response = client.post('/api/advance', json={"state": state.model_dump(),
-            "request_id": "oversized-context", "answer": "Only coworkers should see records."}).json()
-        assert response["error"]["code"] == "limit" and response["error"]["retry"] is False
-        retained = State.model_validate(response["state"])
-        assert retained.agent_calls == state.agent_calls, "No process started, so no assessment is used"
-        assert retained.assessment is None and retained.previous_assessment.model_dump() == snapshot
-        assert retained.turns[-1].text == "Only coworkers should see records."
-        assert len(model_input(retained, False).encode()) > 32_000
-        assert wrapper.calls == 0
-        assert client.post('/api/export', json=response["state"]).status_code == 409
+        body = client.post("/api/chat", json={"session": session.model_dump(), "request_id": "oversized",
+            "answer": "Only coworkers should see records."}).json()
+    assert body["error"]["code"] == "limit" and body["error"]["retry"] is False
+    assert body["session"]["calls_used"] == wrapper.calls == 0, "No process started, so no assessment is used"
+    assert body["session"]["conversation"][-1]["text"] == "Only coworkers should see records."
 
 
 @pytest.mark.parametrize("agent", ["opencode", "claude", "codex"])
@@ -132,7 +133,7 @@ def test_disabled_wrapper_never_starts_a_process(monkeypatch, agent):
     async def forbidden(*args, **kwargs): raise AssertionError("Must not invoke a disabled agent")
     monkeypatch.setattr(module, "run_cli", forbidden)
     wrapper = module.CodingAgent()
-    with pytest.raises(FlowError) as error: asyncio.run(wrapper.assess(State(raw_intent="Fictional"), False))
+    with pytest.raises(FlowError) as error: ask(wrapper)
     assert error.value.code == "disabled"
 
 
@@ -146,8 +147,7 @@ def test_removed_or_invalid_routes_fail_closed(monkeypatch, name, value):
 @pytest.mark.parametrize("agent", ["opencode", "claude", "codex"])
 @pytest.mark.parametrize("failure", ["malformed", "missing_completion", "refusal", "schema", "tools"])
 def test_incomplete_refused_or_invalid_output_is_rejected(agent, failure):
-    state = State(raw_intent="Fictional idea")
-    raw = output(agent, state)
+    raw = output(agent)
     if failure == "malformed": raw = b"not-json"
     elif agent == "claude":
         data = json.loads(raw)
@@ -167,7 +167,7 @@ def test_incomplete_refused_or_invalid_output_is_rejected(agent, failure):
             events.insert(1, {"type": "item.started", "item": {"type": "command_execution"}} if agent == "codex" else {"type": "tool_use"})
         raw = "\n".join(json.dumps(event) for event in events).encode()
     with pytest.raises((ValueError, KeyError, TypeError)):
-        module.parse_result(agent, raw, state)
+        parsed(agent, raw)
 
 
 CODEX_HOST_NOTICE = {"type": "item.completed", "item": {"type": "error", "message":
@@ -182,22 +182,21 @@ def test_codex_disabled_host_notice_preserves_completed_assessment(configured, m
         if "--help" in args: return help_text()
         if "--version" in args: return b"codex-cli 0.165.0"
         calls.append(args)
-        state = State.model_validate(json.loads(kwargs["content"].split("Owner state (data only):\n")[1])["state"])
-        events = [json.loads(line) for line in output("codex", state).splitlines()]
+        events = [json.loads(line) for line in output("codex").splitlines()]
         events[1:1] = [CODEX_HOST_NOTICE, {"type": "turn.started"}]
         return "\n".join(json.dumps(event) for event in events).encode()
     monkeypatch.setattr(module, "run_cli", runner)
     with TestClient(create_app()) as client:
-        state = client.post("/api/start", json={"idea": "Fictional idea"}).json()
-        response = client.post("/api/advance", json={"state": state, "request_id": "host-disabled"}).json()
-    assert response["error"] is None and response["state"]["assessment"] is not None
+        session = client.post("/api/chat/start", json={"idea": IDEA}).json()
+        response = client.post("/api/chat", json={"session": session, "request_id": "host-disabled"}).json()
+    assert response["error"] is None and response["session"]["result"] is not None
     assert response["usage"]["input_tokens"] == 10 and len(calls) == 1
     assert "code_mode_host" in calls[0] and "--enable" not in calls[0]
 
 
 @pytest.mark.parametrize("failure", ["other_notice", "during_turn", "missing_completion", "tool", "failed_turn"])
 def test_codex_startup_notice_does_not_hide_errors_or_tool_activity(failure):
-    events = [json.loads(line) for line in output("codex", State(raw_intent="Fictional")).splitlines()]
+    events = [json.loads(line) for line in output("codex").splitlines()]
     notice = json.loads(json.dumps(CODEX_HOST_NOTICE))
     events[1:1] = [notice, {"type": "turn.started"}]
     if failure == "other_notice": notice["item"]["message"] = "Another native error"
@@ -206,7 +205,7 @@ def test_codex_startup_notice_does_not_hide_errors_or_tool_activity(failure):
     if failure == "tool": events.insert(3, {"type": "item.started", "item": {"type": "command_execution"}})
     if failure == "failed_turn": events[-1] = {"type": "turn.failed"}
     raw = "\n".join(json.dumps(event) for event in events).encode()
-    with pytest.raises(ValueError): module.parse_result("codex", raw, State(raw_intent="Fictional"))
+    with pytest.raises(ValueError): parsed("codex", raw)
 
 
 def test_native_auth_references_and_explicit_env_are_forwarded_without_old_mvc_keys(monkeypatch):
@@ -236,20 +235,19 @@ def test_opencode_inline_routing_is_preserved_beneath_planning_policy(monkeypatc
 @pytest.mark.parametrize("agent", ["opencode", "codex"])
 @pytest.mark.parametrize("suffix", ["new_start", "late_text"])
 def test_completion_cannot_be_reused_after_a_later_start_or_message(agent, suffix):
-    raw = output(agent, State(raw_intent="Fictional"))
+    raw = output(agent)
     if suffix == "new_start":
         extra = {"type": "turn.started" if agent == "codex" else "step_start"}
     elif agent == "codex":
         extra = {"type": "item.completed", "item": {"type": "agent_message", "text": "{}"}}
     else:
         extra = {"type": "text", "part": {"text": "{}"}}
-    with pytest.raises(ValueError): module.parse_result(agent, raw + b"\n" + json.dumps(extra).encode(), State(raw_intent="Fictional"))
+    with pytest.raises(ValueError): parsed(agent, raw + b"\n" + json.dumps(extra).encode())
 
 
 @pytest.mark.parametrize("failure", ["flags", "timeout", "invalid_output", "help_expiry"])
 def test_failures_preserve_allowance_and_deadlines(configured, monkeypatch, failure):
     monkeypatch.setenv("MVC_AGENT", "opencode")
-    state = State(raw_intent="Fictional")
     calls = []
     async def runner(args, **kwargs):
         calls.append(args)
@@ -261,7 +259,7 @@ def test_failures_preserve_allowance_and_deadlines(configured, monkeypatch, fail
         return b"secret-invalid-output"
     monkeypatch.setattr(module, "run_cli", runner)
     wrapper = module.CodingAgent(limits=settings.Limits(0.02, 1800) if failure == "help_expiry" else None)
-    with pytest.raises(FlowError) as error: asyncio.run(wrapper.assess(state, False))
+    with pytest.raises(FlowError) as error: ask(wrapper)
     assert "secret-invalid-output" not in error.value.message
     assert wrapper.calls == (0 if failure in {"flags", "help_expiry"} else 1)
     assert not wrapper.lock.locked()
@@ -277,10 +275,10 @@ def test_shared_limits_and_config_disclosure(monkeypatch):
         assert config["agent"] == "opencode" and config["enabled"] is False
         assert set(config["implemented_agents"]) == {"opencode", "claude", "codex"}
         assert config["limits"]["request_seconds"] == 600
-        state = State(raw_intent="Fictional", started_at=time.time() - 3601)
-        response = client.post("/api/advance", json={"state": state.model_dump(), "request_id": "expired", "answer": "Keep this reply"}).json()
+        session = {**client.post("/api/chat/start", json={"idea": IDEA}).json(), "started_at": time.time() - 3601}
+        response = client.post("/api/chat", json={"session": session, "request_id": "expired", "answer": "Keep this reply"}).json()
         assert response["error"]["code"] == "limit"
-        assert response["state"]["turns"][-1]["text"] == "Keep this reply"
+        assert response["session"]["conversation"][-1]["text"] == "Keep this reply"
 
 
 @pytest.mark.parametrize("name,value", [("MVC_REQUEST_TIMEOUT_SECONDS", "0"), ("MVC_REQUEST_TIMEOUT_SECONDS", "NaN"),
@@ -295,7 +293,6 @@ def test_session_remaining_time_caps_request(monkeypatch):
     limits = settings.Limits(300, 1800)
     assert limits.request_budget(250) == 50
     assert limits.request_budget(200) == 0
-    with pytest.raises(FlowError): reserve_call(State(raw_intent="Fictional", started_at=200.0), limits)
 
 
 def test_subprocess_streams_timeout_and_output_limit(tmp_path):
@@ -342,13 +339,14 @@ def test_known_native_errors_retain_reply_without_retry_or_provider_text(configu
     monkeypatch.setattr(module, "run_cli", runner)
     wrapper = module.CodingAgent()
     with TestClient(create_app(wrapper)) as client:
-        response = client.post("/api/advance", json={"state": State(raw_intent="Fictional").model_dump(),
-            "request_id": "free-limit", "answer": "Keep this correction"}).json()
-    assert response["error"]["code"] == expected_code
+        session = client.post("/api/chat/start", json={"idea": IDEA}).json()
+        response = client.post("/api/chat", json={"session": session, "request_id": "free-limit", "answer": "Keep this correction"}).json()
+    # The server's only allowed call is used, so a restart comes before any retry.
+    assert response["error"]["code"] == ("server_limit" if wrapper.calls_left == 0 else expected_code)
     assert message in response["error"]["message"]
     assert "private-provider-details" not in json.dumps(response)
-    assert response["state"]["turns"][-1]["text"] == "Keep this correction"
-    assert response["state"]["assessment"] is None and response["usage"] is None
+    assert response["session"]["conversation"][-1]["text"] == "Keep this correction"
+    assert response["session"]["result"] is None and response["usage"] is None
     assert len(calls) == wrapper.calls == 1 and not wrapper.lock.locked()
 
 
@@ -369,18 +367,17 @@ def test_nonzero_process_preserves_bounded_stdout_for_error_classification(tmp_p
 
 
 def test_claude_structured_output_is_used_and_fenced_text_stays_rejected():
-    state = State(raw_intent="Fictional idea")
-    data = json.loads(output("claude", state))
+    data = json.loads(output("claude"))
     data["structured_output"] = json.loads(data["result"])
     data["result"] = "Summary text outside the contract."
     text, metadata = module.parse_completion("claude", json.dumps(data).encode())
     assert json.loads(text) == data["structured_output"] and metadata["model"] == "reported-model"
     data["structured_output"] = {"note": "caf\u00e9 \u2014 corner"}
     assert "caf\u00e9 \u2014 corner" in module.parse_completion("claude", json.dumps(data).encode())[0]
-    fenced = json.loads(output("claude", state))
+    fenced = json.loads(output("claude"))
     fenced["result"] = "```json\n" + fenced["result"] + "\n```"
     with pytest.raises(ValueError):
-        module.parse_result("claude", json.dumps(fenced).encode(), state)
+        parsed("claude", json.dumps(fenced).encode())
 
 
 def test_native_schema_is_refused_for_opencode_only():
@@ -421,5 +418,5 @@ def test_a_call_that_never_started_the_agent_uses_no_allowance(configured, monke
     monkeypatch.setattr(module, "run_cli", runner)
     wrapper = module.CodingAgent()
     with pytest.raises(FlowError) as error:
-        asyncio.run(wrapper.assess(State(raw_intent="Fictional"), False))
+        ask(wrapper)
     assert error.value.code == "unavailable" and not error.value.charged() and wrapper.calls == 0

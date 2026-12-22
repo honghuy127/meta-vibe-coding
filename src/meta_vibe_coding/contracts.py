@@ -1,120 +1,57 @@
-"""Closed native response schemas and explicit decoding into canonical state."""
+"""What the coding agent must return, and the closed JSON schema sent to it."""
 
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field
 
-from .models import (Assessment, Candidate, Fact, FactKey, Model, ProposedQuestion, Risk,
-                     Scalar, State, Text, UnknownEvidence, quoted_in)
-
-# English phrases only; a declaration in another language is recorded as an ordinary unknown.
-NOT_KNOWING = ("don't know", "don’t know", "do not know", "dont know", "not sure", "unsure",
-               "no idea", "haven't decided", "have not decided", "not decided", "can't say", "cannot say")
-
-
-def declares_not_knowing(quote: str) -> bool:
-    text = " ".join(quote.lower().split())
-    return any(phrase in text for phrase in NOT_KNOWING)
-
-
-class NativeFactUpdate(Model):
-    key: FactKey
-    value: Scalar | list[Scalar] | None
-    status: Literal['confirmed', 'assumed', 'unknown', 'not_applicable']
-    reason: str
-    evidence: list[UnknownEvidence] = Field(max_length=100)
-
-
-class NativeResponse(Model):
-    contract_version: Literal[4]
-    fact_updates: list[NativeFactUpdate] = Field(max_length=100)
-    remove_fact_keys: list[FactKey] = Field(max_length=100)
-    assessment: Assessment
-    question: ProposedQuestion | None
-
-    @field_validator('contract_version', mode='before')
-    @classmethod
-    def integer_version(cls, value):
-        if type(value) is not int:
-            raise ValueError('Native contract version must be an integer')
-        return value
-
-    def candidate(self, state: State) -> Candidate:
-        """Decode against the original state. An update the owner's words do not support is
-        weakened and reported, so one bad citation does not discard the whole result (D022)."""
-        facts = {key: fact.model_copy(deep=True) for key, fact in state.facts.items()}
-        keys = [row.key for row in self.fact_updates]
-        if len(set(keys)) != len(keys) or set(keys).intersection(self.remove_fact_keys):
-            raise ValueError('A fact key appears in more than one native operation')
-        notices = []
-        for key in dict.fromkeys(self.remove_fact_keys):
-            if key not in state.facts:
-                continue
-            if state.facts[key].status == 'confirmed' or key in state.owner_unknowns:
-                notices.append(f'Kept “{key}”: the agent tried to drop something you confirmed or said you do not know.')
-                continue
-            del facts[key]
-        sources = {'t0': state.raw_intent, **{turn.id: turn.text for turn in state.turns}}
-        unknowns = {}
-        for row in self.fact_updates:
-            evidence = [e for e in row.evidence
-                        if e.source_turn_id in sources and quoted_in(e.quote, sources[e.source_turn_id])]
-            status, reason = row.status, row.reason
-            if status == 'confirmed' and (not evidence or len(evidence) != len(row.evidence)):
-                # Every cited passage must be the owner's; otherwise this is the agent's reading.
-                status = 'assumed'
-                reason = (reason.strip() + ' ' if reason.strip() else '') + 'Not confirmed: the agent did not quote your words for this.'
-                notices.append(f'Recorded “{row.key}” as an assumption: the agent did not quote your words for it.')
-            source_ids = list(dict.fromkeys(e.source_turn_id for e in evidence))
-            facts[row.key] = Fact(value=row.value, status=status, source_turn_ids=source_ids, reason=reason)
-            declarations = [e for e in evidence if declares_not_knowing(e.quote)]
-            if status == 'unknown' and declarations:
-                # Only the owner's own words saying they do not know make a declaration (D022).
-                # Other quotes on an unknown fact are context and suppress no later question.
-                unknowns[row.key] = declarations[-1]
-        if len(facts) > 100:
-            raise ValueError('Too many native facts')
-        if 'goal' not in facts:
-            raise ValueError('The resulting facts need a goal')
-        return Candidate(facts=facts, assessment=self.assessment, question=self.question,
-                         owner_unknowns=unknowns, notices=notices)
-
+from .models import Model, Text
 
 # Claude Code's --json-schema enforces these; the Codex subset leaves them to local validation.
 BOUND_KEYWORDS = ('minItems', 'minLength')
 
 
-# The transcript-only workflow compared in plans 4-8 and offered as the chat interface.
-class BaselineQuestion(Model):
+class Question(Model):
     text: Text
     decision: Text
 
 
-class BaselineRecommendation(Model):
+class Confirmed(Model):
+    """Something the owner said, with their exact words."""
+    statement: Text
+    quote: Text
+
+
+class Risk(Model):
+    level: Literal["low", "medium", "high", "unknown"]
+    reasons: list[Text] = Field(min_length=1)
+
+
+class Recommendation(Model):
     summary: Text
     rationale: list[Text]
     alternatives: list[Text]
 
 
-class BaselineDeveloperView(Model):
-    disposition: Literal['needs_answer', 'provisional', 'ready']
+class DeveloperView(Model):
+    disposition: Literal["needs_answer", "provisional", "ready"]
     goal: Text
+    confirmed: list[Confirmed]
     users: list[Text]
     requirements: list[Text]
     constraints: list[Text]
     data_access: list[Text]
     risk: Risk
-    recommendation: BaselineRecommendation
+    recommendation: Recommendation
     assumptions: list[Text]
     open_questions: list[Text]
     acceptance_criteria: list[Text]
     owner_responsibilities: list[Text]
 
 
-class BaselineResponse(Model):
-    question: BaselineQuestion | None
+class ChatReply(Model):
+    question: Question | None
     owner_view: Text
-    developer_view: BaselineDeveloperView
+    developer_view: DeveloperView
 
 
 def native_schema(model: type[Model], *, bounds: bool = False) -> dict:

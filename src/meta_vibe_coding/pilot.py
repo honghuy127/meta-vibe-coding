@@ -97,7 +97,7 @@ def record_app(journal, agent=None):
 
     @app.middleware("http")
     async def capture(request, call_next):
-        if request.method != "POST" or request.url.path not in {"/api/start", "/api/advance", "/api/export"}:
+        if request.method != "POST" or request.url.path not in {"/api/chat/start", "/api/chat"}:
             return await call_next(request)
         exchange_id = str(uuid4())
         journal.write(json.dumps({"type": "http_started", "exchange_id": exchange_id,
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
             "runtime_source_sha256": hashes, "operator_free_pricing_checked": True,
             "operator_changed_login_recheck": login_recheck,
             "native_config_reference_present": bool(os.getenv("OPENCODE_CONFIG")),
-            "capture_limits": "HTTP inputs, validated results, export responses and safe errors only; no raw CLI events, browser observations, or independent billing/retention checks. Source hashes identify the working files; the baseline commit may exclude uncommitted changes."}) + "\n")
+            "capture_limits": "HTTP inputs, validated results and safe errors only; no raw CLI events, browser observations, or independent billing/retention checks. Source hashes identify the working files; the baseline commit may exclude uncommitted changes."}) + "\n")
         journal.flush()
         app = record_app(journal)
         print(f"Fictional pilot: http://127.0.0.1:{args.port}; evidence: {output}")

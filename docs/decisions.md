@@ -62,7 +62,7 @@ approval is required for changes to scope, acceptable risk, or external authorit
 
 - Date: 2026-10-28
 - Status: proposed for review in T002–T003; owner: Codex for the requesting human.
-- Choice: use the JSON contract in [Level 0](level-0.md#project-state-and-brief-contract)
+- Choice: use the JSON contract in [Level 0](level-0.md#conversation-and-brief-contract)
   for state and brief export. Render both views from one validated revision.
 - Reason: explicit types, source references, and revision checks support a portable
   handoff and prevent stale or contradictory views. Runtime tooling remains T004.
@@ -139,6 +139,8 @@ owner sessions still need separate authorization and data handling.
 
 ## D009: Bind clarification to facts and retain explicit uncertainty
 
+> Superseded by D030: the wrapper this describes is no longer in the product.
+
 - Date: 2026-10-30; status: accepted implementation choice, reviewed in T017.
 - Owner: Codex for the repository owner’s requested next task; within Level 0.
 - Context: development runs repeated explicit unknowns and returned a goal under
@@ -155,6 +157,8 @@ owner sessions still need separate authorization and data handling.
   unchanged; this is not a migration of old grouped facts or saved clients.
 
 ## D010: Separate native responses from canonical state
+
+> Superseded by D030: the wrapper this describes is no longer in the product.
 
 - Date: 2026-10-30; status: accepted in T020; native encoding superseded by D011.
 - Context: T019 exposed malformed JSON, dangling question targets, state-guard
@@ -190,6 +194,8 @@ new versioned matched plan and allowance rather than reusing T019's unused calls
 
 ## D011: Return fact changes with attached evidence
 
+> Superseded by D030: the wrapper this describes is no longer in the product.
+
 - Date: 2026-11-01; status: accepted implementation choice, design reviewed in T023.
 - Context: T022 rejected duplicated facts, inconsistent question copies and an
   explicit-unknown marker whose fact lacked its source. Repeated-topic failures
@@ -224,6 +230,8 @@ work board.
 
 ## D012: Retain one stale assessment for reconsideration
 
+> Superseded by D030: the wrapper this describes is no longer in the product.
+
 - Date: 2026-11-01; status: accepted implementation choice, design reviewed in T026.
 - Context: T025 introduced an unlabeled approval policy, temporarily lost an
   existing-copy caveat and incompletely cited a revised aggregate goal. Preparing
@@ -247,6 +255,8 @@ output only. Live improvement, complete source coverage and Level 0 acceptance
 remain unestablished.
 
 ## D013: Ask only about unresolved properties
+
+> Superseded by D030: the wrapper this describes is no longer in the product.
 
 - Date: 2026-11-01; status: accepted implementation choice, design reviewed in T028.
 - Context: T027 bound approval questions to a confirmed ability to request changes.
@@ -471,6 +481,8 @@ no model-quality result or actual live UI flow.
 
 ## D022: Weaken and report instead of refusing
 
+> Superseded by D030: the wrapper this describes is no longer in the product.
+
 - Date: 2026-11-14; status: accepted; decision owner: repository owner, who asked for
   the 2026-11-14 review's proposals to be implemented. Supersedes D018 and D021's
   accounting, and the refusals in D009, D011 and D013; their state rules stay.
@@ -580,6 +592,8 @@ no model-quality result or actual live UI flow.
 
 ## D026: Mark an incomplete provisional result as not ready to save instead of refusing it
 
+> Superseded by D030: the wrapper this describes is no longer in the product.
+
 - Date: 2026-11-22; status: implemented at the repository owner's request to fix the
   failure below; the specific rule awaits the owner's review. Amends D022's refusal list;
   D017's state rule is unchanged.
@@ -599,6 +613,8 @@ no model-quality result or actual live UI flow.
 
 ## D027: Keep each detail the owner does not know open in the wrapper itself
 
+> Superseded by D030: the wrapper this describes is no longer in the product.
+
 - Date: 2026-11-22; status: accepted; decision owner: repository owner, who chose this
   option on 2026-11-22. Amends D022's refusal list; D017's state rule is unchanged.
 - Context: the prompt asks the agent to list every detail the owner said they do not know
@@ -615,6 +631,8 @@ no model-quality result or actual live UI flow.
   Checked with doubles only.
 
 ## D028: Open a conflict when the agent changes a confirmed fact without citing the new reply
+
+> Superseded by D030: the wrapper this describes is no longer in the product.
 
 - Date: 2026-11-23; status: accepted; decision owner: repository owner, who chose this
   option on 2026-11-23. Extends D022's weakening; its state rules are unchanged.
@@ -654,7 +672,7 @@ no model-quality result or actual live UI flow.
 
 ## D030: Make the chat the Level 0 product
 
-- Date: 2026-12-22; status: proposed; decision owner: repository owner. Recommended by the rule
+- Date: 2026-12-22; status: accepted by the repository owner on 2026-12-22. Recommended by the rule
   fixed for T041 before the T040 results existed.
 - Context: the wrapper has to earn its extra state, cost and code. It has not. Reviewers of plan 8
   found no clear difference, the T040 handoff test found no advantage for its briefs, and its rule
@@ -669,6 +687,11 @@ no model-quality result or actual live UI flow.
   is really the owner's; the new brief field can check that quotes exist, not that they support the
   claim. The evidence shows no difference rather than chat superiority, so a later test that shows a
   concrete wrapper benefit would be a reason to revisit this.
+- As built (T042): the check matches whole words of one owner message, and `chat-brief-2` also gives
+  the question shown with each owner message. The comparison harness (`evaluation.py`,
+  `acceptance_run.py`, `acceptance_view.py`) went with the wrapper because it ran nothing else. The
+  prompt gained the rules for `confirmed` and “Proposed:”, so it is no longer the one compared in
+  plans 7 and 8.
 
 ## Open choices
 

@@ -1,4 +1,4 @@
-"""Runtime limits shared by the HTTP app and coding-agent wrappers."""
+"""Runtime limits shared by the HTTP app and the coding-agent boundary."""
 
 import os
 import time

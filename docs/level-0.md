@@ -25,14 +25,14 @@ constraints, assumptions, risks, and unresolved information from the same state.
 | ID | Capability | Acceptance evidence |
 | --- | --- | --- |
 | L0-01 | Accept a free-form idea | The original idea is retained separately from the interpreted goal. |
-| L0-02 | Maintain structured state | State distinguishes confirmed answers, assumptions, and unknowns; a revised answer updates dependent recommendations. |
+| L0-02 | Keep what is known apart | The result distinguishes what the owner confirmed, assumptions, and unknowns; a revised answer updates dependent recommendations. |
 | L0-03 | Clarify adaptively | Each question has a stated decision it could change: solution, architecture, risk, or operations. Questions irrelevant to the current idea are skipped. |
 | L0-04 | Find hidden requirements | The result identifies consequential needs omitted from the prompt, with reasons and any uncertainty. |
 | L0-05 | Assess risk | Low, medium, high, or unknown is accompanied by reasons. Missing information is not silently interpreted as low risk. |
 | L0-06 | Recommend a minimum sufficient solution | The recommendation explains fit, burden, and trade-offs; it considers using an existing tool or not building where relevant. |
 | L0-07 | Explain consequences | The Owner View explains use, data, likely costs or cost unknowns, and maintenance implications in plain language. |
 | L0-08 | Export an engineering brief | The Developer View exports the versioned JSON brief defined below, covering goal, users, requirements, constraints, data/access needs, risks, recommendation, assumptions, open questions, and acceptance criteria. |
-| L0-09 | Keep both views consistent | Both views are derived from the same current state. Neither contradicts confirmed answers or turns assumptions into facts. |
+| L0-09 | Keep both views consistent | Both views come from the same current reply. Neither contradicts confirmed answers or turns assumptions into facts. |
 | L0-10 | Handle varied software ideas | The acceptance cases below exercise different domains and solution types through both views, without domain-specific hardcoding. |
 
 Ask only if different answers could materially change a recommendation. Explain
@@ -40,159 +40,46 @@ why a consequential question matters. If an owner cannot answer, preserve the
 unknown and explain whether the recommendation is provisional or needs the answer
 before it can proceed. Never fabricate an answer to finish the flow.
 
-## Project state and brief contract
+## Conversation and brief contract
 
-Use JSON with `schema_version: 1` for state and exported briefs. This defines the
-logical contract, implemented by strict Pydantic models and application validators.
-[D008](decisions.md#d008-wrap-coding-agents-only) defines the agent boundary. State
-is scoped to one idea. The browser keeps the current idea across a reload
-([D023](decisions.md#d023-keep-the-session-in-the-browser-and-count-only-started-calls)); server persistence and import are not implied by export support.
+[D030](decisions.md#d030-make-the-chat-the-level-0-product) replaced the wrapper's fact state with
+the conversation itself. [D008](decisions.md#d008-wrap-coding-agents-only) defines the agent
+boundary. A session holds one idea: the ordered owner and assistant messages, the questions and
+assessments used, the start time, and the latest reply. The browser keeps it across a reload
+([D023](decisions.md#d023-keep-the-session-in-the-browser-and-count-only-started-calls)); the
+server keeps nothing. Strict Pydantic models validate both directions.
 
-Native contract 4 is separate from this canonical state. It returns fact updates
-and explicit removals, with evidence attached to each update, the assessment, and
-at most one question naming a resulting fact key. Untouched facts carry forward
-locally. Evidence supplies source citations. A quote on an unknown fact records the
-owner's own declaration only when it says they do not know (English phrases only).
-Under [D022](decisions.md#d022-weaken-and-report-instead-of-refusing), adoption
-validates against the original state and refuses only what would break it: a wrong
-revision, no usable goal, a dropped confirmed fact or declared unknown, a ready
-result with a question, and a malformed native response. A provisional result still
-missing open questions or limitations is kept as `needs_answer` (D026, D027). Other unsupported
-content is weakened and reported in runtime `review`: a confirmed update without
-matching quotes becomes an assumption; an unsupported confirmation, change to a
-confirmed fact or resolution of a declared unknown keeps the earlier record; after
-the first result, a new key confirmed without the latest substantive reply becomes
-an assumption; a question about a settled, answered, declared-unknown or over-limit
-topic is left out, and should be added to the open decisions if the agent omitted it
-there (today only declared unknowns are). `review` also
-lists advice removed and added since the previous result, compared by exact text
-across the assessment lists, risk level and recommendation. This shows change, not
-semantic equivalence, complete extraction, correct corrections or alias detection.
-Earlier native responses are rejected; canonical state and exported briefs remain
-schema 1.
+Every reply is one JSON object:
 
-| State field | Type and meaning |
+| Field | Meaning |
 | --- | --- |
-| `schema_version`, `revision` | Integers; version is 1, revision starts at 1 and increases whenever owner input or an adopted assumption changes the state. |
-| `raw_intent` | Original idea, unchanged. It is the source identified as `t0`. |
-| `turns` | Ordered owner replies/corrections, each with a unique `id` and original `text`; retain earlier replies. The idea is not copied here. |
-| `facts` | Map from stable lower-case dotted keys to the fact records below. Use `goal`, `users.primary`, `usage.environment`, `data.persistent`, `data.personal`, `data.sensitive`, `access.public`, `access.accounts`, `content.updates`, and `operations.budget` where relevant. Give individual requirements/constraints stable keys such as `requirements.r1`; additional topics can be added without changing the envelope. |
-| `questions` | Ordered records with `id`, `topic`, `text`, `decision`, nullable `answer_turn_id`/`conflict_turn_id`, and `retired` (boolean). New `topic` values identify a key in `facts`; `decision` states what a different answer could change. |
-| `assessment` | Null until a valid current result is available; otherwise the assessment below with matching `based_on_revision`. The UI may retain the previous snapshot as visibly stale. |
+| `question` | Null, or one question with `text` and the `decision` it could change. |
+| `owner_view` | The plain-language explanation. |
+| `developer_view` | `disposition`, `goal`, `confirmed`, `users`, `requirements`, `constraints`, `data_access`, `risk` (level and at least one reason), `recommendation` (summary, rationale, alternatives), `assumptions`, `open_questions`, `acceptance_criteria` and `owner_responsibilities`. |
 
-Runtime state also carries `agent_calls` (assessment attempts), `started_at` (Unix
-seconds), `assessed_turn_count` (covered owner replies), `owner_unknowns`, an
-optional `previous_assessment`, and `review` (what the wrapper weakened or left
-out, and advice removed or added, for the latest adoption). These fields are not
-exported, and `review` is not sent to the agent. `agent_calls` counts only requests
-that started an agent process. A retry cannot turn
-an already assessed reply into new confirmation; new input retained after failure
-can still be assessed.
+`confirmed` lists what the owner said that still holds. Each entry has a `statement` and an exact
+`quote` from an owner message. Anything else in the brief that the owner did not say is labelled
+“Proposed:”, listed as an assumption, or left as an open question.
 
-`previous_assessment` retains one stale result while the current assessment is
-null, including after a failure or lost browser response. Its revision may equal
-the current revision but cannot be newer. It supplies comparison context, never
-owner evidence or permission to export. Successful adoption clears it; older
-states default to null. The unchanged input cap includes this snapshot. Prior
-advice may be wrong or obsolete, so the wrapper does not merge it into new results.
+The app enforces these rules on every reply:
 
-`owner_unknowns` maps a fact key to `source_turn_id` and a nonempty exact `quote`
-of at most 500 characters from that owner source. The fact must remain unknown
-and cite that source. The “I don’t know” button records this before inference,
-using its fact-bound question; a free-text declaration is an unknown fact update
-whose evidence quotes the owner. Quotes prove source presence, not meaning or relevance. Semantic review
-must check those claims. Older states default to an empty map; older in-flight
-clients and unbound questions are not automatically migrated. Brief schema 1 is
-unchanged.
+- A `confirmed` entry whose quote is not in an owner message as whole words, or only says “I do
+  not know”, moves to the assumptions with a note.
+- An unanswered question is also listed in `open_questions`.
+- A reply with a question, or with nothing confirmed, cannot be `ready`; it becomes `provisional`.
+- After a provisional request or the fifth question, no further question is shown.
 
-A retained declaration cannot be dropped or resolved using its own source turn.
-Only a later substantive owner reply can resolve its fact as confirmed or not
-applicable. Questions for the same retained fact are suppressed; their unresolved
-decision must still appear in assessment open questions. This is exact-key
-control, not semantic alias detection. Retire unanswered questions when a new
-result supersedes them, while preserving history. Reopening an answered topic
-requires `conflict_turn_id` citing a later owner reply, with the conflict explained
-in `decision`. New proposed questions must target unknown or assumed facts, even
-when clarification would be suppressed; a question that does not is left out
-and reported. A confirmed capability to request a change
-does not encode an undecided approval policy; that policy needs its own unresolved
-property. Conflict reopening first makes the same target unresolved using newer
-owner evidence under the confirmation guards. Source IDs alone do not establish a
-genuine conflict. Older states remain readable, but the unknown button cannot
-replace a confirmed or not-applicable fact. See [D013](decisions.md#d013-ask-only-about-unresolved-properties).
+The rest is instruction to the agent and needs review: that a quote supports its statement, that a
+correction replaced the old statement, that proposals are labelled, and that both views agree.
 
-Each fact has `value`, `status`, and `source_turn_ids`. Values are JSON scalars or
-arrays of scalars; use separate semantic keys for independently revisable facts.
-Record independently changeable permissions and prohibitions as separate boolean
-facts. A reason explains a fact; it must not be the only record of a requirement.
-Keep genuine collection-valued requirements as lists. Requirements for different
-groups or contexts use distinct scoped keys; storage for members does not imply
-storage for public visitors. Every new agent result includes `goal` with nonempty
-text or an explicit unknown/null value. Other keys are not aliases for `goal`.
-Status is `confirmed`, `assumed`, `unknown`, or `not_applicable`. Confirmed facts
-must be supported by explicit owner input, including the initial idea. A model's
-inference remains assumed until the owner confirms it. Unknown and not-applicable
-facts have null values; the latter needs a recorded reason. An assumed fact also
-needs a reason. Null is reserved for unknown/not-applicable facts. Missing keys
-mean not yet considered; they never imply false. `source_turn_ids` is an array of
-existing owner turn IDs, nonempty for confirmed facts. A bare “continue” does not
-confirm every assumption. When a later answer supersedes an earlier one, use its
-source ID for the current fact and retain the earlier text in `turns`. Update its
-existing key when the value is superseded; changing the goal or adding a scoped
-permission does not correct an obsolete broad rule. A revised
-aggregate should also cite owner sources for retained components; do not preserve
-superseded claims by blindly combining old source IDs. Quote validation cannot
-establish that every component is supported.
+`needs_answer` means no suitable option can yet be recommended, so nothing can be saved.
+`provisional` means an option is useful under stated conditions. `ready` means nothing known
+blocks it. None of them is permission to start building.
 
-For example, these are different fictional fact records:
-
-```json
-{
-  "access.accounts": {"value": false, "status": "confirmed", "source_turn_ids": ["t1"]},
-  "data.sensitive": {"value": null, "status": "unknown", "source_turn_ids": []},
-  "users.secondary": {"value": [], "status": "confirmed", "source_turn_ids": ["t2"]}
-}
-```
-
-An assessment contains `based_on_revision`, `disposition`, `risk`,
-`hidden_requirements`, `recommendation`, `acceptance_criteria`, `open_questions`,
-and `limitations`. Disposition is `needs_answer`, `provisional`, or `ready`.
-Risk has `level` (low/medium/high/unknown) and nonempty `reasons`. Each hidden
-requirement has `text` and `reason`; it remains a proposal until confirmed.
-Recommendation has `kind`, `summary`, `rationale`, `alternatives`, and
-`owner_responsibilities`. Kind is `existing_tool`, `manual_workflow`,
-`local_utility`, `static_site`, `application`, `do_not_build`, or `undecided`.
-Each open question has `topic`, `text`, `blocks_recommendation` (boolean), and
-`reason`. A blocking unknown can change the suitability of the proposed solution;
-other questions may be carried forward explicitly. Rationale, alternatives, owner
-responsibilities, acceptance criteria, and limitations are arrays of plain-language
-strings. An empty collection means none identified, not proof of completeness.
-Unconfirmed workflow rules must be labeled as proposed or conditional wherever
-used, including acceptance criteria. Still-relevant consequences should remain
-in the explanation and engineering checks after corrections; obsolete advice
-should be revised. These are agent instructions subject to semantic review, not
-deterministic prose guarantees; see [D012](decisions.md#d012-retain-one-stale-assessment-for-reconsideration).
-
-The engineering brief includes `schema_version`, `revision`, `raw_intent`, `facts`,
-and every assessment field except `based_on_revision`. Preserve fact statuses and
-source IDs; include only referenced owner turns as `sources`, including `t0` if
-referenced. Show the export contents before download; conversation history is not
-included wholesale. Both views and the export use the same validated snapshot.
-
-Validation must reject unsupported versions, invalid types/enums, duplicate turn
-or question IDs, dangling source references, unknown facts with non-null values,
-and an assessment for a different revision. `ready` requires a confirmed goal,
-a decided solution, acceptance criteria, and no blocking open questions.
-Unresolved consequential facts require a provisional result or `needs_answer`.
-Structural validity alone does not establish that a recommendation is appropriate.
-
-Owner inputs, adopted fact changes, and their revision form one validated update,
-which clears the active assessment until a matching result is available.
-Adopting a model-proposed assumption also advances the revision; merely regenerating
-an assessment does not. Commit a matching assessment atomically only after its
-source facts and revision are validated. `needs_answer` means no suitable option
-can yet be recommended; `provisional` means an option is useful under explicit
-conditions. Neither disposition is permission to start implementation.
+The downloaded brief has `schema: chat-brief-2`, `raw_intent`, `owner_messages`, `owner_view` and
+`developer_view`. Each owner message carries `question_shown`, the question on the page when it was
+sent, because “Yes” means nothing alone; the message may still be about something else. The page
+shows the same content before download. Briefs from the wrapper used `schema_version: 1`.
 
 ## Interaction flow
 
@@ -201,28 +88,25 @@ conditions. Neither disposition is permission to start implementation.
    confirm a questionnaire or choose a stack before providing value.
 2. **Clarify.** Ask one consequential question at a time, explaining why it matters.
    Allow a free-text answer, “I don't know,” correction of an earlier answer, or
-   a request for a provisional result. The unknown button sends a fact-bound
-   `declares_unknown` action with its standard reply, so failures and retries retain
-   the declaration. Do not repeat a resolved question unless
+   a request for a provisional result. Text typed for one question is never sent as
+   the answer to another. Do not repeat a resolved question unless
    new input creates a genuine conflict. A provisional-result request adds no new
-   clarification question; keep unresolved decisions in the assessment. Use the
-   acceptance-plan question limits.
+   clarification question; keep unresolved decisions in the brief. An idea has at most
+   five questions.
 3. **Recommend.** Show the Owner View first: understood goal, proposed solution and
    why, data/access implications, cost unknowns, owner responsibilities, and next
    action. Expose assumptions and unanswered decisions in plain language. The
    Developer View shows the corresponding structured brief, not a separate opinion.
-4. **Revise.** Append owner corrections to `turns`, update supported facts, and
-   advance the revision. If new input is ambiguous, ask rather than overwrite a
-   confirmed fact. Reassess risk, alternatives, recommendation, and acceptance
+4. **Revise.** Add owner corrections to the conversation and send all of it again.
+   If new input is ambiguous, ask rather than overwrite something confirmed. Reassess risk, alternatives, recommendation, and acceptance
    criteria together; retire dependent assumptions. Keep the previous result
    labeled outdated and disable its export while the new result is being prepared.
 5. **Hand off or recover.** Enable JSON download only for a valid current result.
    A provisional export must carry its unresolved questions; it is not ready to
    implement. On failure, retain owner answers, say that the agent has stopped,
    show the retained input and the next action, and offer an explicit retry where
-   one can help. A late response for an older revision must never replace
-   the current result. For the same revision, accept only the latest requested
-   assessment using a request ID controlled outside model output. Starting a new
+   one can help. A late response must never replace the current result: accept only
+   the latest request, using a request ID controlled outside model output. Starting a new
    idea requires an explicit reset.
 
 These rules cover V01–V03 without hardcoding their domains. V04 checks invalid
@@ -294,62 +178,19 @@ case and dependent variations; report every attempt rather than only the best.
 
 ### Compare the simplest solutions
 
-Use C01–C07 as development cases. For acceptance, another contributor prepares
-one fresh case per category with different goals and constraints, including
-at least one changed answer and one unknown. Freeze those facts and expectations
-before inspecting outputs. Rewording the public examples alone is not fresh
-coverage; keep acceptance cases out of prompt tuning and report any exposure.
+The comparison between a stateful wrapper and a strong transcript-only prompt is closed. Plans 2 to
+8 and the T040 handoff test did not show a benefit that justified the wrapper, so the simpler
+workflow became the product (D030). The [work board](work-board.md) and its
+[archive](work-board-archive.md) keep the plans, results and limits.
 
-Within the same coding agent and model configuration, compare a strong prompt
-with the proposed stateful flow. Across agents, follow D008 and identify model/harness
-differences; do not attribute their combined effect solely to the wrapper.
-The baseline prompt must ask it to clarify consequential unknowns, consider
-existing tools or no build, recommend the minimum sufficient solution, explain
-use/data/cost/maintenance, and produce both views with explicit assumptions and
-open questions. Preserve the exact prompt and configuration with the results.
-Both approaches receive the same initial request and access to operator answers.
+The same rule applies to any added state or UI: compare it with the current page on the same agent
+and model, on cases that were not used to tune it, with the limits and the rule fixed before any
+output. Compare blocking failures first, then decision fit, question burden, correction effort,
+latency and cost. Prefer the simpler workflow when it meets the same needs. C01 to C07 and the
+idea cards already run are development cases.
 
-Current review limits are five clarification questions, thirty minutes, and
-one attempt per case and approach. A question counts even when bundled in one
-message; a final recommendation does not. Stop at the limit and record unfinished
-work. Apply D008's agent-aware limits; spending stays unauthorized until
-an account and spending cap are authorized. Do not grant extra retries to one
-approach; retain technical failures and identify any diagnostic rerun separately.
-
-Before the next run, freeze and disclose the different contracts. Only the wrapper
-requires a declared unknown's fact key in provisional open questions, and only the
-wrapper weakens unsupported updates and reports them to the owner; the transcript
-baseline receives no canonical state or validator feedback. Review what the owner
-is shown, including the wrapper's “Check these” list. Apply the same semantic review of retained
-uncertainty and requirements to both, and report wrapper validation stops separately
-from omissions in delivered results. Set `baseline_input_bytes` to 64,000 explicitly;
-the wrapper retains 32,000 bytes. Report both limits and any exhaustion separately.
-These are deliberately different workflows, not equal contracts.
-
-Compare blocking failures first, then decision fit, question burden, correction
-effort, latency, and cost. Prefer the simpler workflow when it meets the same needs;
-record the concrete benefit that justifies added state or UI. Development
-diagnostics do not establish acceptance or a baseline advantage. These limits
-do not authorize spending or participant recruitment.
-
-The [T019 comparison plan](../artifacts/l0-acceptance-plan.json) preserves the
-frozen case file, including its superseded direct-model limits, and records the
-current Codex/Luna configuration, strong transcript-only baseline, alternating
-approach order, operator rules and review evidence. Base cases and their variations
-share seven top-level invocations, five questions and thirty minutes per approach;
-an unreachable phase stays `not checked`. Each bundled information request counts
-separately. The baseline receives no canonical state or state-validation feedback.
-The default preparation and separate-fixture rehearsal make no native calls;
-see [README](../README.md#check-and-review). The
-[first seven-pair run](../artifacts/2026-10-30-codex-luna-acceptance.json) is complete:
-one provisional case passed, eleven attempts stopped technically and two completed
-outputs omitted consequential requirements. The six attached variation phases
-were not reached. Level 0 remains unaccepted; these results do not change the
-criteria or establish a general wrapper advantage. T020 changes the native
-response contract; current preparation previews a closed schema for each approach
-without giving the baseline canonical state. A fresh live comparison needs a new
-versioned matched plan, reviewed settings and invocation allowance. Deterministic
-fixtures do not reopen or repair the historical attempts.
+Limits per idea are five questions, seven assessments and thirty minutes. A plan does not
+authorize spending or live calls by itself.
 
 ### Check owner understanding
 
@@ -391,89 +232,6 @@ and outside Git. Report only reviewed non-identifying summaries. Participant cou
 selection and incomplete tasks must remain explicit; a small formative check does
 not establish population-level usability.
 
-Sessions under [D024](decisions.md#d024-offer-the-compared-chat-workflow-as-a-second-interface-for-owner-sessions)
-compare the wrapper (`/`) and the transcript-only chat (`/chat.html`) within each
-participant, using the [two-interface template](../artifacts/l0-adult-session-template-v3.json):
-two fictional idea cards, counterbalanced order, a fresh server per condition, and
-first teach-back answers given with the page hidden. Preference is recorded as
-feedback, not comprehension.
-
-AI reader walkthroughs may rehearse these materials using fictional recorded
-handoffs. Keep generated personas, first teach-back answers and proposed actions
-labelled as simulation. Review support in the displayed text separately from
-completeness against case facts, and preserve failures or missing replay context.
-These walkthroughs do not supply adult participation, consent, actual browser
-use/download or measured human understanding; see [D020](decisions.md#d020-rehearse-owner-sessions-with-ai-readers).
-
-## Boundaries
-
-Level 0 does not generate application code, supervise downstream construction,
-provision infrastructure, deploy an application, integrate authentication or payment,
-monitor a service, or manage an operational system. It does not require a
-multi-agent runtime or a complex database. Any retained conversation data needs
-an explicit purpose, storage location, and deletion policy before collection.
-
-All reasoning goes through an OpenCode, Claude Code, or Codex wrapper under
-[D008](decisions.md#d008-wrap-coding-agents-only). The coding agent owns model and
-provider access, including any local inference. This repo has no direct model API
-or local model server. Restrict action tools and validate the completed response;
-review trusted native configuration and retention before live use.
-Repository collaboration can use multiple people and agents without expanding
-these product boundaries.
-
-## Implementation sequence
-
-The [work board](work-board.md) holds task status and ownership. T010 defines the
-acceptance procedure; T002–T003 define the contract and interaction above. T004
-defines the agent-only boundary in D008; T005 provides the common core and T012
-replaces direct inference with the three coding-agent wrappers. Verify native
-configuration, structured responses, and lifecycle behavior before live acceptance.
-T006 exercises acceptance with another contributor; T011 checks owner use through
-audited simulated sessions (D025) before deciding whether to simplify, revise, or
-progress to L1.
-
-Assign a human owner, reviewer, and resource cap before paid or participant-facing
-work. There is no committed launch date or agent spending budget.
-
-## Milestone review
-
-Record actual case outputs, failures, and check results against the acceptance
-procedure above. Structural validation and a software smoke test do not establish
-recommendation quality or owner comprehension. Earlier direct-model smoke attempts
-remain under `artifacts/legacy/`. T019 completed and independently reviewed a live
-seven-pair Codex comparison with blocking failures; Level 0 is not accepted.
-The [version 2 regression run](../artifacts/2026-10-31-codex-luna-comparison-v2.json)
-exercised T020's native contract 1 live on the previously exposed cases.
-Protocol/state failures and material omissions remain, with incomplete rendered
-checks and one coordinator-related deadline expiry. It does not establish Level 0
-acceptance. T024's [seeded five-call development check](../artifacts/2026-11-01-codex-luna-native-contract-2.json)
-exercised native contract 2 through HTTP on Codex 0.166.0; it does not establish
-unseeded extraction, stable recommendations, browser behavior or reliability.
-T025's [unseeded UI flow](../artifacts/2026-11-01-codex-luna-unseeded-owner-flow.json)
-completed five calls from empty facts through owner corrections and provisional
-closeout. Independent review reconciled both rendered views and the downloaded
-brief with the exports. It also retained proposal-labeling, intermediate caveat
-preservation and aggregate source-coverage findings. This is one fictional
-development flow, not held-out acceptance or evidence of general reliability.
-T027's [partial continuity check](../artifacts/2026-11-01-codex-luna-assessment-continuity.json)
-recorded three actual UI transitions with prior assessment context and saved views.
-Obsolete access facts and omitted new download/revocation facts remain substantive
-failures despite successful protocol/state/export checks. Browser automation failed
-before the remaining correction, closeout and actual final download. This run does
-not establish complete semantic correction or acceptance.
-T030's [correction result](../artifacts/2026-11-02-codex-luna-correction-verification.json)
-retains five completed HTTP stages and matching recorded views/download. Review
-found a blocking owner-confirmed fact containing an agent-derived consequence.
-The generic prompt revision separates those claims; its live effectiveness is
-unverified. T031's [plan 4 result](../artifacts/2026-11-02-claude-haiku-acceptance-v4.json)
-ran new independent cases and a matched baseline on Haiku 4.5. No phase passes, four
-of seven wrapper jobs produced no result and 19 blocking findings stand. The
-identical [plan 5 rerun on Sonnet 5.5](../artifacts/2026-11-02-claude-sonnet-acceptance-v5.json)
-passes six of fourteen jobs on recorded replay, with one blocking failure, two
-wrapper stops and five rows left open by a test wording defect. The
-[final plan 6 run](../artifacts/2026-11-02-claude-sonnet-acceptance-v6.json) on new
-cases confirmed that a provisional result missing its open decisions and limitations
-can be exported, contrary to this scope. This milestone's acceptance is not met. Targeted transitions and replay do not establish it.
-Adult comprehension sessions have not run. Before a public demo,
-resolve provider data handling, deployment authority, and operating cost; readiness
-must be demonstrated in the intended environment.
+The [version 3 template](../artifacts/l0-adult-session-template-v3.json) holds the consent text and
+preconditions for such a session; its two-interface design no longer applies. Simulated sessions use
+the [version 4 template](../artifacts/l0-session-template-v4.json).
