@@ -7,7 +7,7 @@ as a fresh server. Teach-back is asked first from the participant's own
 notes (the page hidden), then with the final page. Everything is labelled simulation: it
 supplies no human participant, consent or comprehension evidence.
 
-    simulate_sessions.py run --output FILE [--participants 1,2,3,4]
+    simulate_sessions.py run --output FILE [--participants 1,2,3,4] [--card E]
 """
 import argparse, asyncio, hashlib, json, logging, os, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
@@ -323,12 +323,13 @@ def run_condition(participant, card: dict, app, record: dict | None = None) -> d
     return record
 
 
-def run_participant(number: int, participant, app_factory, save=lambda: None, into: list | None = None) -> dict:
+def run_participant(number: int, participant, app_factory, save=lambda: None, into: list | None = None,
+                    card: str | None = None) -> dict:
     record = {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'behaviour': BEHAVIOURS[number],
               'conditions': [], 'participant_calls': getattr(participant, 'calls', [])}
     if into is not None:
         into.append(record)
-    for card_id in ORDERS[number]:
+    for card_id in [card] if card else ORDERS[number]:
         condition = {'card': card_id}
         record['conditions'].append(condition)
         run_condition(participant, CARDS[card_id], app_factory(), condition)
@@ -352,6 +353,7 @@ def main(argv=None) -> int:
     parser.add_argument('command', choices=['run'])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--participants', default='1,2,3,4')
+    parser.add_argument('--card', choices=sorted(CARDS), help='run only this idea card instead of the planned order')
     parser.add_argument('--participant-model', default='claude-haiku-5-5')
     parser.add_argument('--product-model', default='claude-sonnet-5-6')
     args = parser.parse_args(argv)
@@ -376,7 +378,7 @@ def main(argv=None) -> int:
         print(f'participant {number}', flush=True)
         try:
             run_participant(number, ModelParticipant(number, args.participant_model),
-                            lambda: create_app(agents.CodingAgent()), write, record['participants'])
+                            lambda: create_app(agents.CodingAgent()), write, record['participants'], args.card)
         except Exception as exc:  # Keep earlier participants; record where the run stopped.
             record['stopped'] = {'participant': number, 'error': f'{type(exc).__name__}: {str(exc)[:500]}'}
             write()

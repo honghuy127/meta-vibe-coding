@@ -232,3 +232,14 @@ def test_an_interrupted_run_keeps_the_finished_session_and_the_started_one(tmp_p
     first, second = record['participants'][0]['conditions']
     assert first['tasks']['save_brief'] and [row['first_answer_page_hidden'] for row in first['teach_back']] == [None] * 5
     assert second['product_calls'] and 'tasks' not in second and record['stopped']['participant'] == 1
+
+
+def test_one_idea_card_can_be_run_alone(monkeypatch, tmp_path):
+    monkeypatch.setattr(sim, 'ModelParticipant', lambda number, model: ScriptedParticipant())
+    monkeypatch.setattr(sim.agents, 'CodingAgent', ProductDouble)
+    for name in ('MVC_AGENT', 'MVC_ENABLE_AGENT', 'MVC_AGENT_MODEL', 'MVC_AGENT_MAX_CALLS', 'MVC_AGENT_ENV'):
+        monkeypatch.setenv(name, '')  # main() sets these; restore them afterwards.
+    monkeypatch.delenv('MVC_REQUEST_TIMEOUT_SECONDS', raising=False)
+    assert sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1', '--card', 'F']) == 0
+    record = json.loads((tmp_path / 'out.json').read_text())
+    assert [c['card'] for c in record['participants'][0]['conditions']] == ['F'] and 'stopped' not in record

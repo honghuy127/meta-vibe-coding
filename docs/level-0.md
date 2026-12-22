@@ -67,7 +67,8 @@ The app enforces these rules on every reply:
   message that only says “I do not know”, moves to the assumptions with a note.
 - The latest question is listed in `open_questions` until the owner sends something other than “I
   do not know”. Whether that message answers it, and whether older questions stay open, is left
-  to the agent.
+  to the agent. The agent is told to list it with the same words; the app cannot recognize a
+  reworded copy, so both would show.
 - A reply with such a question, or with nothing confirmed, cannot be `ready`; it becomes
   `provisional`. Other open questions may remain in a `ready` reply.
 - After a provisional request, the fifth question or on the last available call, no further

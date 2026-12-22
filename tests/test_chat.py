@@ -142,14 +142,15 @@ def test_the_agent_gets_the_prompt_as_policy_and_the_schema_with_its_bounds(monk
     assert wrapper.calls == 1
 
 
+@pytest.mark.parametrize("listed", [[], ["Where will you use it?"], ["where  will you use it?"]])
 @pytest.mark.parametrize("provisional", [False, True])
-def test_an_unanswered_question_is_in_the_brief_and_never_ready(provisional):
+def test_an_unanswered_question_is_in_the_brief_once_and_never_ready(provisional, listed):
     asked = reply(disposition="ready", confirmed=[("A timer.", "timer")])
-    asked.developer_view.open_questions.clear()
+    asked.developer_view.open_questions[:] = listed
     with TestClient(create_app(ChatDouble(asked))) as client:
         result = client.post("/api/chat", json={"session": start(client), "request_id": "r1",
             "provisional": provisional}).json()["session"]["result"]
-    assert result["developer_view"]["open_questions"] == ["Where will you use it?"]
+    assert result["developer_view"]["open_questions"] == (listed or ["Where will you use it?"])
     assert result["developer_view"]["disposition"] == "provisional"
     assert (result["question"] is None) is provisional
 

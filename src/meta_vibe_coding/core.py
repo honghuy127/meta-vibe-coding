@@ -132,7 +132,8 @@ def check_reply(reply: ChatReply, session: ChatSession, provisional: bool) -> Ch
         if item not in view.confirmed:
             view.assumptions.append(item.statement[:7900] + UNCONFIRMED)
     unanswered = [text for text in (left_open(session), reply.question and reply.question.text) if text]
-    view.open_questions += [text for text in dict.fromkeys(unanswered) if text not in view.open_questions]
+    listed = {_plain(text) for text in view.open_questions}  # A reworded version cannot be recognized here.
+    view.open_questions += [text for text in dict.fromkeys(unanswered) if _plain(text) not in listed]
     if view.disposition == "ready" and (unanswered or not view.confirmed):
         view.disposition = "provisional"
     # A provisional request ends clarification; its question stays as an open decision.
