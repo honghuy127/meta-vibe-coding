@@ -338,7 +338,7 @@ test('A late response does not bring back an idea deleted in another tab', async
     late(); await waiting;
     assert.doesNotMatch([...first.storage.values()].join(), /Private notes|First idea/);
     assert.equal(first.storage.size, next ? 1 : 0);
-    assert.match(first.el('unsaved').textContent, /Another tab.*Download a brief/);
+    assert.match(first.el('unsaved').textContent, next ? /Another tab started.*Download a brief/ : /was deleted.*Download a brief/);
     await first.el('reset').fire('click');
     assert.equal(first.storage.size, next ? 1 : 0, 'Nor does it delete the other tab\'s idea');
   }
@@ -384,4 +384,72 @@ test('With no call left, the page does not promise that a provisional result unl
   ui.replies.push((body) => ({...answered(body, result('Where will you use it?', 'needs_answer')), server_calls_left: 0}));
   await ui.start('Fictional idea');
   assert.match(ui.el('export-hint').textContent, /no agent call is left/);
+});
+
+test('Two tabs with the same idea do not overwrite each other', async () => {
+  const first = await page();
+  first.replies.push((body) => answered(body, result(null)));
+  await first.start('Fictional idea');
+  const second = await page(first.storage);
+  second.replies.push((body) => answered(body, result(null)));
+  await second.correct('Members only.');
+  assert.equal(second.el('unsaved').hidden, true);
+  first.replies.push((body) => answered(body, result(null)));
+  await first.correct('Add photos.');
+  assert.match(first.el('unsaved').textContent, /changed in another tab.*Download a brief/);
+  assert.match([...first.storage.values()].join(), /Members only/);
+  assert.doesNotMatch([...first.storage.values()].join(), /Add photos/);
+  await first.el('reset').fire('click');
+  assert.match([...first.storage.values()].join(), /Members only/, 'New idea deletes only what this tab saved');
+  first.replies.push((body) => answered(body, result(null)));
+  await first.start('Second idea');
+  assert.match([...first.storage.values()].join(), /Second idea/);
+  assert.equal(first.el('unsaved').hidden, true);
+});
+
+test('Input that arrives after the idea limit does not lock the last brief', async () => {
+  const limit = (body) => ({...failed(body), error: {code: 'limit', message: 'Time limit.', next_action: 'Start a new idea.', retry: false}});
+  for (const retriedFirst of [false, true]) {
+    const ui = await page();
+    ui.replies.push((body) => answered(body, result(null, 'ready')));
+    await ui.start('Fictional idea');
+    if (retriedFirst) { ui.replies.push((body) => failed(body)); }
+    ui.replies.push(limit);
+    await ui.correct('Members only.');
+    if (retriedFirst) await ui.el('retry').fire('click');
+    for (const shown of [ui, await page(ui.storage)]) {
+      await settle();
+      assert.equal(shown.el('download').disabled, false);
+      assert.match(shown.el('submitted').textContent, /not used and is not in the brief.*Members only/);
+      assert.equal(shown.el('retry').hidden, true);
+      await shown.el('download').fire('click');
+      assert.doesNotMatch(await shown.downloads.at(-1).text(), /Members only/);
+    }
+  }
+});
+
+test('Without an agent call left, a reload offers neither Retry nor a provisional result', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result('Where will you use it?', 'needs_answer')));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => failed(body));
+  await ui.el('provisional').fire('click');
+  const none = await page(ui.storage, {server_calls_left: 0});
+  await settle();
+  assert.equal(none.el('retry').hidden, true);
+  assert.equal(none.el('provisional').hidden, true);
+  assert.match(none.el('status').textContent, /No agent call is left/);
+  const restarted = await page(ui.storage, {server_calls_left: 3});
+  await settle();
+  assert.equal(restarted.el('retry').hidden, false);
+  assert.equal(restarted.el('provisional').hidden, false);
+});
+
+test('A response to another request stops the step instead of leaving it running', async () => {
+  const ui = await page();
+  ui.replies.push((body) => ({...answered(body, result(null)), request_id: 'another'}));
+  await ui.start('Fictional idea');
+  assert.match(ui.el('status').textContent, /^Stopped, not running/);
+  assert.equal(ui.el('retry').hidden, false);
+  assert.equal(ui.el('result').hidden, true);
 });

@@ -64,8 +64,10 @@ function fetch(path, options = {}) {
 }
 
 const downloads = [];
+const stored = new Map();  // One participant's browser storage; a page that cannot save shows a warning.
 const context = {structuredClone, crypto: webcrypto, fetch, confirm: () => true, Blob, setTimeout,
-  localStorage: {getItem: () => null, setItem() {}, removeItem() {}},
+  localStorage: {getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => { stored.set(key, value); },
+    removeItem: (key) => { stored.delete(key); }},
   URL: {createObjectURL: (blob) => { downloads.push(blob); return 'blob:simulation'; }, revokeObjectURL() {}},
   document: {getElementById: (id) => elements.get(id), createElement: (tag) => {
     const element = new Element(tag); element.click = () => {}; return element; }}};

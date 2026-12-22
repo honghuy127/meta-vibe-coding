@@ -17,7 +17,7 @@ let unsent = null;
 let failure = null;
 let lastProvisional = false;
 let shownQuestion = null;
-let storedIdea = null;  // started_at of the idea this page last put in, or read from, the browser's storage.
+let storedRevision = null;  // Marks the copy this page last put in, or read from, the browser's storage.
 
 async function api(path, data) {
   const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
@@ -36,24 +36,29 @@ function unsaved(reason) {
 function save() {
   let stored = null;
   try {
-    stored = JSON.parse(localStorage.getItem(STORE) || 'null')?.session?.started_at ?? null;
-    const ours = storedIdea !== null && stored === storedIdea;
+    const copy = JSON.parse(localStorage.getItem(STORE) || 'null');
+    stored = copy?.revision ?? null;
+    const ours = storedRevision !== null && stored === storedRevision;
     if (!session) {
-      if (ours) localStorage.removeItem(STORE);  // Another tab's idea is not this page's to delete.
-      storedIdea = null;
+      if (ours) localStorage.removeItem(STORE);  // What another tab saved is not this page's to delete.
+      storedRevision = null;
       unsaved('');
-    } else if (storedIdea === session.started_at && !ours) {
-      // Writing now would bring back an idea deleted in another tab, or replace a newer one.
-      unsaved('Another tab started a new idea, so this one is no longer saved in this browser.');
+    } else if (storedRevision !== null && !ours) {
+      // Writing now would bring back an idea deleted in another tab, or replace what was entered there.
+      unsaved(copy?.session?.started_at === session.started_at
+        ? 'This idea was also changed in another tab. That version is the saved one; the latest step here is not saved.'
+        : copy ? 'Another tab started a new idea, so this one is no longer saved in this browser.'
+          : 'This idea was deleted from this browser, for example in another tab.');
     } else {
-      localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, lastProvisional}));
-      storedIdea = session.started_at;
+      const revision = crypto.randomUUID();
+      localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, lastProvisional, revision}));
+      storedRevision = revision;
       unsaved('');
     }
   } catch (error) {
     // An older copy would come back on reload as a current result, without the latest input.
-    if (stored === storedIdea) try { localStorage.removeItem(STORE); } catch (blocked) { /* private window or blocked storage */ }
-    storedIdea = null;
+    if (stored === storedRevision) try { localStorage.removeItem(STORE); } catch (blocked) { /* private window or blocked storage */ }
+    storedRevision = null;
     unsaved(session ? 'This browser did not save the latest step.' : '');
   }
 }
@@ -62,7 +67,7 @@ function restore() {
     const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!saved?.session) return;
     ({session, previous = null, unsent = null, failure = null, lastProvisional = false} = saved);
-    storedIdea = session.started_at;
+    storedRevision = saved.revision ?? null;
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: 'Press Retry to send your input again.', retry: true};
     // These end when whoever runs the app connects the agent or restarts the server.
@@ -124,18 +129,20 @@ function showExportHint() {
   $('export-hint').textContent = text;
   $('export-hint').hidden = !text;
 }
+const NO_CALLS = 'No agent call is left. Whoever runs this app must restart it; then reload this page and press Retry.';
 function showFailure() {
-  $('retry').hidden = !failure || failure.retry === false;
+  const noCalls = serverCallsLeft === 0 && failure?.retry !== false;  // Another idea can use up the allowance.
+  $('retry').hidden = !failure || failure.retry === false || noCalls;
   $('submitted').hidden = true;
   if (!failure) return;
-  status(`Stopped, not running. ${failure.message} ${failure.next_action || ''}`.trim(), 'stopped');
+  status(`Stopped, not running. ${failure.message} ${noCalls ? NO_CALLS : failure.next_action || ''}`.trim(), 'stopped');
   const last = session?.conversation[session.conversation.length - 1];
   const waiting = last?.role === 'owner' && session.conversation.length > 1 ? last.text : null;
   const text = unsent?.answer ?? failure.kept ?? waiting;
   if (text) {
     $('submitted').hidden = false;
     $('submitted').textContent = failure.retry === false
-      ? `Your last input was not used. Copy it if you need it: “${text}”`
+      ? `Your last input was not used and is not in the brief. Copy it if you need it: “${text}”`
       : `Your last input is kept and will be used on the next attempt: “${text}”`;
   }
 }
@@ -169,7 +176,8 @@ function render() {
     section('Open decisions', view.open_questions);
     section('What a solution should satisfy', view.acceptance_criteria);
     if (current) showQuestion(result.question);
-    $('provisional').hidden = !current || (!result.question && view.disposition !== 'needs_answer');
+    $('provisional').hidden = !current || serverCallsLeft === 0 || session.calls_used >= ideaLimit
+      || (!result.question && view.disposition !== 'needs_answer');
     if (current && view.disposition !== 'needs_answer') {
       // The brief is the current structured reply and the owner's own messages, nothing else.
       brief = {schema: 'chat-brief-2', raw_intent: session.conversation[0].text, owner_messages: ownerMessages(),
@@ -184,7 +192,7 @@ function canSend() {
   if (pending) return false;
   if (!unsent) return true;
   // Sending something else would silently drop the kept input.
-  status('Your last input has not been used yet. Press Retry to send it, or start a new idea.', 'stopped');
+  status(`Your last input has not been used yet. ${serverCallsLeft === 0 ? NO_CALLS : 'Press Retry to send it, or start a new idea.'}`, 'stopped');
   return false;
 }
 async function send(answer = null, provisional = false, resend = false) {
@@ -206,11 +214,13 @@ async function send(answer = null, provisional = false, resend = false) {
   status(`Running: the agent is considering the goal, consequences, and simplest useful option. This can take up to ${Math.ceil(requestSeconds / 60)} minutes.`, 'running');
   try {
     const result = await api('/api/chat', {session, request_id: requestId, answer, provisional});
-    if (currentRequest !== requestId || result.request_id !== requestId) return;
+    if (currentRequest !== requestId) return;
+    if (result.request_id !== requestId) throw new Error('The response belongs to another request, so it was not used.');
     session = result.session;
     unsent = null;
     failure = result.error;
     if (result.server_calls_left !== undefined) serverCallsLeft = result.server_calls_left;
+    dropUnusable();
     setPending(false);
     if (!failure) status('Finished. Check the interpretation and any open decisions.', 'done');
     showFailure();
@@ -225,6 +235,14 @@ async function send(answer = null, provisional = false, resend = false) {
   save();
   render();
 }
+function dropUnusable() {
+  // An idea past its own limit can never use new input. Holding on to it would lock the last brief.
+  if (failure?.code !== 'limit' || session.result || !previous) return;
+  const answeredTo = session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
+  const kept = session.conversation.slice(answeredTo).map((turn) => turn.text).join('\n');
+  session = {...session, conversation: session.conversation.slice(0, answeredTo), result: previous};
+  failure = {...failure, kept: kept || null};
+}
 function retry() {
   if (unsent) return send(unsent.answer, unsent.provisional, true);
   // A server-reported failure already holds the owner's message; ask again without repeating it.
@@ -237,6 +255,7 @@ $('idea-form').addEventListener('submit', async (event) => {
   try {
     const started = await api('/api/chat/start', {idea: $('idea').value.trim()});
     if (currentRequest !== startId) return;
+    storedRevision = null;  // A new idea replaces whatever idea this browser held.
     session = started; previous = null; unsent = null; failure = null; setPending(false); render();
     // The idea itself is the first owner message, so the first request carries no answer.
     await send(null, false);

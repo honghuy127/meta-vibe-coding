@@ -66,7 +66,7 @@ The app enforces these rules on every reply:
 - A `confirmed` entry whose quote is not in an owner message as whole words, or comes from a
   message that only says “I do not know”, moves to the assumptions with a note.
 - The latest question is listed in `open_questions` until the owner sends something other than “I
-  do not know”. Whether that message answers it, and whether older questions stay open, is left
+  do not know”, also when replies without a question follow it. Whether that message answers it, and whether older questions stay open, is left
   to the agent. The agent is told to list it with the same words; the app cannot recognize a
   reworded copy, so both would show.
 - A reply with such a question, or with nothing confirmed, cannot be `ready`; it becomes

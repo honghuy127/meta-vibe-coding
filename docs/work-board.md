@@ -25,8 +25,8 @@ by AI reviewers under [D029](decisions.md#d029-review-and-audit-with-ai-only). S
 within Level 0.
 
 The evidence did not justify the wrapper, so the chat became the product on 2026-12-22
-([D030](decisions.md#d030-make-the-chat-the-level-0-product)). Steps 1 to 3 are done and step 4
-is in review. Step 5 is next and needs the owner's authorization for its reviewer runs.
+([D030](decisions.md#d030-make-the-chat-the-level-0-product)). Steps 1 to 4 are done. The first
+readiness review of step 5 says not ready: the acceptance cases must run on this version (T044).
 
 | Order | Task | Work | Exit evidence |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ authorize live calls, a release, spending or access to personal data.
 | T029 | Prepare fresh correction verification | done | Codex with separate reviewer, requested by repository owner | Frozen development plan/harness artifact, README/scope/decisions/board | T028 committed as 37c25a0. Frozen craft-club plan and HTTP/read-only replay harness prepared; 56 offline, 19 independent and 14 final reconciliation checks pass. Zero native calls; proposed cap five requires later execution instruction/settings review. T027 stays partial and closed. |
 | T030 | Execute the fresh correction check and review recorded views | done | Codex with separate reviewer, requested by repository owner | Bounded result evidence, recorded-view checks, relevant docs | Owner authorized all four Level 0 completion gates on 2026-11-02, including T029's reviewed maximum five-call check. Use exact plan/source and saved ChatGPT login; no API key, new purchase, fallback, retry or reused allowance. Five HTTP calls and replay views/download retained in the [result](../artifacts/2026-11-02-codex-luna-correction-verification.json); 67 independent mechanical checks pass. Blocking mixed owner/agent confirmed fact remains a failure. Generic prompt revision reviewed; 236 Python and 14 UI checks pass. Source frozen for T031; no semantic improvement or acceptance claimed. |
 | T031 | Complete current-version Level 0 acceptance and comparison | blocked | Codex with separate case author, operator and reviewer; requested by repository owner | `scripts/`, tests, native Claude schema delivery, D015 and D016 fixes, plans 4 to 6, results, relevant docs | [Plan 7](../artifacts/l0-comparison-plan-v7.json) now has all fourteen first attempts closed using 39 calls after reviewed recovery. Original [28-call partial evidence](../artifacts/2026-11-03-claude-sonnet-acceptance-v7.json) is unchanged. Six wrapper continuity stops and one baseline quota stop remain failures; separate semantic review and scoped adjudication are complete. The [complete archive](../artifacts/2026-11-05-claude-sonnet-acceptance-v7-complete.json) binds the final journal. D021 follows this frozen run; Level 0 remains unaccepted. |
-| T032 | Review Level 0 readiness and obtain owner sign-off | active | Claude Code prepares; one Claude and one Codex reviewer; four simulated sessions; authorized by repository owner on 2026-12-22. The owner decides. | `prompt.txt`, `core.py`, `scripts/simulate_sessions.py`, tests, `artifacts/`, this board | Prompt changes for the defects in the [T042 note](#t042-one-interface), then four sessions to check them, then the readiness review. No push, release or public deployment authorized. |
+| T032 | Review Level 0 readiness and obtain owner sign-off | blocked | Claude Code prepared it; one Claude and one Codex reviewer; authorized by repository owner on 2026-12-22. The owner decides. | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [reviews](../artifacts/2026-12-22-ai-review-t032.json), [four sessions](../artifacts/2026-12-22-simulated-owner-sessions-v4-rerun.json), this board | Verdict: not ready. The defects found are fixed; waits for T044. See [note](#t032-level-0-readiness). No push, release or public deployment authorized. |
 
 | T033 | Execute the plan for remaining Level 0 gaps | blocked | Codex with separate author/operator/reviewer; repository owner handles human gates | Core/models/contracts/prompt, evaluation, targeted tests, new v7 and human-review artifacts, README/scope/decisions/board | Continuity guard implemented/reviewed; all v7 attempts now closed and T035 browser correction/recovery/download completed. N06 blocking omission confirmed on 2026-11-04. Remaining correction semantics, failure usability, independent adult evidence and acceptance/sign-off follow the updated next-phase sequence above. Historical evidence below is retained. |
 
@@ -93,7 +93,8 @@ authorize live calls, a release, spending or access to personal data.
 | T039 | Close the open reviews with AI reviewers under D029 and correct contradicting documents | done | Claude Code coordinates; one Claude and one Codex reviewer in separate contexts; requested by repository owner on 2026-12-22 | [Review record](../artifacts/2026-12-22-ai-review-t039.json), README, Level 0 scope, chat and shared code, simulator, tests, this board | Six reviews done and reconciled; T011 closed, defects named for T037 and T038, contradicting documents corrected. See [note](#t039-ai-review-of-2026-12-22). |
 | T040 | Compare the two briefs by what a downstream coding agent does with them | done | Claude Code; Sonnet 5.6 planned, one Claude and one Codex reviewer scored; authorized by repository owner on 2026-12-22 | `scripts/handoff_test.py`, `tests/test_handoff_test.py`, [frozen plan](../artifacts/l0-handoff-plan-t040.json), [result](../artifacts/2026-12-22-handoff-test-t040.json), this board | All 24 calls completed. Consequential errors, wrapper against chat: 0 and 0 (Claude), 6 and 5 (Codex). The rule gives the chat. See [note](#t040-handoff-test). |
 | T041 | Choose the wrapper or the chat for Level 0 | done | AI recommended the chat; repository owner accepted on 2026-12-22 | [D030](decisions.md#d030-make-the-chat-the-level-0-product), Level 0 scope | Accepted together with removing the wrapper from the product. |
-| T042 | Build the chosen interface and verify it on the current CLI | review | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), [code reviews](../artifacts/2026-12-22-ai-review-t042.json), [simulated run](../artifacts/2026-12-22-simulated-owner-sessions-v4.json), README, Level 0 scope, decisions | Built, reviewed and run on Claude Code 2.1.355. The fixes made after the review have no separate reviewer yet. See [note](#t042-one-interface). |
+| T042 | Build the chosen interface and verify it on the current CLI | done | Claude Code; one Claude and one Codex code reviewer and one live simulated run, authorized by repository owner on 2026-12-22 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, [template v4](../artifacts/l0-session-template-v4.json), [code reviews](../artifacts/2026-12-22-ai-review-t042.json), [simulated run](../artifacts/2026-12-22-simulated-owner-sessions-v4.json), README, Level 0 scope, decisions | Built, reviewed and run on Claude Code 2.1.355. Both T032 reviewers checked the fixes; what did not hold is fixed in T032. See [note](#t042-one-interface). |
+| T044 | Run the Level 0 acceptance cases on the current product | blocked | Unassigned | `scripts/`, `artifacts/`, this board | C01 to C07 with V01 to V03 from [Level 0](level-0.md#acceptance-cases), through the real page, then two AI reviews. Needs the owner's authorization for the agent calls. |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -769,4 +770,38 @@ older defect: on macOS, stopping an agent process that has just exited can raise
 which replaced the real outcome with “cannot start the agent”. The app now ignores it; 172 Python
 tests pass. The failure text was not kept, so the link is not proven.
 
-Next action: a separate review of `d15d2c1` and this last fix, which can be part of T032.
+Correction from T032: the simulator's browser storage kept nothing, so all 8 sessions showed a false
+warning that another tab had replaced the idea and that the brief should be downloaded. Saving the
+brief was therefore prompted, and the page itself was not at fault. The reviewers also rate two
+sessions on card H and one on card F as failing, which the coordinator's reading above missed.
+
+### T032: Level 0 readiness
+
+Verdict of 2026-12-22 on `0b4b8cb`: **not ready**. Codex says not ready; Claude says ready after the
+listed work. The less favorable rating stands (D029). Full reviews and reconciliation:
+[artifact](../artifacts/2026-12-22-ai-review-t032.json).
+
+First, the prompt was changed for the three defects in the T042 note, and four of the affected
+sessions ran again (15 product calls, all succeeded, $0.74 reported). No repeated question and no
+unchecked price came back, and the one session that tests an outdated fact turned it into a question.
+These are the cards the changes were made from, so this shows no regression, not better advice in general.
+
+What decides the verdict:
+
+- C01 to C07 and V01 to V03 have never run on the current prompt, brief and page. Only V04 passes.
+  In plan 8 the chat did not finish C01 and failed C03, C05 and V02.
+- Two blocking code defects: an unanswered question could vanish after a reply without a question,
+  and two tabs with the same idea overwrote each other.
+- The simulator's false warning means unprompted saving has not been observed on this page.
+
+Fixed after the review, with tests that fail on the reviewed commit: both blocking defects; the
+simulator's storage and scoring; answers lost when a teach-back stops; a late correction that locked
+the last brief; Retry shown without an agent call left; an agent process that cannot be stopped; a
+response to another request. 182 Python and 26 page tests pass. The page now states the time limit.
+
+Changed in the prompt but **not yet run with an agent**: ask how the owner does it today, label
+proposed duties and criteria, say who would see and change what, and read access limits narrowly.
+
+Limits: only the author has checked these fixes, with doubles and not in a real browser.
+
+Next action: T044, then a review of these fixes together with its results. The owner decides last.

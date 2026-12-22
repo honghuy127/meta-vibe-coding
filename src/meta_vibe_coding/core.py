@@ -109,18 +109,22 @@ UNCONFIRMED = " (Not confirmed: the app could not find this in your own words.)"
 
 
 def left_open(session: ChatSession) -> str | None:
-    """The last question, when the owner has not answered it or said only that they do not know."""
-    asked = next((index for index in reversed(range(len(session.conversation)))
-                  if session.conversation[index].role == "assistant"), None)
-    if asked is None:
-        return None
-    if any(not only_unknown(turn.text) for turn in session.conversation[asked + 1:]):
-        return None  # Whether other words answer it is for the agent to judge.
-    try:
-        question = ChatReply.model_validate_json(session.conversation[asked].text).question
-    except ValidationError:  # The browser holds the session, so this text may not be a reply.
-        return None
-    return question.text if question else None
+    """The last question, when the owner has not answered it or said only that they do not know.
+
+    Replies without a question can follow it, for example after two provisional requests.
+    """
+    for turn in reversed(session.conversation):
+        if turn.role == "owner":
+            if not only_unknown(turn.text):
+                return None  # Whether other words answer it is for the agent to judge.
+            continue
+        try:
+            question = ChatReply.model_validate_json(turn.text).question
+        except ValidationError:  # The browser holds the session, so this text may not be a reply.
+            continue
+        if question:
+            return question.text
+    return None
 
 
 def check_reply(reply: ChatReply, session: ChatSession, provisional: bool) -> ChatReply:
@@ -132,8 +136,9 @@ def check_reply(reply: ChatReply, session: ChatSession, provisional: bool) -> Ch
         if item not in view.confirmed:
             view.assumptions.append(item.statement[:7900] + UNCONFIRMED)
     unanswered = [text for text in (left_open(session), reply.question and reply.question.text) if text]
-    listed = {_plain(text) for text in view.open_questions}  # A reworded version cannot be recognized here.
-    view.open_questions += [text for text in dict.fromkeys(unanswered) if _plain(text) not in listed]
+    for text in unanswered:  # A reworded version cannot be recognized here.
+        if _plain(text) not in {_plain(listed) for listed in view.open_questions}:
+            view.open_questions.append(text)
     if view.disposition == "ready" and (unanswered or not view.confirmed):
         view.disposition = "provisional"
     # A provisional request ends clarification; its question stays as an open decision.

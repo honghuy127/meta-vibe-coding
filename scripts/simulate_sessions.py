@@ -214,8 +214,9 @@ def task_results(events: list[dict]) -> dict:
 
     Any attempt counts, with later Retries of it. A correction counts only once the card has shown
     the change of mind; the correction box also takes ordinary additions before that. "Inspect" means the participant acted on the
-    page again while the corrected result was current, and "save" means a download after it;
-    whether they understood it is the owner's judgement from thinking_aloud and teach-back.
+    page again while the last corrected result was current, and "save" means a download after it.
+    Whether a correction is the planned one, and
+    whether the participant understood the result, is a reviewer's judgement from thinking_aloud and teach-back.
     """
     acted = [e for e in events if e['type'] == 'action']
 
@@ -242,7 +243,10 @@ def task_results(events: list[dict]) -> dict:
         return next((i for i, e in enumerate(acted) if e['action'] in names and settled(i) is not None
                      and (not shown or e.get('change_shown', True))), None)
     corrected = done({'correct'}, shown=True)
-    corrected_at = settled(corrected) if corrected is not None else None
+    # The box also takes additions, so look at and save what followed the last one, not the first.
+    last = max((i for i, e in enumerate(acted) if e['action'] == 'correct' and e.get('agent_calls')
+                and e.get('change_shown', True)), default=None)
+    corrected_at = settled(last) if last is not None else None
     after = acted[corrected_at + 1:] if corrected_at is not None else []
     answered = [e for i, e in enumerate(acted) if e['action'] in {'answer', 'i_dont_know'} and settled(i) is not None]
     return {
@@ -313,13 +317,18 @@ def run_condition(participant, card: dict, app, record: dict | None = None) -> d
         final_page = driver.send({'cmd': 'view'})['page']
     finally:
         driver.close()
+    # Set as they arrive: a participant that stops here keeps the finished session.
+    record.update(final_page=final_page, final_notes=notes, tasks=task_results(events), teach_back=[
+        {'prompt': prompt, 'first_answer_page_hidden': None, 'answer_page_shown': None} for prompt in TEACH_BACK])
     hidden = recall(participant, {'instruction': 'The page is now closed. Answer each question in your own words, '
         'from your notes and memory only. Say so if you do not know.', 'questions': TEACH_BACK,
         'your_notes': notes, 'your_actions': history})
+    for row, answer in zip(record['teach_back'], hidden):
+        row['first_answer_page_hidden'] = answer
     shown = recall(participant, {'instruction': 'Now you may look at the final page. Answer each question again.',
         'questions': TEACH_BACK, 'final_page': final_page})
-    record.update(final_page=final_page, final_notes=notes, tasks=task_results(events), teach_back=[{'prompt': prompt, 'first_answer_page_hidden': first, 'answer_page_shown': second}
-                           for prompt, first, second in zip(TEACH_BACK, hidden, shown)])
+    for row, answer in zip(record['teach_back'], shown):
+        row['answer_page_shown'] = answer
     return record
 
 

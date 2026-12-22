@@ -78,6 +78,7 @@ def test_both_ideas_complete_the_five_tasks_through_the_real_page(fail):
         actions = [e['action'] for e in condition['events'] if e['type'] == 'action']
         assert ('retry' in actions) is fail
         assert len(condition['teach_back']) == 5
+        assert 'no longer saved' not in json.dumps(condition), 'The page driver must keep what the page stores'
         calls = condition['product_calls']
         assert calls and all(c['path'] == '/api/chat' for c in calls)
         assert [c['failure']['code'] for c in calls if 'failure' in c] == (['timeout'] if fail else [])
@@ -243,3 +244,26 @@ def test_one_idea_card_can_be_run_alone(monkeypatch, tmp_path):
     assert sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1', '--card', 'F']) == 0
     record = json.loads((tmp_path / 'out.json').read_text())
     assert [c['card'] for c in record['participants'][0]['conditions']] == ['F'] and 'stopped' not in record
+
+
+def test_a_brief_saved_before_the_last_correction_does_not_count():
+    def act(action, **more):
+        return {'type': 'action', 'action': action, 'text': 'x', 'status_after': 'finished', 'change_shown': True, **more}
+    early = [act('describe_idea', agent_calls=1), act('answer', agent_calls=1), act('correct', agent_calls=1),
+             act('download', downloaded='{}'), act('correct', agent_calls=1)]
+    assert sim.task_results(early + [act('finish')])['save_brief'] is False
+    assert sim.task_results(early + [act('download', downloaded='{}')])['save_brief'] is True
+
+
+def test_answers_given_before_a_stop_in_the_teach_back_are_kept():
+    class StopsWithThePage(ScriptedParticipant):
+        def teach_back(self, payload):
+            if 'final_page' in payload:
+                raise TimeoutError('Fictional timeout.')
+            return super().teach_back(payload)
+    record = {}
+    with pytest.raises(TimeoutError):
+        sim.run_condition(StopsWithThePage(), sim.CARDS['E'], create_app(ProductDouble()), record)
+    assert [row['first_answer_page_hidden'] for row in record['teach_back']] == ['Scripted.'] * 5
+    assert [row['answer_page_shown'] for row in record['teach_back']] == [None] * 5
+    assert record['tasks']['save_brief'] and record['final_page']

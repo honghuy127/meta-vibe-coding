@@ -14,8 +14,9 @@ OpenCode.
 time, corrects anything, and saves a JSON brief for a developer. Agent execution is disabled by
 default. Level 0 is not accepted yet, and no real person's understanding has been measured. In the latest
 [simulated run](artifacts/2026-12-22-simulated-owner-sessions-v4.json) all eight sessions ended with a
-saved brief that carried the correction; the [work board](docs/work-board.md#t042-one-interface) lists
-what was still wrong.
+saved brief that carried the correction; two AI reviewers
+still judged Level 0 [not ready](docs/work-board.md#t032-level-0-readiness), mainly because the
+acceptance cases have not run on this version.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the

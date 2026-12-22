@@ -61,7 +61,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                            "idea_assessments": IDEA_ASSESSMENTS, "server_calls": getattr(adapter, "max_calls", None)},
                 "server_calls_left": getattr(adapter, "calls_left", None),
                 "data_notice": "Your idea and replies go through this coding agent to its configured model. That may be local or remote. The agent and provider may retain transcripts; use fictional inputs during prototype review.",
-                "allowance_notice": f"Each idea can be assessed up to {IDEA_ASSESSMENTS} times. Separately, this server allows at most {getattr(adapter, 'max_calls', IDEA_ASSESSMENTS)} agent calls in total until it is restarted; a new idea does not reset that. Model usage and billing belong to the selected agent; this app does not enforce a dollar budget."}
+                "allowance_notice": f"Each idea can be assessed up to {IDEA_ASSESSMENTS} times, within {limits.session_seconds / 60:.0f} minutes of starting it. Separately, this server allows at most {getattr(adapter, 'max_calls', IDEA_ASSESSMENTS)} agent calls in total until it is restarted; a new idea does not reset that. Model usage and billing belong to the selected agent; this app does not enforce a dollar budget."}
 
     @app.post("/api/chat/start")
     async def start(body: StartRequest):

@@ -320,6 +320,22 @@ def test_cleaning_up_an_agent_that_just_exited_does_not_hide_what_happened(monke
             cwd=str(tmp_path), env={"PATH": os.defpath}, timeout=0.3))
 
 
+def test_an_agent_that_cannot_be_stopped_is_reported_and_not_waited_for(monkeypatch, tmp_path, caplog):
+    def refuse(pid, signal):
+        raise PermissionError(1, "Operation not permitted")
+    monkeypatch.setattr(process.os, "killpg", refuse)
+    monkeypatch.setattr(process, "STOP_SECONDS", 0.05)
+
+    async def check():
+        started = time.perf_counter()
+        with pytest.raises(TimeoutError):
+            await process.run_cli([sys.executable, "-c", "import time; time.sleep(1)"], content="",
+                cwd=str(tmp_path), env={"PATH": os.defpath}, timeout=0.3)
+        return time.perf_counter() - started
+    assert asyncio.run(check()) < 0.9
+    assert "could not be stopped" in caplog.text
+
+
 def test_subprocess_creation_is_bounded_and_zero_budget_never_spawns(monkeypatch, tmp_path):
     calls = []
     async def slow_spawn(*args, **kwargs):

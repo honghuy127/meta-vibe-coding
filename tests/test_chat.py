@@ -186,7 +186,8 @@ def test_a_request_past_a_limit_keeps_a_chat_result_that_can_be_saved(cause):
             assert answered.json()["session"]["result"] is None, "New input still makes the result outdated"
 
 
-OWNER = ["I coach a running group. We’ll meet weekly.", "Yes", "Actually, only members should see the place.", "I do not know."]
+OWNER = ["I coach a running group. We’ll meet weekly.", "Yes", "Actually, only members should see the place.", "I do not know.",
+         "I don\u2019t know\u2026", "\u201cI do not know yet?\u201d"]
 
 
 @pytest.mark.parametrize("quote,found", [
@@ -341,6 +342,32 @@ def test_a_saved_conversation_that_is_not_a_reply_does_not_break_the_request():
         session["conversation"].append({"role": "assistant", "text": "Not JSON."})
         body = client.post("/api/chat", json={"session": session, "request_id": "r1", "answer": "I do not know."})
     assert body.status_code == 200 and body.json()["error"] is None
+
+
+def test_an_unanswered_question_survives_replies_without_a_question():
+    def quiet(disposition):
+        silent = reply(question=False, disposition=disposition, confirmed=[("A timer.", "timer")])
+        silent.developer_view.open_questions.clear()
+        return silent
+    double = ChatDouble(reply(), quiet("needs_answer"), quiet("ready"), quiet("ready"), quiet("ready"))
+    with TestClient(create_app(double)) as client:
+        session = start(client)
+        for step in ({}, {"provisional": True}, {"provisional": True}, {"answer": "I do not know."}):
+            session = client.post("/api/chat", json={"session": session, "request_id": "r", **step}).json()["session"]
+        view = session["result"]["developer_view"]
+        assert view["open_questions"] == ["Where will you use it?"] and view["disposition"] == "provisional"
+        session = client.post("/api/chat", json={"session": session, "request_id": "r", "answer": "At my desk."}).json()["session"]
+    assert session["result"]["developer_view"]["disposition"] == "ready"
+
+
+def test_a_question_asked_again_with_other_spacing_is_listed_once():
+    again = reply()
+    again.question.text = "where  will you use it?"
+    again.developer_view.open_questions.clear()
+    with TestClient(create_app(ChatDouble(reply(), again))) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
+        session = client.post("/api/chat", json={"session": session, "request_id": "r2", "answer": "I do not know."}).json()["session"]
+    assert session["result"]["developer_view"]["open_questions"] == ["Where will you use it?"]
 
 
 def test_a_long_unconfirmed_statement_still_fits_the_reply_schema():

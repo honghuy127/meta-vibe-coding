@@ -1,12 +1,16 @@
 """Bounded subprocess exchange with the coding-agent CLIs."""
 
 import asyncio
+import logging
 import os
 import signal
 import time
 from collections.abc import Callable
 
 from .core import FlowError
+
+STOP_SECONDS = 5  # How long to wait for a stopped agent process to end.
+log = logging.getLogger("meta_vibe_coding")
 
 
 class CliFailure(FlowError):
@@ -60,8 +64,11 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
-            pass  # Already gone. macOS reports PermissionError for a group that has exited but is not reaped yet.
-        await process.wait()
+            pass  # Usually gone: macOS reports PermissionError for a group that has exited but is not reaped yet.
+        try:
+            await asyncio.wait_for(process.wait(), STOP_SECONDS)
+        except TimeoutError:  # The signal was really refused. Say so instead of waiting for as long as it runs.
+            log.error("The agent process %s could not be stopped and may still be running.", process.pid)
         for task in readers:
             task.cancel()
         await asyncio.gather(*readers, return_exceptions=True)
