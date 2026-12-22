@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 import signal
+import sys
 import time
 from collections.abc import Callable
 
@@ -60,6 +61,7 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
     try:
         return await asyncio.wait_for(exchange(), max(0, timeout - (time.perf_counter() - started)))
     finally:
+        stopped = True
         # Descendants must not survive a cancelled or timed-out request.
         try:
             os.killpg(process.pid, signal.SIGKILL)
@@ -68,9 +70,12 @@ async def run_cli(args: list[str], *, content: str, cwd: str, env: dict[str, str
         try:
             await asyncio.wait_for(process.wait(), STOP_SECONDS)
         except TimeoutError:  # The signal was really refused. Say so instead of waiting for as long as it runs.
+            stopped = False
             log.error("The agent process %s could not be stopped and may still be running.", process.pid)
         for task in readers:
             task.cancel()
         await asyncio.gather(*readers, return_exceptions=True)
         if capture is not None:
             capture(bytes(outputs[0]), bytes(outputs[1]), process.returncode)
+        if not stopped and not isinstance(sys.exception(), asyncio.CancelledError):
+            raise FlowError("still_running", "The agent did not finish and could not be stopped, so it may still be running. Your answers are retained.")

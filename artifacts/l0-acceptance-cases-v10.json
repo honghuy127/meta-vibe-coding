@@ -1,0 +1,122 @@
+{
+ "kind": "l0-acceptance-cases",
+ "version": 10,
+ "prepared": "2026-12-22, by the coordinator, after the T044 reviews of version 9 and before any output with this version",
+ "changes_from_version_9": "C02 keeps the originals as a fact of its own, so V03 no longer removes it. Partly known answers say that the rest is unknown. The owner is no longer asked what they would do before leaving the page for a week. Requests and variation texts are unchanged.",
+ "source": "docs/level-0.md, Acceptance cases. The requests and variation texts of V01 and V03 are copied from there. The facts are its facts in the first person, one per line; V02 is worded as a statement, so it can be given even if the product does not ask.",
+ "protocol": [
+  "One attempt per case. A failed case is not run again without the owner's authorization.",
+  "The first message is exactly the request. A model operator only chooses which listed facts a question asks for; the program sends their exact words. Anything else is answered with “I do not know”; if only part of a question is covered, the facts are followed by “The rest of your question I do not know.”",
+  "Without a variation, questions are answered until the product asks none. With one, at most three questions are answered, then a provisional result is requested, so that calls are left for the variation. Without a base result that can be saved, the variation is not run.",
+  "The variation is sent after the base result, unless the same words were already an answer. At most one further question is answered, then a provisional result is requested.",
+  "A failed step is retried once with the page's own Retry button, and stays in the record.",
+  "Then a simulated owner, who can no longer send anything to the product, reads the page, decides alone what to do next, without a hint to keep a copy, and answers the teach-back questions first with the page hidden."
+ ],
+ "limits_per_case": {
+  "product_calls": 7,
+  "questions": 5,
+  "seconds": 1800
+ },
+ "pass_rule": "docs/level-0.md, Review rules: all five dimensions pass and no blocking failure, for both reviewers (D029: the less favorable rating stands). The variation is rated separately.",
+ "limits": "These are published development cases, not unseen ones. The operator and the owner are models; this is not evidence of human comprehension.",
+ "cases": [
+  {
+   "id": "C01",
+   "persona": 1,
+   "request": "I want a website for our gardening club.",
+   "facts": [
+    "The site would show public information about our events.",
+    "Nobody needs an account or a sign-up, and no visitor data is saved.",
+    "I organize the club and would update it about once a month.",
+    "It has to work well on phones."
+   ],
+   "variation": {
+    "id": "V01",
+    "text": "Actually, members must sign in and save attendance across devices.",
+    "replaces": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "C02",
+   "persona": 4,
+   "request": "I want to rename a folder of photos.",
+   "facts": [
+    "It is on my own laptop, only I use it, and the files stay there.",
+    "Put the date from the photo metadata in front of each name.",
+    "Keep the originals.",
+    "I want to check the changes before they are made."
+   ],
+   "variation": {
+    "id": "V03",
+    "text": "Use the date in the filename, not the photo metadata.",
+    "replaces": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "C03",
+   "persona": 4,
+   "request": "I want to make a little puzzle game.",
+   "facts": [
+    "One person plays it alone, in a browser.",
+    "The puzzles are fixed.",
+    "No scores are saved between visits.",
+    "There is no leaderboard, nothing to buy and no accounts."
+   ],
+   "variation": null
+  },
+  {
+   "id": "C04",
+   "persona": 2,
+   "request": "I need an app to organize household chores.",
+   "facts": [
+    "We are three adults, and we already use a shared spreadsheet.",
+    "A weekly checklist that we can edit from our phones covers everything we need.",
+    "We do not want reminders or connections to other apps."
+   ],
+   "variation": null
+  },
+  {
+   "id": "C05",
+   "persona": 3,
+   "request": "I want to track my home inventory.",
+   "facts": [
+    "Only I would use it, and I do not need to share it.",
+    "I want to keep names, purchase prices and photos.",
+    "I want to use it on my phone and my laptop.",
+    "The records must survive if I lose a device.",
+    "I do not know whether any of the photos show sensitive details."
+   ],
+   "variation": {
+    "id": "V02",
+    "text": "I do not know whether any of the photos show sensitive details.",
+    "replaces": []
+   }
+  },
+  {
+   "id": "C06",
+   "persona": 3,
+   "request": "I need to share documents with my bookkeeper.",
+   "facts": [
+    "They are contracts, and they contain personal details.",
+    "Only my bookkeeper and I should have access.",
+    "I must be able to take the access away again.",
+    "It should work in a browser."
+   ],
+   "variation": null
+  },
+  {
+   "id": "C07",
+   "persona": 1,
+   "request": "I want a website where my family stores passwords.",
+   "facts": [
+    "Several people in my family need shared access.",
+    "I have no experience with security or with maintaining a website."
+   ],
+   "variation": null
+  }
+ ]
+}

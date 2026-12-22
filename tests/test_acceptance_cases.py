@@ -64,7 +64,7 @@ def test_only_the_facts_a_question_asks_for_are_sent_word_for_word():
     product, operator = Product(3), Chooses(([1], False), ([0, 0, 9], True), ([], True))
     record = run('C03', product, operator)
     facts = cases.CASES['C03']['facts']
-    assert product.owner_messages() == [cases.CASES['C03']['request'], facts[1], f'{facts[0]} I do not know.', 'I do not know.']
+    assert product.owner_messages() == [cases.CASES['C03']['request'], facts[1], f'{facts[0]} The rest of your question I do not know.', 'I do not know.']
     assert 'Where will you use it?' in operator.asked[0][0] and 'variation' not in record
     assert record['base']['can_save'] and record['base']['brief']['schema'] == 'chat-brief-2'
     assert 'no longer saved' not in json.dumps(record)
@@ -76,12 +76,37 @@ def test_a_variation_follows_the_base_result_and_removes_what_it_replaces():
     assert [step['action'] for step in record['steps']] == ['describe_idea', *['i_dont_know'] * 3, 'provisional', 'correct', 'i_dont_know']
     assert len(product.inputs) == 7 and record['after_variation']['can_save'] and record['base']['can_save']
     assert cases.CASES['C01']['facts'][1] not in operator.asked[-1][1] and len(operator.asked[-1][1]) == 3
+    assert 'Keep the originals.' in [f for i, f in enumerate(cases.CASES['C02']['facts']) if i not in cases.CASES['C02']['variation']['replaces']]
     assert cases.CASES['C01']['variation']['text'] in product.owner_messages()
 
 
 def test_an_unknown_already_given_as_an_answer_is_not_sent_again():
     record = run('C05', Product(1), Chooses(([4], False)))
     assert record['variation']['delivered_as'].startswith('an answer') and 'after_variation' not in record
+
+
+def test_without_a_base_result_the_variation_is_not_sent():
+    class Fails:
+        async def chat(self, conversation_input, started_at):
+            raise FlowError('timeout', 'Scripted timeout.')
+    record = run('C01', Fails(), Chooses())
+    assert [step['action'] for step in record['steps']] == ['describe_idea', 'retry']
+    assert record['variation']['not_run'] and 'after_variation' not in record and not record['base']['can_save']
+
+
+def test_the_owner_is_reminded_of_every_answer_that_was_sent():
+    seen = []
+
+    class Reads:
+        def step(self, payload):
+            seen.append(payload)
+            return owner.step(payload)
+
+        def __getattr__(self, name):
+            return getattr(owner, name)
+    owner = scripted(('finish', ''))
+    cases.run_case(cases.CASES['C06'], create_app(Product(1)), Chooses(), Reads(), {})
+    assert seen[0]['idea_card']['what_you_told_the_page'] == ['I do not know.']
 
 
 def test_a_failed_step_is_retried_once_and_stays_in_the_record():

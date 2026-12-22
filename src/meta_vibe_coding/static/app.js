@@ -18,6 +18,8 @@ let failure = null;
 let lastProvisional = false;
 let shownQuestion = null;
 let storedRevision = null;  // Marks the copy this page last put in, or read from, the browser's storage.
+// A copy saved before revisions existed is told apart by its whole text.
+const revisionOf = (raw) => (raw === null ? null : JSON.parse(raw)?.revision ?? raw);
 
 async function api(path, data) {
   const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
@@ -36,8 +38,9 @@ function unsaved(reason) {
 function save() {
   let stored = null;
   try {
-    const copy = JSON.parse(localStorage.getItem(STORE) || 'null');
-    stored = copy?.revision ?? null;
+    const raw = localStorage.getItem(STORE);
+    const copy = JSON.parse(raw);
+    stored = revisionOf(raw);
     const ours = storedRevision !== null && stored === storedRevision;
     if (!session) {
       if (ours) localStorage.removeItem(STORE);  // What another tab saved is not this page's to delete.
@@ -64,12 +67,13 @@ function save() {
 }
 function restore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    const raw = localStorage.getItem(STORE);
+    const saved = JSON.parse(raw);
     if (!saved?.session) return;
     ({session, previous = null, unsent = null, failure = null, lastProvisional = false} = saved);
-    storedRevision = saved.revision ?? null;
+    storedRevision = revisionOf(raw);
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
-      next_action: 'Press Retry to send your input again.', retry: true};
+      next_action: LOST, retry: true};
     // These end when whoever runs the app connects the agent or restarts the server.
     if (configured && serverCallsLeft !== 0 && ['server_limit', 'disabled'].includes(failure?.code)) {
       failure = {...failure, next_action: 'The app can take requests again. Press Retry.', retry: true};
@@ -131,20 +135,23 @@ function showExportHint() {
   $('export-hint').hidden = !text;
 }
 const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
+const LOST = 'The agent may still be running. Press Retry to send your input again.';
 const NO_CALLS = 'No agent call is left. Whoever runs this app must restart it; then reload this page and press Retry.';
 function showFailure() {
   const noCalls = serverCallsLeft === 0 && failure?.retry !== false;  // Another idea can use up the allowance.
   $('retry').hidden = !failure || failure.retry === false || noCalls;
   $('submitted').hidden = true;
   if (!failure) return;
-  status(`Stopped, not running. ${failure.message} ${noCalls ? NO_CALLS : failure.next_action || ''}`.trim(), 'stopped');
+  // Only the server knows that the agent has stopped; a failure without its code is the page's own guess.
+  const ended = failure.code && failure.stopped !== false ? 'Stopped, not running.' : 'Stopped waiting.';
+  status(`${ended} ${failure.message} ${noCalls ? NO_CALLS : failure.next_action || ''}`.trim(), 'stopped');
   const last = session?.conversation[session.conversation.length - 1];
   const waiting = last?.role === 'owner' && session.conversation.length > 1 ? last.text : null;
   const text = unsent?.answer ?? failure.kept ?? waiting;
   if (text) {
     $('submitted').hidden = false;
     $('submitted').textContent = text === failure.kept  // Otherwise the session holds it for a later attempt.
-      ? `Your last input was not used and is not in the brief. Copy it if you need it: “${text}”`
+      ? `Your last input was not used, so this result does not take it into account. Copy it if you need it: “${text}”`
       : `Your last input is kept and will be used on the next attempt: “${text}”`;
   }
 }
@@ -169,8 +176,11 @@ function render() {
   brief = null;
   $('brief').textContent = '';
   if (result) {
-    const view = result.developer_view;
-    $('disposition').textContent = current ? view.disposition.replaceAll('_', ' ') : 'Outdated · awaiting a new result';
+    const leftOut = current ? failure?.kept : null;  // The result is the last one there is, but not the owner's last word.
+    const view = leftOut && result.developer_view.disposition === 'ready'
+      ? {...result.developer_view, disposition: 'provisional'} : result.developer_view;
+    $('disposition').textContent = !current ? 'Outdated · awaiting a new result'
+      : view.disposition.replaceAll('_', ' ') + (leftOut ? ' · without your last input' : '');
     const text = document.createElement('p'); text.textContent = result.owner_view;
     $('owner').append(text);
     section('What you told me', view.confirmed?.map((item) => `${item.statement} (your words: “${item.quote}”)`));
@@ -183,6 +193,7 @@ function render() {
     if (current && view.disposition !== 'needs_answer') {
       // The brief is the current structured reply and the owner's own messages, nothing else.
       brief = {schema: 'chat-brief-2', raw_intent: session.conversation[0].text, owner_messages: ownerMessages(),
+        ...(leftOut ? {not_assessed: {text: leftOut, meaning: 'The owner sent this last. Nothing below takes it into account.'}} : {}),
         owner_view: result.owner_view, developer_view: view};
       $('brief').textContent = JSON.stringify(brief, null, 2);
     } else $('brief').textContent = current ? JSON.stringify(view, null, 2) : 'Outdated result. Export is disabled until the current input is assessed.';
@@ -192,6 +203,11 @@ function render() {
 }
 function canSend() {
   if (pending) return false;
+  if (ideaOver() && !unsent) {
+    // Refused here, the text stays in its box and does not push out input that was refused before.
+    status('Nothing was sent: this idea has reached its limit. Start a new idea to continue.', 'stopped');
+    return false;
+  }
   if (serverCallsLeft === 0 && !unsent) {
     // The server would refuse it, and the last brief would stay locked until a restart.
     status('Nothing was sent: no agent call is left. Whoever runs this app must restart it; then reload this page.', 'stopped');
@@ -234,8 +250,8 @@ async function send(answer = null, provisional = false, resend = false) {
     showUsage(result.usage);
   } catch (error) {
     if (currentRequest !== requestId) return;
-    failure = error.failure || {message: error.message, next_action: 'Press Retry to send your input again.', retry: true};
-    if (failure.retry === false) { failure = {...failure, kept: unsent?.answer ?? null}; unsent = null; }
+    failure = error.failure || {message: error.message, next_action: LOST, retry: true};
+    if (failure.retry === false) { failure = {...failure, kept: unsent?.answer ?? null}; unsent = null; dropUnusable(); }
     setPending(false);
     showFailure();
   }
@@ -246,7 +262,7 @@ function dropUnusable() {
   // An idea past its own limit can never use new input. Holding on to it would lock the last brief.
   if (failure?.code !== 'limit' || session.result || !previous) return;
   const answeredTo = session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
-  const kept = session.conversation.slice(answeredTo).map((turn) => turn.text).join('\n');
+  const kept = [...session.conversation.slice(answeredTo).map((turn) => turn.text), failure.kept].filter(Boolean).join('\n');
   session = {...session, conversation: session.conversation.slice(0, answeredTo), result: previous};
   failure = {...failure, kept: kept || null};
 }

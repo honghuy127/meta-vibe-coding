@@ -108,7 +108,9 @@ shows the same content before download. Briefs from the wrapper used `schema_ver
    labeled outdated and disable its export while the new result is being prepared.
 5. **Hand off or recover.** Enable JSON download only for a valid current result.
    A provisional export must carry its unresolved questions; it is not ready to
-   implement. On failure, retain owner answers, say that the agent has stopped,
+   implement. If the owner's last input can no longer be assessed, the last result may still be saved:
+   the page and `not_assessed` in the brief then show that input, and the result is not `ready`.
+   On failure, retain owner answers, say whether the agent has stopped,
    show the retained input and the next action, and offer an explicit retry where
    one can help. A late response must never replace the current result: accept only
    the latest request, using a request ID controlled outside model output. Starting a new

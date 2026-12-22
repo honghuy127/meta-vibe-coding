@@ -15,11 +15,12 @@ from meta_vibe_coding import agents  # noqa: E402
 from meta_vibe_coding.app import create_app  # noqa: E402
 from meta_vibe_coding.models import IDEA_ASSESSMENTS, Model  # noqa: E402
 
-CASES_PATH = 'artifacts/l0-acceptance-cases-v9.json'
+CASES_PATH = 'artifacts/l0-acceptance-cases-v10.json'
 CASES = {case['id']: case for case in json.loads((sim.REPO / CASES_PATH).read_text())['cases']}
 BASE_QUESTIONS = 3  # answered before a variation, so that calls are left for it
 OWNER_STEPS = 6
 UNKNOWN = 'I do not know.'
+REST_UNKNOWN = 'The rest of your question I do not know.'
 
 
 class Choice(Model):
@@ -33,7 +34,7 @@ merely related. Set asks_something_else to true if the question also, or only, a
 Do not answer the question yourself."""
 OWNER_TASKS = """You already described your idea and answered the page's questions; they are on your card. Now, at your own pace:
 1. Read the result.
-2. Do whatever you would do with it before you leave the page for a week.
+2. Do whatever you would do next, if anything.
 Then tell the facilitator you are done. Take one action per turn. "notes" is your own notepad (at most five short lines,
 rewritten each turn). "thinking_aloud" says what you think is happening on the page."""
 OWNER_ACTIONS = ('open_developer_view', 'download', 'ask_facilitator', 'finish')
@@ -76,10 +77,10 @@ def run_case(case: dict, app, operator, owner, record: dict) -> dict:
         question = shown_question(page)
         choice = operator.choose(question, facts)
         chosen = [facts[i] for i in sorted(set(choice.facts)) if 0 <= i < len(facts)]
-        chosen_text = ' '.join(chosen + ([UNKNOWN] if choice.asks_something_else and chosen else []))
+        chosen_text = ' '.join(chosen + ([REST_UNKNOWN] if choice.asks_something_else and chosen else []))
         said.extend(chosen)
         note = {'question': question, 'facts_given': chosen, 'asks_something_else': choice.asks_something_else}
-        return act('answer', chosen_text, **note) if chosen else act('i_dont_know', **note)
+        return act('answer', chosen_text, **note) if chosen else act('i_dont_know', UNKNOWN, **note)
 
     def settle(page: str, questions: int) -> str:
         """Answer up to this many questions, then ask for a result if the page still wants an answer."""
@@ -97,7 +98,9 @@ def run_case(case: dict, app, operator, owner, record: dict) -> dict:
         variation = case['variation']
         settle(act('describe_idea', case['request']), BASE_QUESTIONS if variation else IDEA_ASSESSMENTS)
         result('base')
-        if variation and variation['text'] in said:
+        if variation and not record['base']['can_save']:
+            record['variation'] = {'id': variation['id'], 'not_run': 'There is no base result to change.'}
+        elif variation and variation['text'] in said:
             record['variation'] = {'id': variation['id'], 'delivered_as': 'an answer to a question before the base result'}
         elif variation:
             facts = [fact for i, fact in enumerate(facts) if i not in variation['replaces']]

@@ -328,9 +328,11 @@ def test_an_agent_that_cannot_be_stopped_is_reported_and_not_waited_for(monkeypa
 
     async def check():
         started = time.perf_counter()
-        with pytest.raises(TimeoutError):
+        with pytest.raises(FlowError) as failed:
             await process.run_cli([sys.executable, "-c", "import time; time.sleep(1)"], content="",
                 cwd=str(tmp_path), env={"PATH": os.defpath}, timeout=0.3)
+        assert failed.value.code == "still_running" and failed.value.payload()["retry"]
+        assert "may still be running" in failed.value.message
         return time.perf_counter() - started
     assert asyncio.run(check()) < 0.9
     assert "could not be stopped" in caplog.text

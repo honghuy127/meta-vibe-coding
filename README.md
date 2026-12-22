@@ -12,11 +12,10 @@ OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
 time, corrects anything, and saves a JSON brief for a developer. Agent execution is disabled by
-default. Level 0 is not accepted yet, and no real person's understanding has been measured. In the latest
-[simulated run](artifacts/2026-12-22-simulated-owner-sessions-v4.json) all eight sessions ended with a
-saved brief that carried the correction; two AI reviewers
-still judged Level 0 [not ready](docs/work-board.md#t032-level-0-readiness), mainly because the
-acceptance cases have not run on this version.
+default. Level 0 is not accepted yet, and no real person's understanding has been measured. On 2026-12-22 the
+[acceptance cases](artifacts/2026-12-22-acceptance-cases-v9.json) ran once with a simulated operator: 5 of 10
+results pass with both AI reviewers, so Level 0 is [not ready](docs/work-board.md#t044-acceptance-cases).
+The defects are fixed in the code and the prompt, but no agent has run with the new prompt yet.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the
@@ -204,9 +203,10 @@ are not retained, so those attempts cannot be replayed exactly from this checkou
 The current idea is saved in this browser's local storage, so a reload restores
 it; starting a new idea deletes it. One idea is saved at a time: if another tab starts a new one, or the
 browser refuses to save, the page says that a reload would lose the idea. Nothing is stored on the server. A failure says
-the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
+whether the agent has stopped, what to do next, and shows the input that is kept. Failed requests retain replies, mark older results outdated, and disable stale
 exports. If the browser stops accepting storage, the saved copy is removed, so a reload
 starts empty. Review the JSON before downloading: it includes all of your messages.
+A brief saved after an input that could not be assessed holds that input under `not_assessed`.
 Provisional briefs retain unresolved decisions and are not ready to implement.
 
 ## Repository guide

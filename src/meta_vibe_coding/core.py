@@ -17,6 +17,7 @@ NEXT_ACTIONS = {
     "invalid_output": "Nothing was changed. Press Retry to ask the agent again.",
     "invalid_input": "Check your entry and send it again. If that fails too, start a new idea.",
     "timeout": "Press Retry to ask the agent again.",
+    "still_running": "Whoever runs this app should end the process named in its log before you press Retry.",
     "busy": "Wait for the running request to finish, then press Retry. This did not use an assessment.",
     "limit": "Retry cannot help. Start a new idea to continue; the last result stays on this page until then.",
     "server_limit": "Retry and a new idea cannot help. Whoever runs this app must restart it to allow more agent calls.",
@@ -50,7 +51,8 @@ class FlowError(Exception):
 
     def payload(self) -> dict:
         return {"code": self.code, "message": self.message,
-                "next_action": NEXT_ACTIONS.get(self.code, "Press Retry."), "retry": self.code not in NO_RETRY}
+                "next_action": NEXT_ACTIONS.get(self.code, "Press Retry."), "retry": self.code not in NO_RETRY,
+                "stopped": self.code != "still_running"}
 
     def charged(self) -> bool:
         return self.invoked if self.invoked is not None else self.code not in {"busy", "disabled", "limit", "server_limit"}

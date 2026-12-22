@@ -247,6 +247,13 @@ def test_a_failure_offers_retry_only_while_a_call_is_left(cause, code):
     assert error["message"] == "Scripted timeout.", "What happened is still said"
 
 
+def test_an_agent_that_may_still_run_is_said_to_also_on_the_last_assessment():
+    with TestClient(create_app(ChatDouble(FlowError("still_running", "It may still be running.")))) as client:
+        body = {"session": {**start(client), "calls_used": 6}, "request_id": "r1"}
+        error = client.post("/api/chat", json=body).json()["error"]
+    assert error["code"] == "limit" and error["stopped"] is False and error["message"] == "It may still be running."
+
+
 def test_refused_requests_say_that_sending_them_again_cannot_help():
     with TestClient(create_app(ChatDouble())) as client:
         assert client.get("/api/config", headers={"Host": "attacker.example"}).status_code == 400

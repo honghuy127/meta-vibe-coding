@@ -420,10 +420,19 @@ test('Input that arrives after the idea limit does not lock the last brief', asy
     for (const shown of [ui, await page(ui.storage)]) {
       await settle();
       assert.equal(shown.el('download').disabled, false);
-      assert.match(shown.el('submitted').textContent, /not used and is not in the brief.*Members only/);
+      assert.match(shown.el('submitted').textContent, /was not used.*Members only/);
+      assert.equal(shown.el('disposition').textContent, 'provisional · without your last input');
       assert.equal(shown.el('retry').hidden, true);
       await shown.el('download').fire('click');
-      assert.doesNotMatch(await shown.downloads.at(-1).text(), /Members only/);
+      const brief = JSON.parse(await shown.downloads.at(-1).text());
+      assert.equal(brief.not_assessed.text, 'Members only.');
+      assert.equal(brief.developer_view.disposition, 'provisional', 'A result that ignores the last input is not ready');
+      assert.doesNotMatch(JSON.stringify([brief.owner_messages, brief.developer_view]), /Members only/);
+      const sent = shown.calls.length;
+      await shown.correct('Also free.');
+      assert.equal(shown.calls.length, sent);
+      assert.equal(shown.el('correction').value, 'Also free.');
+      assert.match(shown.el('submitted').textContent, /Members only/, 'A later refusal does not replace the first input');
     }
   }
 });
@@ -449,7 +458,7 @@ test('A response to another request stops the step instead of leaving it running
   const ui = await page();
   ui.replies.push((body) => ({...answered(body, result(null)), request_id: 'another'}));
   await ui.start('Fictional idea');
-  assert.match(ui.el('status').textContent, /^Stopped, not running/);
+  assert.match(ui.el('status').textContent, /^Stopped waiting/);
   assert.equal(ui.el('retry').hidden, false);
   assert.equal(ui.el('result').hidden, true);
 });
@@ -489,4 +498,64 @@ test('Input the server limit stopped is said to be kept, before and after a rest
   await settle();
   assert.match(restarted.el('submitted').textContent, /is kept and will be used.*Members only/);
   assert.equal(restarted.el('retry').hidden, false);
+});
+
+test('The page says that the agent stopped only when the server knows it', async () => {
+  const ui = await page();
+  ui.replies.push((body) => ({...failed(body), error: {code: 'still_running', message: 'It may still be running.', next_action: 'Check the log.', retry: true, stopped: false}}));
+  await ui.start('Fictional idea');
+  assert.match(ui.el('status').textContent, /^Stopped waiting\. It may still be running\. Check the log\./);
+  ui.replies.push(() => { throw new Error('Fictional lost response.'); });
+  await ui.el('retry').fire('click');
+  assert.match(ui.el('status').textContent, /^Stopped waiting\..*may still be running/);
+  assert.doesNotMatch(ui.el('status').textContent, /not running/);
+});
+
+test('Ideas saved without a revision are protected from another tab too', async () => {
+  const old = async () => {
+    const ui = await page();
+    ui.replies.push((body) => answered(body, result(null)));
+    await ui.start('Fictional idea');
+    for (const [key, value] of ui.storage) { const saved = JSON.parse(value); delete saved.revision; ui.storage.set(key, JSON.stringify(saved)); }
+    return ui.storage;
+  };
+  const storage = await old();
+  const [first, second] = [await page(storage), await page(storage)];
+  first.replies.push((body) => answered(body, result(null)));
+  await first.correct('Keep private.');
+  assert.equal(first.el('unsaved').hidden, true);
+  second.replies.push((body) => answered(body, result(null)));
+  await second.correct('Add photos.');
+  assert.match([...storage.values()].join(), /Keep private/);
+  assert.match(second.el('unsaved').textContent, /changed in another tab/);
+  const restored = await page(await old());
+  await restored.el('reset').fire('click');
+  assert.equal(restored.storage.size, 0, 'New idea deletes it');
+});
+
+test('An entry refused as too large leaves room for a shorter one', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push(() => response({code: 'invalid_input', error: 'Too large.',
+    failure: {code: 'invalid_input', message: 'Too large.', next_action: 'Check your entry.', retry: false}}, false));
+  await ui.correct('A long entry.');
+  assert.match(ui.el('disposition').textContent, /without your last input/);
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.correct('Short.');
+  assert.equal(ui.el('disposition').textContent, 'provisional');
+  assert.doesNotMatch(ui.el('brief').textContent, /not_assessed/);
+});
+
+test('A request refused at the limit also returns earlier input that has no result yet', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push((body) => failed(body));
+  await ui.correct('Members only.');
+  ui.replies.push(() => response({code: 'limit', error: 'Length limit.',
+    failure: {code: 'limit', message: 'Length limit.', next_action: 'Start a new idea.', retry: false}}, false));
+  await ui.correct('Add photos.');
+  assert.equal(ui.el('download').disabled, false);
+  assert.equal(JSON.parse(ui.el('brief').textContent).not_assessed.text, 'Members only.\nAdd photos.');
 });
