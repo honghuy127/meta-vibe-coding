@@ -12,7 +12,7 @@ This document says where the project is going and why. The [README](../README.md
 | [2](#level-2-check-and-correct-what-the-agent-built) | have the result checked and corrected | Accepted ([D034](decisions.md#d034-accept-level-2-with-known-limits)) |
 | [3](#level-3-put-the-tool-where-it-is-used) | bring the tool to the people it is for | Accepted ([D035](decisions.md#d035-accept-level-3-with-known-limits)) |
 | [4](#level-4-look-after-the-tool-over-time) | keep it working, change it and recover it | Accepted ([D037](decisions.md#d037-accept-level-4-with-known-limits)) |
-| [5](#level-5-hand-over-a-few-tasks) | hand over a few tasks that come back, within firm limits | Proposed; its scope waits for the owner's yes |
+| [5](#level-5-hand-over-a-few-tasks) | hand over a few tasks that come back, within firm limits | Started ([D038](decisions.md#d038-approve-the-scope-of-level-5)) |
 
 ## The problem
 
@@ -146,7 +146,7 @@ their own are Level 5.
 
 ## Level 5: hand over a few tasks
 
-Status: proposed on 2026-12-23. The scope is not approved, and nothing has been measured. The owner chose to plan it now, without first watching a real person use the
+Status: scope approved by the repository owner on 2026-12-23 ([D038](decisions.md#d038-approve-the-scope-of-level-5)). The owner chose to start it now, without first watching a real person use the
 earlier levels. So it is still unknown how well people manage those levels alone.
 
 Some work comes back every week: make a safety copy and see that it works, or put new files in their place. The owner can hand over such a task once,

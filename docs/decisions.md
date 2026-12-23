@@ -11,7 +11,7 @@ What was decided, when, by whom and why. New entries go at the end, before the o
 | The page | One chat that ends in a plan. The earlier wrapper with its own fact state is gone. | [D030](#d030-make-the-chat-the-level-0-product), [D032](#d032-keep-the-page-without-a-step-for-open-decisions) |
 | Storage and limits | The idea stays in the browser. Only calls that really started count. | [D023](#d023-keep-the-session-in-the-browser-and-count-only-started-calls) |
 | Review | AI agents review and audit. The owner decides on scope, risk, spending, live calls and publication. | [D029](#d029-review-and-audit-with-ai-only), [D025](#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner) |
-| Levels | 0 to 4 are accepted with known limits. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4), [D037](#d037-accept-level-4-with-known-limits) |
+| Levels | 0 to 4 are accepted with known limits. The scope of 5 is approved. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4), [D037](#d037-accept-level-4-with-known-limits), [D038](#d038-approve-the-scope-of-level-5) |
 
 The other entries are history: they explain the removed wrapper, its tests and the first weeks. Three choices are still [open](#open-choices).
 
@@ -792,6 +792,15 @@ no model-quality result or actual live UI flow.
   computer was another folder on the same Mac; no tool was opened in a real browser; the last change to the words was tried with one agent. The rule of the plan
   is fulfilled only by a judgement of the coordinator about one rating of the way back; the stricter reading gives four of six where five were needed. This approves
   no release, deployment, spending or further live calls. A plan for Level 5 needs its own yes.
+
+## D038: Approve the scope of Level 5
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: some work on a finished tool comes back every week. Agents waited for a yes when they were told to (T066), but in a run on its own nobody is there to say it.
+- Choice: approve the [Level 5 scope](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks) and its first step, the T068 measurement, with at most 16 agent calls. The
+  owner chose this over first watching a real person use the page.
+- Consequences: how well people manage the earlier levels alone stays unknown. Words are added only where the measurement shows a gap. This approves no push, timetable on a
+  real computer, release, deployment, spending beyond those calls, or live calls for later steps.
 
 ## Open choices
 
