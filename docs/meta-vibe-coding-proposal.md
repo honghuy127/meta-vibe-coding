@@ -187,7 +187,7 @@ computer and needs its own decision. Putting a tool online is Level 3.
 
 ## Level 3: put the tool where it is used
 
-Status: proposed on 2026-12-23. The repository owner has not approved the scope.
+Status: approved by the repository owner on 2026-12-23. Step 4 still needs its own yes.
 
 The people a finished tool is meant for can use it on their own devices. The owner knows who can reach it, what it costs, which account it depends
 on, how to put back an earlier version and how to take it down. As before, this page only gives words. The owner's coding agent does the

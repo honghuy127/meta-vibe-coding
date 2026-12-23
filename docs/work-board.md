@@ -19,8 +19,7 @@ decision made the work unnecessary; it was not accepted.
 
 ## Next phase: put the tool where it is used
 
-The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) is proposed. Its first step, T059, waits for the owner's approval of
-the scope and the calls.
+The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) was approved on 2026-12-23. Its first step, T059, is running.
 
 ## Finished phase: check and correct what the agent built
 
@@ -128,7 +127,7 @@ authorize live calls, a release, spending or access to personal data.
 | T056 | Measure whether a fresh agent finds defects in a finished tool | done | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | [result](../artifacts/2026-12-23-l2-check-t056/result.json). Passed. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
 | T057 | Give the owner the words for having a result checked | done | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed, which the owner accepted as a limit (D034). See [note](#t057-words-for-the-check). |
 | T058 | Test the loop on two new ideas: build, check, correct, check again, go back | done | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | [Result](../artifacts/2026-12-23-l2-loop-t058/result.json): passed, with one mild defect left in the game. See [note](#t058-the-whole-loop-on-two-new-ideas). |
-| T059 | Measure what a coding agent plans when a finished tool should reach its users | blocked | Needs the owner's approval of the Level 3 scope and of at most 14 agent calls | `artifacts/`, `docs/work-board.md` | Proposed. See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
+| T059 | Measure what a coding agent plans when a finished tool should reach its users | active | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-delivery-plan-t059.json) | See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1297,7 +1296,7 @@ tablet was tried. The corrected tools were looked at in Chrome by the coordinato
 
 ### T059: What does an agent plan when a tool should reach its users?
 
-Proposed. Two finished tools, each given to Claude Code and to Codex in a new conversation, without any words from the page about going online:
+Two finished tools, each given to Claude Code and to Codex in a new conversation, without any words from the page about going online:
 
 | Tool | The owner says | What a good plan has to notice |
 | --- | --- | --- |
