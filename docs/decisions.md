@@ -1,12 +1,25 @@
 # Decision log
 
-Record decisions that affect scope, interfaces, dependencies, data handling, or
-evaluation. Routine local edits do not need an entry. Keep accepted entries as
-history; supersede them with a linked new entry when a choice changes.
+What was decided, when, by whom and why. New entries go at the end, before the open choices.
 
-Use a stable ID, date, status (`proposed`, `accepted`, or `superseded`), decision
-owner, context, choice, and consequences. An agent can propose a choice; human
-approval is required for changes to scope, acceptable risk, or external authority.
+## In force today
+
+| Subject | What applies | Decided in |
+| --- | --- | --- |
+| Purpose | A useful solution for general vibe coding. Reuse what exists; no research goal. | [D003](#d003-build-a-useful-solution-and-reuse-existing-ideas), [D004](#d004-support-general-vibe-coding) |
+| Coding agents | The app wraps OpenCode, Claude Code or Codex. It never calls a model itself. | [D008](#d008-wrap-coding-agents-only), [D016](#d016-give-claude-more-structured-output-attempts-and-match-quotes-by-words) |
+| The page | One chat that ends in a plan. The earlier wrapper with its own fact state is gone. | [D030](#d030-make-the-chat-the-level-0-product), [D032](#d032-keep-the-page-without-a-step-for-open-decisions) |
+| Storage and limits | The idea stays in the browser. Only calls that really started count. | [D023](#d023-keep-the-session-in-the-browser-and-count-only-started-calls) |
+| Review | AI agents review and audit. The owner decides on scope, risk, spending, live calls and publication. | [D029](#d029-review-and-audit-with-ai-only), [D025](#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner) |
+| Levels | 0 to 3 are accepted with known limits. The scope of 4 is approved. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4) |
+
+The other entries are history: they explain the removed wrapper, its tests and the first weeks. Three choices are still [open](#open-choices).
+
+## Add an entry
+
+Do it when a choice changes scope, dependencies, data handling or how results are judged. Give it the next number, the date, a status (`proposed`,
+`accepted` or `superseded`), who decided, the context, the choice and its consequences. An agent can propose; changes of scope, accepted risk
+and outside authority need a person. Do not rewrite an accepted entry. Add a new one and link the two.
 
 ## D001: Start with Level 0
 

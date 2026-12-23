@@ -1,137 +1,91 @@
 # Contributing
 
-People and agents use the same tasks, documents, and review process. Keep enough
-shared context for someone else to continue without reading a private chat.
+People and coding agents work here in the same way: same tasks, same documents, same review. Keep enough on record that somebody else can
+continue without reading a private chat. Agents also follow [AGENTS.md](AGENTS.md).
 
-## Pick up work
+## From task to merge
 
-Read the [Level 0 scope](docs/level-0.md), [work board](docs/work-board.md), and
-relevant [decisions](docs/decisions.md). Check the working tree before editing.
-Add or claim a task with a short outcome, owner, and affected paths. An owner can
-be a person or an identifiable agent session; record the requesting human when an
-agent needs someone to resolve a decision.
+1. **Find or add a task** in the [work board](docs/work-board.md): the result you want, who does it, and which files it touches. If an agent does
+   the work, name the person who asked for it.
+2. **Read what binds you:** the [Level 0 scope](docs/level-0.md) for what the page must do, and the [decisions](docs/decisions.md) your task names.
+3. **Make a short-lived branch**, such as `docs/level-0-examples` or `feat/retry-message`.
+4. **Make one focused change.** Leave cleanup that has nothing to do with it for another task.
+5. **Run the checks** below and read your own diff.
+6. **Record the result** in the task's row: what was checked, what was not, and what comes next.
+7. **Ask for a review** when the change affects behavior, scope, privacy or a claim about evidence. The task is done when that review is.
 
-The work board is the initial source of task status. GitHub issues and pull
-requests can hold discussion and diffs; link them from the row instead of copying
-the full discussion. If the team later moves task tracking to issues, record that
-change and retire the board rather than maintaining two competing trackers.
+The board is the only place for the state of a task. Issues and pull requests can hold the discussion; link them from the row.
 
-## Work concurrently
+## Checks
 
-Prefer one short-lived branch per task, such as `docs/l0-acceptance` or
-`feat/intent-state`. For simultaneous edits, use separate worktrees or clones.
-Branches alone do not isolate files in a shared working directory.
-
-Once the repository has its first commit, a contributor can create an isolated
-worktree from the agreed base, for example:
+Set up the project as the [README](README.md#try-it) describes. The page tests also need Node.js.
 
 ```sh
-git worktree add ../meta-vibe-coding-intent -b feat/intent-state main
+.venv/bin/python -m pytest -q
+node --test tests/test_ui.cjs
+git diff --check
 ```
 
-If contributors must share one checkout, reserve affected paths in the task row.
-Coordinate edits to shared files such as the board, README, and dependency locks.
-Do not switch branches, stage, commit, stash, or clean up another contributor's
-work without coordination. Re-read a file before editing it if others may have
-changed it. A path claim is an agreement, not an automatic lock.
+For documents, also check that links and headings work and that the text agrees with the current scope. Small text changes need no new tests.
+The programs in `scripts/` call live agents and can cost money, so they need the owner's yes.
 
-When blocked or handing off, record the current result, changed paths, checks,
-remaining question, and next action in the task's notes. Stop conflicting edits
-while ownership is being resolved. A separate handoff document is unnecessary.
+## Working at the same time
+
+- Use a separate worktree or clone for each parallel change. A branch alone does not keep files apart in a shared folder:
+
+  ```sh
+  git worktree add ../meta-vibe-coding-retry -b feat/retry-message main
+  ```
+
+- If you have to share a folder, write the files you need into your task row. Do not switch branches, stage, stash or clean up while somebody
+  else is working there.
+- Read shared files again before you change them.
+- When you stop or hand over, write into the task: what is finished, what is open and what the next step is.
+
+## Who decides what
+
+The repository owner decides about scope, accepted risk, spending, live agent calls and everything that becomes public. Agents may do reviews
+([D029](docs/decisions.md#d029-review-and-audit-with-ai-only)), but a review is not a decision. If only the author checked something, say so.
+
+Record a choice in the [decision log](docs/decisions.md) when it changes scope, dependencies, data handling or how results are judged. Being
+asked to build something does not include permission to push, merge, publish or spend.
 
 ## Code conventions
 
-Use this baseline for human-written and agent-generated code. Follow the selected
-language's established conventions. The initial implementation uses Python 3.12
-and plain browser JavaScript; README records setup and current check commands.
+Python 3.12 and plain browser JavaScript, without a build step.
 
-- Choose clear names that describe the domain. Avoid unexplained abbreviations,
-  clever expressions, and boolean flags whose meaning is unclear at the call site.
-- Keep functions and modules focused. Add an abstraction when it serves a real
-  need; avoid speculative frameworks, generic wrappers, and layers with no work.
-- Keep decision logic independently testable from model calls, storage, and UI
-  effects. This does not require a separate folder or class for every concern.
-- Define explicit contracts at boundaries. Validate user input and model output
-  before using them; parseable JSON alone does not establish a valid brief.
-- Preserve the distinction between unknown, absent, empty, and false. Derive both
-  product views from the same state and update them when an answer changes.
-- Handle expected failures explicitly. Give useful errors, bound network timeouts
-  and retries, and do not silently replace a failed model call with a canned result.
-- Keep secrets in local configuration. Avoid logging private prompts or answers;
-  use fictional fixtures and label test doubles clearly.
-- Add dependencies for concrete needs, use the ecosystem's dependency manifest
-  and application lockfile, and document required configuration with placeholders.
-- Follow existing formatting and naming in the affected code. Prefer automated
-  formatting once configured; keep unrelated cleanup out of a functional change.
-- Comment on intent, constraints, or surprising behavior. Document public contract
-  semantics where needed; do not narrate obvious code or add boilerplate docstrings.
-- Test behavior and meaningful failure cases. For L0, cover unknown answers,
-  revised answers, brief validation, and view consistency. Assert important outcomes
-  rather than exact model wording; keep live provider checks explicit and separate
-  from deterministic local tests. Small prose edits need document checks, not tests.
+- **Names** say what something means in this project. Avoid abbreviations and flags whose meaning is unclear where they are used.
+- **Structure:** small, focused functions. Add a layer or helper when something needs it today. Keep decisions testable without a model, storage or page.
+- **Boundaries:** check user input and model output before you use them. Valid JSON is not yet a valid plan.
+- **Unknown, missing, empty and false are different.** Keep them apart, and show both views of a plan from the same state.
+- **Errors** are expected: limit time and retries, say what happened, and never put a prepared answer in place of a failed one.
+- **Privacy:** no secrets in the repository, no private text in logs, made-up data in tests.
+- **Dependencies** need a concrete reason and belong in `pyproject.toml` and `requirements.lock`.
+- **Comments** explain why, or what would surprise the reader. They do not repeat the code.
+- **Tests** check behavior and the failures that matter: unknown answers, changed answers, invalid plans, views that disagree. Do not compare exact
+  model wording.
+
+Follow the style of the file you are in.
 
 ## Filenames and directories
 
-- Use descriptive lower-case hyphenated names for new Markdown files and general
-  directories, such as `writing-guide.md` or `demo-scenarios/`. Avoid spaces.
-- Keep standard discovery names such as `README.md`, `CONTRIBUTING.md`,
-  `AGENTS.md`, and `CLAUDE.md`. Follow ecosystem conventions for source files,
-  tests, components, and generated files instead of forcing one casing everywhere.
-- Name files for their subject, not their author or tool. Use Git for revisions
-  rather than names such as `final-v2.md` or `claude-notes.md`. Use a `YYYY-MM-DD-`
-  prefix only when the date identifies a real record, such as an evaluation run.
-- Put contributor entry points at the root and supporting documents in `docs/`.
-  Keep GitHub templates in `.github/`. Prefer an existing relevant document or
-  directory before adding another.
-- Add `src/`, `tests/`, `examples/`, or `scripts/` only when they contain useful
-  artifacts, adapting to the chosen framework's layout. Do not create empty
-  scaffolding or per-person and per-agent directory trees.
-- Keep the hierarchy shallow. Introduce a subdirectory when it groups a distinct
-  body of work, not for every feature or anticipated architectural layer. Keep
-  reusable examples separate from generated results and private local data.
-- When moving or renaming a file, update its references in the same change.
+- New documents and folders: lower case with hyphens, such as `writing-guide.md`. Standard names such as `README.md` stay as they are.
+- Name a file after its subject, not its author, tool or version. Start with a date (`YYYY-MM-DD-`) only for a record of something that happened.
+- Documents go to `docs/`, records of tests to `artifacts/`, evaluation tools to `scripts/`.
+- Extend a document that fits before you add one. Do not create empty folders or one folder for each person or agent.
+- When you move or rename something, correct the links in the same change.
 
-## Keep decisions and documents useful
+## Where information belongs
 
-Use the [writing guide](docs/writing-guide.md). Keep each fact in one authoritative
-place and link to it elsewhere:
+Each fact has one home. Other documents link to it.
 
-| Information | Source |
+| Information | Home |
 | --- | --- |
-| Purpose and long-term direction | Proposal |
-| Current milestone and acceptance criteria | Level 0 scope |
-| Current capability and entry points | README |
-| Ownership, progress, and check results | Work board |
-| Accepted trade-offs and changes to direction | Decision log |
-| Collaboration workflow | This document |
-| Code, filename, and directory conventions | This document |
-| Language, tone, and document size | Writing guide |
-| Agent-specific operating instructions | AGENTS.md |
-
-When changing scope, ask the requesting human or repository maintainer to resolve
-the choice and record it in the decision log. Update affected scope and capability
-documents together. Technical details can evolve within an agreed task without a
-new approval for every edit.
-
-## Review and finish
-
-Keep each change focused. Its description should explain the problem, resulting
-behavior, validation, and any unresolved limitation. The optional
-[pull request template](.github/pull_request_template.md) provides this outline.
-
-For document changes, verify links, headings, formatting, and agreement with the
-proposal and active scope. `git diff --check` checks tracked changes; also inspect
-new files before staging. For implementation changes, run the relevant tests and
-record the exact commands and results. The first implementation must add usable
-setup and check instructions to README.
-
-Ask a different contributor to review meaningful changes to behavior, scope,
-privacy, or evaluation. A second agent can review implementation evidence; human
-decisions about scope, acceptable risk, and external actions remain with the
-requesting human or maintainer. If only self-review was possible, say so and leave
-the task in review until the required reviewer has assessed it.
-
-Move a task to done when its outcome and checks are recorded and required review
-is complete. Link the resulting files and pull request or commit when available.
-Agents should not infer permission to commit, push, merge, publish, or spend from
-an implementation assignment.
+| What exists, first start | [README](README.md) |
+| Settings, limits, storage | [Running with an agent](docs/running-with-agents.md) |
+| Direction, and the plan for each level | [Proposal](docs/meta-vibe-coding-proposal.md) |
+| What the page must do | [Level 0 scope](docs/level-0.md) |
+| State of tasks | [Work board](docs/work-board.md), finished notes in its [archive](docs/work-board-archive.md) |
+| Decisions and their reasons | [Decision log](docs/decisions.md) |
+| How to write | [Writing guide](docs/writing-guide.md) |
+| Instructions for agents | [AGENTS.md](AGENTS.md) |

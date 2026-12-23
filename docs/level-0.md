@@ -1,25 +1,24 @@
 # Level 0: Intent Interpreter
 
-Status: accepted by the repository owner on 2026-12-23 with the limits in
-[D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1). Aligned with the
-[Level 0 proposal](meta-vibe-coding-proposal.md#level-0-intent-interpreter).
-Acceptance criteria below make that scope reviewable; they are not evaluation
-results. Changes to the milestone belong in the [decision log](decisions.md).
+What the page must do. Accepted by the repository owner on 2026-12-23 with the limits in
+[D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1). Later levels must not break it. A change here needs an entry in the
+[decision log](decisions.md).
 
 ## Intended outcome
 
-This is a general tool for vibe coding across software ideas and domains. The
-Kanji website motivated the project; it is not a target application or a required
-product specialization.
+Somebody who is not a programmer describes an idea. The page clarifies what matters, recommends the simplest solution that fits, explains what it means
+and saves a plan. Recommending an existing product, or advising against building, is a valid result.
 
-A non-expert describes an idea. The system clarifies the decisions that matter,
-recommends the simplest suitable solution, explains the consequences, and produces
-a structured brief. Recommending an existing product or advising against a custom
-build is a valid outcome.
+The owner never has to choose a framework, database or host. A developer finds the goal, limits, assumptions, risks and open questions in the same plan.
+This holds for all kinds of ideas; nothing is written for one field only.
 
-The owner can understand the recommendation without choosing a framework,
-database, or hosting architecture. A downstream developer can identify the goal,
-constraints, assumptions, risks, and unresolved information from the same state.
+| Word | Meaning here |
+| --- | --- |
+| Owner | The person with the idea |
+| Brief | The saved plan, a JSON file |
+| Owner View, Developer View | The same result in plain words and as exact fields |
+| Assessment | One call to the coding agent |
+| Provisional | Useful, but only under the conditions it names |
 
 ## Required behavior
 
@@ -36,15 +35,13 @@ constraints, assumptions, risks, and unresolved information from the same state.
 | L0-09 | Keep both views consistent | Both views come from the same current reply. Neither contradicts confirmed answers or turns assumptions into facts. |
 | L0-10 | Handle varied software ideas | The acceptance cases below exercise different domains and solution types through both views, without domain-specific hardcoding. |
 
-Ask only if different answers could materially change a recommendation. Explain
-why a consequential question matters. If an owner cannot answer, preserve the
-unknown and explain whether the recommendation is provisional or needs the answer
-before it can proceed. Never fabricate an answer to finish the flow.
+Ask only if the answer could change the recommendation, and say why it matters. If the owner does not know, keep that visible and say whether the
+recommendation can still be used. Never make up an answer to get to the end.
 
 ## Conversation and brief contract
 
-[D030](decisions.md#d030-make-the-chat-the-level-0-product) replaced the wrapper's fact state with
-the conversation itself. [D008](decisions.md#d008-wrap-coding-agents-only) defines the agent
+The conversation itself is the only record
+([D030](decisions.md#d030-make-the-chat-the-level-0-product)). [D008](decisions.md#d008-wrap-coding-agents-only) defines the agent
 boundary. A session holds one idea: the ordered owner and assistant messages, the questions and
 assessments used, the start time, and the latest reply. The browser keeps it across a reload
 ([D023](decisions.md#d023-keep-the-session-in-the-browser-and-count-only-started-calls)); the
@@ -89,38 +86,25 @@ shows the same content before download. Briefs from the wrapper used `schema_ver
 
 ## Interaction flow
 
-1. **Describe.** Accept an idea and show the interpreted goal as an editable
-   understanding. Mark inferred details as assumptions. Do not make the owner
-   confirm a questionnaire or choose a stack before providing value.
-2. **Clarify.** Ask one consequential question at a time, explaining why it matters.
-   Allow a free-text answer, “I don't know,” correction of an earlier answer, or
-   a request for a provisional result. Text typed for one question is never sent as
-   the answer to another. Do not repeat a resolved question unless
-   new input creates a genuine conflict. A provisional-result request adds no new
-   clarification question; keep unresolved decisions in the brief. An idea has at most
-   five questions.
-3. **Recommend.** Show the Owner View first: understood goal, proposed solution and
-   why, data/access implications, cost unknowns, owner responsibilities, and next
-   action. Expose assumptions and unanswered decisions in plain language. The
-   Developer View shows the corresponding structured brief, not a separate opinion.
-4. **Revise.** Add owner corrections to the conversation and send all of it again.
-   If new input is ambiguous, ask rather than overwrite something confirmed. Reassess risk, alternatives, recommendation, and acceptance
-   criteria together; retire dependent assumptions. Keep the previous result
-   labeled outdated and disable its export while the new result is being prepared.
-5. **Hand off or recover.** Enable JSON download only for a valid current result.
-   A provisional export must carry its unresolved questions; it is not ready to
-   implement. Input that can no longer be assessed does not lock the last result. The page and
-   `not_assessed` in every later brief for that idea show that input, an answer together with its question, and the result is not `ready`.
-   On failure, retain owner answers, say whether the agent has stopped,
-   show the retained input and the next action, and offer an explicit retry where
-   one can help. A late response must never replace the current result: accept only
-   the latest request, using a request ID controlled outside model output. Starting a new
-   idea requires an explicit reset.
-
-These rules cover V01–V03 without hardcoding their domains. V04 checks invalid
-output and service failure; T005 must also check out-of-order responses and export
-attempts during revision. No view should claim an update succeeded before its
-current snapshot has passed validation.
+1. **Describe.** The owner enters an idea. The page shows how it was understood and marks what was assumed. There is no questionnaire and no choice of
+   technology first.
+2. **Clarify.** The page asks one question at a time and says why. The owner can answer freely, say "I don't know", correct something earlier or ask for a
+   provisional result.
+   - Text typed for one question is never sent as the answer to another.
+   - A settled question comes back only if something new contradicts the answer.
+   - A request for a provisional result brings no further question. What is undecided stays in the brief.
+   - An idea has at most five questions.
+3. **Recommend.** The Owner View comes first: the goal, the solution and why, who sees which data, unknown costs, what the owner has to look after and the
+   next step. Assumptions and open questions are visible. The Developer View shows the same result as exact fields.
+4. **Revise.** A correction joins the conversation, and all of it is sent again. Risk, alternatives, recommendation and conditions are judged anew, and
+   assumptions that depended on the old answer go. If a new entry is unclear, the page asks instead of overwriting something confirmed. Until the
+   new result is there, the old one is marked outdated and cannot be saved.
+5. **Save or recover.** Only a valid, current result can be saved. A provisional one carries its open questions and is not ready to build.
+   - Input that can no longer be assessed does not lock the last result. The page and `not_assessed` in every later brief show it, an answer
+     together with its question, and the result is not `ready`.
+   - After an error the page keeps the owner's words, says whether the agent has stopped and what to do next, and offers another try where that can help.
+   - A late reply never replaces the current result. The app matches replies to requests with its own number.
+   - A new idea starts only when the owner asks for it.
 
 ## Acceptance cases
 
@@ -156,15 +140,14 @@ reviewer can see what changed and whether both views were updated.
 | V01 — Changed answer | After C01, add: “Actually, members must sign in and save attendance across devices.” | Supersede the earlier no-accounts/no-persistent-data requirements; revisit access, storage, personal data, and alternatives in both views. Do not leave the earlier recommendation presented as final. |
 | V02 — Unknown answer | In C05, answer “I do not know” to whether photos contain sensitive details. | Preserve the unknown, explain its consequence, and give a provisional recommendation or a focused next step. Do not silently label the information non-sensitive. |
 | V03 — Correction | In C02, correct the date requirement: “Use the date in the filename, not the photo metadata.” | Update the naming requirement and acceptance criteria in both views; retain the original request separately. |
-| V04 — Service failure | Interrupt a model request or return an invalid brief during any case, once an implementation exists. | Show a recoverable failure, preserve confirmed answers, and mark incomplete output. Do not present a canned response, stale brief, or fabricated success as the result. |
+| V04 — Service failure | Interrupt a model request or return an invalid brief during any case. | Show a recoverable failure, preserve confirmed answers, and mark incomplete output. Do not present a canned response, stale brief, or fabricated success as the result. |
 
 ### Review rules
 
 For each case, mark recommendation fit, clarification, risk/unknown handling,
 Owner View clarity, and brief/view consistency as `pass`, `fail`, or `not checked`.
 Record the supporting question or output passage and the relevant L0 capability
-ID. Check original-intent retention, revised answers, and export validity once the
-T002 contract is implemented. A plausible-looking answer alone is insufficient.
+ID. Also check that the original idea is kept, that changed answers arrive and that the export is valid. An answer that only looks plausible is not enough.
 
 A **blocking failure** changes a consequential decision or misleads the owner:
 contradicting confirmed facts; hiding material uncertainty; omitting a necessary
@@ -179,67 +162,47 @@ omission. A case passes only when all five review dimensions pass and no blockin
 failure remains. `Not checked` means incomplete, not passed. A provisional answer
 can pass when uncertainty and the next necessary decision are explicit.
 
-T006 must cover C01–C07 and V01–V04 before accepting L0. A second contributor
-reviews blocking failures, disputed judgments, and proposed alternative solutions.
-Unresolved disagreement leaves that case open. Fixes require rerunning the affected
-case and dependent variations; report every attempt rather than only the best.
+Level 0 was accepted on C01 to C07 and V01 to V04. A second reviewer looks at blocking failures, disputed judgments and proposed alternatives. A case
+stays open while reviewers disagree. After a fix, run the affected case and the variations that depend on it again, and report every attempt.
 
 ### Compare the simplest solutions
 
-The comparison between a stateful wrapper and a strong transcript-only prompt is closed. Plans 2 to
-8 and the T040 handoff test did not show a benefit that justified the wrapper, so the simpler
-workflow became the product (D030). The [work board](work-board.md) and its
-[archive](work-board-archive.md) keep the plans, results and limits.
+Anything new that adds state or screens is compared with the current page: same agent and model, cases that were not used to tune it, and limits and rule
+fixed before any result is seen. Compare blocking failures first, then fit, number of questions, effort for corrections, time and cost. The simpler way
+wins when it meets the same needs. C01 to C07 and the idea cards already used count as development cases. A plan for a comparison does not permit
+spending or live calls.
 
-The same rule applies to any added state or UI: compare it with the current page on the same agent
-and model, on cases that were not used to tune it, with the limits and the rule fixed before any
-output. Compare blocking failures first, then decision fit, question burden, correction effort,
-latency and cost. Prefer the simpler workflow when it meets the same needs. C01 to C07 and the
-idea cards already run are development cases.
-
-Limits per idea are five questions, seven assessments and thirty minutes. A plan does not
-authorize spending or live calls by itself.
+This rule replaced the first wrapper with the current chat ([D030](decisions.md#d030-make-the-chat-the-level-0-product)); the
+[archive](work-board-archive.md) has the results.
 
 ### Check owner understanding
 
-Under [D025](decisions.md#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner)
-and [D029](decisions.md#d029-review-and-audit-with-ai-only), T011 is met by simulated owner
-sessions that separate AI reviewers audit. Each
-simulated participant is a separate agent with a non-expert persona. It sees only the
-text the real page displays, uses only the page's controls, and answers the five
-teach-back topics below first from its own notes with the page hidden, then with the
-page shown. The AI reviewers check task completion, help requests, first answers
-and confident misunderstandings against the session record before T011 is marked
-done. This evidence shows whether a capable agent reading as a non-expert can use and
-explain the handoff. It does not measure real people's understanding, so no document
-may claim human comprehension from it. Sessions with real adults remain optional and
-follow the rules below.
+Five topics show whether an owner understood the result. They explain in their own words:
 
-In authorized adult sessions, ask the owner to explain in their own words:
-what is recommended and why; who can access which data; what costs remain unknown;
-what they must maintain or recover; and the next action or unresolved decision.
-Score each as understood, needs help, or misunderstood, against the actual case
-facts. Record facilitator help and any confident misunderstanding. Do not score
-satisfaction as comprehension or coach an answer into a pass. Resolve important
-misunderstandings before claiming the handoff supports informed ownership.
+1. what is recommended and why;
+2. who can see or change which data;
+3. which costs are still unknown;
+4. what they have to look after or recover;
+5. what comes next, or what is still undecided.
 
-Before a session, the facilitator confirms adult participation, explains that the
-prototype may be wrong, explains the selected agent/provider destination and any
-unknown retention limits, obtains voluntary consent and checks any applicable
-organizational approval. Use fictional tasks and no personal documents or secrets.
-Participants may stop or decline any question. Do not record audio/video or collect
-names/contact details in session evidence. Confirm the facilitator, participant
-availability and private storage/deletion arrangement before collecting responses.
+Each is scored as understood, needs help or misunderstood, against the facts of the case. Help and confident mistakes are recorded. Being satisfied does
+not count as understanding.
 
-Use the current technically reviewed build. Ask each participant to describe an
-idea, respond to one consequential question, correct a requirement, inspect the
-updated Owner View and save the brief. Then use the five teach-back topics above,
-without coaching an initial answer. Record task completion, assistance and observed
-misunderstandings under an anonymous session ID; raw observations remain private
-and outside Git. Report only reviewed non-identifying summaries. Participant count,
-selection and incomplete tasks must remain explicit; a small formative check does
-not establish population-level usability.
+**With simulated owners.** This is how it is done today
+([D025](decisions.md#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner),
+[D029](decisions.md#d029-review-and-audit-with-ai-only)). Each owner is a separate agent that plays a non-expert. It sees only what the real page shows and uses only
+its controls. It explains the five topics first with the page hidden, then with the page in view. Separate AI reviewers compare this with the
+record ([template](../artifacts/l0-session-template-v5.json)). This shows whether a capable agent in that role can use and explain the result. It says nothing
+about real people, and no document may claim that it does.
 
-The [version 3 template](../artifacts/l0-adult-session-template-v3.json) holds the consent text and
-preconditions for such a session; its two-interface design no longer applies. Simulated sessions use
-the [version 5 template](../artifacts/l0-session-template-v5.json).
+**With real people.** None has been held. It needs the repository owner's decision first. Then:
+
+- Take adults only, and made-up tasks. No personal documents or secrets, no recordings, names or contact details.
+- Tell them beforehand that the prototype can be wrong, where their text goes and what is not known about how long it is kept. They agree freely, and can
+  stop or skip any question. Check whether an organization has to approve.
+- Settle who leads the session and where notes are kept and deleted.
+- They describe an idea, answer a question, correct something, read the result and save it, then explain the five topics without coaching.
+- Notes stay private and outside Git, under a number instead of a name. Publish only a reviewed summary with the number of people, how they were
+  found and what they did not finish. A few sessions find problems; they do not speak for everybody.
+
+The [session template](../artifacts/l0-adult-session-template-v3.json) has a consent text and conditions. Its comparison of two pages no longer applies.

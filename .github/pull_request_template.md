@@ -1,15 +1,15 @@
-## Change
+## What changes
 
-Describe the problem and the resulting behavior. Link the work-board task and any
-relevant decision. State whether this changes the agreed Level 0 scope.
+<!-- The problem, and what is different now. Link the task and any decision. -->
 
-## Validation
+## How it was checked
 
-Record the checks actually run and their results. For documents, check links,
-headings, and scope consistency. For code, include exact commands and material
-coverage limits. State what remains unverified.
+<!-- Commands and results. For documents: links, headings, agreement with the current scope. -->
 
-## Review and follow-up
+## What is still open
 
-Identify unresolved questions, required reviewer, and next action, if any. Update
-the work board with the result and evidence. For a handoff, name the affected paths.
+<!-- What was not checked, open questions, who should review, what comes next. "Nothing" is fine. -->
+
+- [ ] The task's row in the work board is up to date
+- [ ] No personal data, credentials or paths from my computer
+- [ ] The accepted levels still work, or a recorded decision changes them

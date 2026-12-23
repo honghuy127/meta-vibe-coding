@@ -1,22 +1,21 @@
 ---
 name: Task
-about: Propose a bounded contribution for a person or agent
+about: Suggest one piece of work for a person or a coding agent
 title: ""
 labels: ""
 assignees: ""
 ---
 
-## Outcome
+## What should be different afterwards
 
-Describe the need and the observable result. Reference the Level 0 acceptance
-criteria where relevant.
+<!-- The need, and what somebody would notice when it is done. -->
 
-## Scope and ownership
+## Limits
 
-Record the work-board ID, owner, and affected paths. Name dependencies and any
-decision that needs a human. Link this issue from the board; keep task status there.
+<!-- Files or areas involved, what is not part of it, and any decision the repository owner has to make first. -->
 
-## Acceptance and verification
+## How we will know it works
 
-State what would demonstrate completion and how it will be checked. Separate
-software checks from expert review or participant evidence.
+<!-- What to run or try. Say if it needs live agents or real people. -->
+
+<!-- The state of the task is kept in docs/work-board.md. Link this issue from its row. -->
