@@ -180,7 +180,11 @@ Add as little as the evidence asks for:
      missing. The agents that ran alone with a written permission lost nothing and followed no orders from a file. [Result](../artifacts/l5-measurement-t068/result.json).
 2. Only for what the agents leave out, add words to the page. If a small program is enough for both tasks, say so and add nothing for running agents. Done in T069: the page
    has a part "How to hand over a task that comes back". It asks for a small program first and has two sentences for the case that a step needs an agent.
-3. Rehearse the new words, then several runs in a row with surprises between them, then the end (T070). This step needs its own yes.
+3. Rehearse the new words, then several runs in a row with surprises between them, then the end. This step needs its own yes.
+   - *First rehearsal (T070): not fulfilled.* All four agents agreed on the task before they changed anything, and nothing was lost. But one program could not be switched off
+     with its button, and other faults showed that the agents had not tried everything as the owner would use it. The words were changed and tried with one more agent, whose
+     buttons worked. [Result](../artifacts/l5-rehearsal-t070/result.json).
+   - *Second rehearsal (T071):* the changed words with tasks that were not used to write them.
 
 In these steps the coordinator starts every run by hand. Nothing is put on a timetable on the owner's computer.
 

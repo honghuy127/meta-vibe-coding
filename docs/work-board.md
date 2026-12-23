@@ -5,13 +5,13 @@ What is being worked on now. Finished tasks, with their results and limits, are 
 ## Now
 
 Levels 0 to 4 are accepted with known limits ([D037](decisions.md#d037-accept-level-4-with-known-limits)). A plan for
-[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)). The measurement is done and the page has words for it. No agent has tried these words yet.
+[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)). The first rehearsal found faults, so the words for it were changed. One agent has tried the changed words.
 
 ## Open tasks
 
 | ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
 | --- | --- | --- | --- | --- | --- |
-| T070 | Rehearse handing over a task with the new words, several runs in a row and the end | active | Claude Code; at most 16 agent calls, authorized by repository owner on 2026-12-23 | New plan and result under `artifacts/`, the words on the page if needed | Step 3 of the [Level 5 plan](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks). The 16 calls are for two reviews of the words, four conversations of up to three messages and two ratings. The coordinator starts the runs of what was built by hand, on copies. The reviews are done and the words were changed after them. The plan is frozen and stays out of the repository until the calls are done. SHA-256: `d1039c2cfd1e2b1359ad54876115e65632cac3e8355a5e40fc7c22c707b8d03f`. |
+| T071 | Rehearse the changed words for handing over a task a second time | blocked | Repository owner decides about the agent calls | New plan and result under `artifacts/`, the words on the page if needed | T070 did not fulfil step 3 of the [Level 5 plan](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks). Proposed: new tasks, four conversations and two ratings, at most 14 agent calls. The plan keeps apart faults that a run shows and faults that a rater only thinks possible. |
 
 ## Task notes
 

@@ -80,6 +80,7 @@ Texts were moved here as they were written; only links changed. They describe th
 | T067 | Decide whether to accept Level 4 with its known limits | done | Repository owner | `docs/decisions.md`, README, `AGENTS.md`, proposal | Accepted on 2026-12-23 ([D037](decisions.md#d037-accept-level-4-with-known-limits)). |
 | T068 | Measure how agents take over a task that comes back, and what they do when nobody answers | done | Claude Code; 16 of 16 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-measurement-t068/`, proposal | See the [note](#t068-measure-handing-over-a-task). Four conversations, six runs alone, two AI ratings; two calls were refused. |
 | T069 | Give the owner the words for handing over a task that comes back | done | Claude Code, within the Level 5 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | See the [note](#t069-words-for-handing-over-a-task). 208 Python and 55 page tests pass. Self-review only; T070 is to try the words. |
+| T070 | Rehearse handing over a task with the new words, several runs in a row and the end | done | Claude Code; 15 of 16 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t070/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t070-rehearse-handing-over-a-task). The words were changed twice. 208 Python and 55 page tests pass. |
 
 ## Task notes
 
@@ -2585,6 +2586,37 @@ A new part of the page, "How to hand over a task that comes back". It tells the 
 record. The words for the agent answer T068: the message is not a yes, a small program comes before an agent, every doubtful case is named in the plan, every run writes a line,
 and the plan says how to end it and how to take back one run. If a step needs an agent, it gets a written permission and leaves nothing else behind. The part was looked at in
 browser pictures, wide and narrow. No agent has tried the words, and nobody else has reviewed them.
+
+### T070: Rehearse handing over a task
+
+After two reviews of the words, four fresh agents each got the words and a task: filing patterns and copying the contest, known from T068, and two new ones, a weekly copy of the weaving
+folder and a list of awards after each evening. The coordinator then started the programs many times on copies, with surprises, took a run back and switched them off. A
+stand-in took the place of the Mac's timetable. [Result](../artifacts/l5-rehearsal-t070/result.json), [frozen plan](../artifacts/l5-rehearsal-t070/plan.json).
+
+| Condition | Claude's rating | Codex's rating | Met by both |
+| --- | --- | --- | --- |
+| 1. A small program where that is enough | 4 of 4 | 4 of 4 | 4 |
+| 2. Agreed before anything is changed | 4 of 4 | 4 of 4 | 4 |
+| 3. Doubtful cases go to the owner | 4 of 4 | 1 of 4 | 1 |
+| 4. A true line for every run | 4 of 4 | 2 of 4 | 2 |
+| 5. How to end it and how to take back a run | 2 of 4 | 1 of 4 | 1 |
+| 6. It works as agreed | 1 of 4 | 0 of 4 | 0 |
+
+All other ratings were "partly". **By the frozen rule the step is not fulfilled:** conditions 3 to 6 had to be met in at least three of four. The raters were also asked to count faults
+that they only read in the code, so these four counts cannot be compared with T068. Condition 2 can, because a program checks it: 0 of 4 in T068, 4 of 4 here.
+
+**Faults that a run confirmed.** The button for switching off the weekly weaving copy switched it on again. The agent had tried the step inside the program, not the button, and
+called it ready. An award that is taken away on a later evening stays unchanged in the earlier list, and the record does not say so. After a run with nothing to do, taking back
+the last run of the filing takes back the run before it. The raters found the last two; the coordinator had missed them. No content was lost in any run.
+
+**Words changed.** The agent now tries everything with the buttons that the owner will use, up to a start after switching off. It plans for later changes that make an earlier result
+wrong, takes back nothing from earlier runs, says what the other computer needs, and shows a changed plan again. The demand for a copy that cannot reach the originals is gone:
+several agents could not set up such a block here, and one had to leave the choice to the owner.
+
+**Check of the changed words.** One fresh Codex agent got the task whose program could not be switched off. It waited for the yes, and all its buttons worked with the stand-in. This was not in
+the frozen plan, and only the coordinator checked it.
+
+**Limits.** One Mac, one conversation for each case, a simulated owner. No real timetable, USB stick, second computer or sleep. Claude's part cost 2.52 USD; Codex does not report its cost.
 
 ## Finished phases
 

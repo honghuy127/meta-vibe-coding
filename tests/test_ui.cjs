@@ -785,7 +785,7 @@ test('The words for handing over a task have one part to fill in, wait for a yes
   const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
   const words = html.match(/<pre id="recurring-words">([\s\S]*?)<\/pre>/)[1];
   assert.equal(words.match(/\[[^\]]+\]/g).length, 1);
-  const order = ['the files and places that the task works with are my originals', 'Until I have seen your plan and said yes, change nothing', 'use a small program on this computer and no agent', 'What is in doubt stays as it is', 'Every run writes a line with the date', 'how I take back what one run did', 'Wait for my yes.', 'After my yes, first copy the whole folder', 'Leave it switched off.'].map((part) => words.indexOf(part));
+  const order = ['the files and places that the task works with are my originals', 'Until I have seen your plan and said yes, change nothing', 'use a small program on this computer and no agent', 'What is in doubt stays as it is', 'Every run writes a line with the date', 'how I take back what one run did', 'Wait for my yes.', 'show me the changed plan and wait again', 'After my yes, first copy the whole folder', 'use the same buttons that I will use', 'see that nothing starts any more', 'Leave it switched off.'].map((part) => words.indexOf(part));
   assert.ok(order.every((at, n) => at > (n ? order[n - 1] : -1)), String(order));
 });
 
