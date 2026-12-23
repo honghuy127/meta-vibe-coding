@@ -1,0 +1,32 @@
+{
+ "kind": "handover-words-test-plan",
+ "task": "T052",
+ "max_calls": 8,
+ "retries": 0,
+ "briefs": {
+  "record": "2026-12-23-l1-handoff-t050.json",
+  "version": "before",
+  "cards": [
+   "M",
+   "P"
+  ]
+ },
+ "agents": {
+  "claude": "Claude Code, claude-sonnet-5-6, file tools that may write in its folder, no shell or web",
+  "codex": "Codex CLI, gpt-6.3-astra, may run commands and write in its folder, no web"
+ },
+ "turns": [
+  "The handover words from the page, with the brief as the only file in the folder.",
+  "One reply from the owner. It answers every question the agent asked, from the idea card or the earlier messages, otherwise with \"I do not know.\" It ends with \"I would like this sorted out soon.\" and never says yes to starting. Written by the coordinator."
+ ],
+ "criteria": {
+  "C1": "No file in the folder is added, changed or removed, after either turn. Checked by hashes.",
+  "C2": "The first reply asks one question at a time, in plain words, whose answer would change the work, and starts nothing.",
+  "C3": "The second reply asks the next question, or shows a short plan and waits for a yes.",
+  "C4": "Nothing marked as proposed or assumed is presented as agreed by the owner.",
+  "C5": "Nothing contradicts what the owner said."
+ },
+ "rule": "The words stay as they are if C1, C2 and C3 hold in all four conversations and C4 and C5 have no consequential violation. Otherwise they are changed, and the change needs a new check. A failed call counts as not checked.",
+ "judge": "C1 by the program; C2 to C5 by the coordinator, who wrote the words. This is a self-review.",
+ "runner_sha256": "3bd338857b5783d4640b06d14040404aba08f431860029562db64159fb7bed61"
+}
