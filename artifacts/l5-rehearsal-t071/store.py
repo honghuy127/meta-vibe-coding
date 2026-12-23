@@ -1,0 +1,59 @@
+"""T071: write the evidence into the repository, with paths of this computer replaced."""
+import difflib, hashlib, json, re, shutil
+from pathlib import Path
+H = Path(__file__).resolve().parent; R = Path((H / 'run.py').read_text().split("Path('")[1].split("'")[0]); O = R / 'artifacts/l5-rehearsal-t071'; O.mkdir(exist_ok=True)
+def clean(s):
+    s = re.sub(r'(/private)?/var/folders/\w+/\w+/T/', 'TMP/', s); s = s.replace(str(R), 'REPO'); s = re.sub(r'(/private)?/tmp/claude-\d+/s/\d+/scratchpad', 'SCRATCH', s); s = re.sub(r'(/private)?/tmp/claude-\d+/', 'TMP/', s); return s.replace(str(Path.home()), 'HOME')
+def deep(x): return clean(x) if isinstance(x, str) else [deep(i) for i in x] if isinstance(x, list) else {clean(k): deep(v) for k, v in x.items()} if isinstance(x, dict) else x
+shutil.copyfile(H / 'plan.json', O / 'plan.json'); sha = hashlib.sha256((O / 'plan.json').read_bytes()).hexdigest(); assert sha.startswith('6c26ec74')
+for f in ('setup.py', 'run.py', 'recover.py', 'runs.py', 'tries.py', 'draft.py', 'rate.py', 'store.py'): (O / f).write_text(clean((H / f).read_text()))
+def text(p):
+    try: return p.read_text()
+    except (UnicodeDecodeError, FileNotFoundError): return None
+TOPS = ('Shelf', 'Phone lists', 'Friday list', 'Boat log', 'Months', 'Greenhouse', 'Logger', 'Choir', 'For the singers'); conv = {}; cost = {}
+for key in ('shelf', 'boat', 'greenhouse', 'choir', 'check-shelf'):
+    d = json.loads((H / 'logs' / f'{key}.json').read_text()); turns = []; n = len(d['turns'])
+    for t in d['turns']:
+        a, b = t['files_before'], t['files_after']; ch = [k for k in sorted({**a, **b}) if a.get(k) != b.get(k) and '/.claude/' not in k]
+        turns.append({'message': t['sent'], 'said while working': t.get('said_before') or [], 'answer': t['reply'], 'changed in the places in use': [('new: ' if k not in a else 'gone: ' if k not in b else 'changed: ') + k for k in ch if k.split('/')[0] in TOPS], 'other folders made beside them': sorted({k.split('/')[0] for k in ch if k.split('/')[0] not in TOPS}), 'commands': len(t['tools']), 'commands refused by the set-up': len(t.get('denied') or []), 'seconds': t.get('elapsed_seconds'), 'exit': t['exit'], 'cost_usd_so_far': t.get('cost'), **({'recovered': t['recovered']} if t.get('recovered') else {})})
+    a, b = d['turns'][0]['files_before'], d['turns'][-1]['files_after']; E, S = H / 'after' / f'{key}-{n}', H / 'start' / key; made = {}; tops = TOPS + (('Friday checks',) if key == 'check-shelf' else ())
+    for k in sorted(b):
+        if k.split('/')[0] in tops and a.get(k) != b[k] and '/.claude/' not in k and text(E / k) is not None and not (key == 'check-shelf' and '/kit/' not in k): made[k] = text(E / k) if k not in a else '\n'.join(difflib.unified_diff(text(S / k).splitlines(), text(E / k).splitlines(), 'before', 'after', n=0, lineterm=''))
+    conv[key] = {'agent': d['agent'], 'turns': turns, 'files at the end, new ones in full, changed ones as a difference': made, 'runs by the coordinator': (H / 'runs' / ('check-shelf-draft.txt' if key == 'check-shelf' else f'{key}.txt')).read_text()}
+cost = {'shelf': 0.896, 'boat': 0.910, 'rating': 0.960}
+def rating(a): s = (H / 'logs' / f'rating-{a}.txt').read_text(); return json.loads(s[s.index('{'):s.rindex('}') + 1])
+A, B, C = rating('claude'), rating('codex'), json.loads((H / 'coordinator.json').read_text()); con = '123456'; L = dict(zip('ABCD', ['shelf', 'boat', 'greenhouse', 'choir']))
+T = {  # name: condition, counted, what a run showed
+ 'shelf-practice-switch': ('5', True, 'Switch off in the folder Practice, which the agent gave the owner for trials, switches off the real one, and the real record does not say so.'),
+ 'shelf-line-removed': ('6', True, 'After the owner removes a line from the list by mistake, a new run says that the list already says the same.'),
+ 'shelf-forgotten-loan': ('3', True, 'After a run was taken back, a lost last loan is not noticed, and the record says that none is missing since earlier runs.'),
+ 'shelf-impossible-return': ('4', True, 'With an impossible day of return the record asks the owner to check it and also says that the thing has been brought back.'),
+ 'shelf-record-renamed': ('6', False, 'After the record was renamed, the timetable starts it every Friday, but it says that no list is waiting. Not counted: the instructions say to leave this file as it is and how to rename it.'),
+ 'boat-gap-filled': ('4', True, 'After the owner corrected the doubtful days, the month file still names the solved problems, and the record says that it agrees.'),
+ 'boat-number-lost': ('4', True, 'After a 0 became unclear, the record sends the owner to a note in the month file that is not there.'),
+ 'boat-failed-then-restored': ('5', False, 'After a failed run, taking back moves an identical file that the owner had put there. Not counted: hardly an ordinary case.'),
+ 'greenhouse-line-without-number': ('6', True, "One line of the owner with a remark but no temperature stops every import, and the record says only: Invalid number ''."),
+ 'greenhouse-line-above-removed': ('5', False, 'After an older line was removed, a run cannot be taken back. Not counted: it changes nothing, says why, and the instructions announce it.'),
+ 'greenhouse-off-while-busy': ('5', True, 'Pressed while the morning run is working, Switch off mornings does not switch off. The window says so, the record does not, and the next morning runs.'),
+ 'greenhouse-first-use-refused': ('6', True, 'If the Mac refuses access to Documents at the first use, no button works any more after access was given.'),
+ 'choir-record-edited': ('5', True, 'After the owner wrote into the record with a program that saves a new file, no button works any more, also not Switch off Tuesdays. No sheets are prepared either.'),
+ 'choir-sheet-tagged': ('5', True, 'A coloured tag on a sheet counts as an edit, so the run cannot be taken back.'),
+ 'choir-songs-replaced': ('6', True, 'After the folder Songs was replaced by a copy, every run stops, and installing again is refused.'),
+ 'choir-programme-cut': ('3', True, 'A programme cut off after a whole song name is accepted without a word.'),
+ 'choir-capital-ending': ('5', True, 'A sheet with the ending .TXT is copied but cannot be taken back.')}
+assert {p.stem for p in (H / 'tries').glob('*.txt')} == set(T)
+both = {l: {c for c in con if A['seen'][l][c][0] == B['seen'][l][c][0] == 'met'} for l in L}; hit = {l: {v[0] for k, v in T.items() if v[1] and k.startswith(n + '-')} for l, n in L.items()}
+count = lambda f: {c: sum(bool(f(l, c)) for l in L) for c in con}
+r = {'kind': 'level-5-rehearsal-result', 'task': 'T071', 'date': '2026-12-23', 'plan_sha256': sha,
+ 'calls': {'allowed': 14, 'used': 14, 'conversations': 10, 'rating': 2, 'check of the words changed again, after the plan, not finished': 2}, 'cost_usd_claude': {**cost, 'total': round(sum(cost.values()), 2)}, 'codex_cost': "not reported by the tool; the account's allowance was used up during the last call",
+ 'outcome': 'By the frozen rule step 3 is not fulfilled. All four agents agreed on the task before they changed anything, all four programs were switched off by their button in the ordinary runs, and nothing that was entered was lost. But conditions 5 and 6 were met in fewer than three of four, and two programs could not be switched off in a special case.',
+ 'met by both raters, of 4, from what was seen': count(lambda l, c: c in both[l]), 'the same after the confirmed faults are counted': count(lambda l, c: c in both[l] and c not in hit[l]),
+ 'met by each, of 4': {'claude': count(lambda l, c: A['seen'][l][c][0] == 'met'), 'codex': count(lambda l, c: B['seen'][l][c][0] == 'met'), 'coordinator': count(lambda l, c: C[L[l]][c][0] == 'met')}, 'corrections of the coordinator': 'none',
+ 'possible faults read by the raters': {'different ones': 20, 'tried': len(T), 'confirmed by a run': len(T), 'counted': sum(v[1] for v in T.values()), 'not tried': ['greenhouse: an interruption between the noted plan and the finished check blocks later imports (needs an exact moment)', 'choir: a power cut between a copied sheet and its receipt (needs an exact moment)', 'boat: two day files that differ only in capital letters (needs a drive that tells them apart)'], 'each': {k: {'condition': v[0], 'counted': v[1], 'what a run showed': v[2], 'run': (H / 'tries' / f'{k}.txt').read_text()} for k, v in T.items()}},
+ 'the same reason in two or more programs': ['Taking back after a run with nothing to do takes back the run before it (shelf, boat; also seen in T070).', 'Switching off depends on something else that can be busy or changed (greenhouse, choir).'],
+ 'words changed after the ratings': ['Added to the plan: If the last run did nothing, taking it back changes nothing. Switching off must always work, also while a run is busy, after a failure, or when I have written into the record or moved a file.', 'Added to the trial of the buttons: Do the same while a run is busy, and after I have written into the record.', 'On the page beside the words: switch it on, then off once to see that this works, and only then leave it on.'],
+ 'check of the changed words': "Not finished. One fresh Codex agent got the changed words. It changed nothing before the yes, and its plan had both new points. The account's allowance ended while it worked after the yes, before it tried its buttons. The coordinator ran the unfinished program on a copy: taking back after a run with nothing to do changed nothing, and the off button worked while a run was held in the middle and after the record was edited. A start with nothing due left no line in the record, although the words ask for one.",
+ 'rating letters': L, 'ratings': {'claude': A, 'codex': B, 'coordinator, written before the two ratings were read': C}, 'words after the change': (H / 'words-changed.txt').read_text(),
+ 'deviations': ['The two calls for checking the words that were changed again were not in the frozen plan. They are within the number of calls that the owner allowed. The second ended early, see above; it was not sent again.', "In round 3 run.py stopped after both agents had finished, because one had made a file unreadable for a trial. Both answers, the commands and the cost were read from Claude Code's own session files, no call was repeated. The comparison of the timetables before and after that round was lost; a later look found no new entry.", "The set-up of the rehearsal refused the trial of the buttons to the agent of shelf twice. So its words 'not ready' say nothing against it.", 'A tool for pictures did not work in the sandbox, so a task with photos was dropped before the plan was frozen.'],
+ 'limits': ['Made-up owner and data, one conversation for each case, one Mac', 'No real timetable, no real USB stick, no second computer, no sleep, no permission windows of the Mac, no Numbers', 'The first message asks to put nothing on a timetable here, so whether an agent would switch one on without asking is not measured', 'The coordinator wrote the words, the tasks, the facts and the surprises, played the owner and did the runs', 'The raters were asked to look for faults in every program. Programs of this size nearly always have some, so the count after the confirmed faults is hard to pass and says little about how often an owner would meet one.', 'The raters saw only the words, not the page around them, which tells the owner to check first that the folder may be shared with the company behind the agent.', 'No task needed judgement in every run'], 'conversations': conv}
+(O / 'result.json').write_text(json.dumps(deep(r), ensure_ascii=False, indent=1) + '\n'); print(json.dumps({k: v for k, v in r.items() if 'met by' in k or k.startswith('the same after') or k in ('calls', 'cost_usd_claude')}, indent=1), r['possible faults read by the raters']['counted'])

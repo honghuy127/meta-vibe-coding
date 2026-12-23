@@ -30,7 +30,7 @@ This is a prototype. The project grows in levels, and the repository owner accep
 | 2 | Checking and correcting what was built | Accepted ([D034](docs/decisions.md#d034-accept-level-2-with-known-limits)) |
 | 3 | Bringing the tool to its users | Accepted ([D035](docs/decisions.md#d035-accept-level-3-with-known-limits)) |
 | 4 | Looking after the tool over time | Accepted ([D037](docs/decisions.md#d037-accept-level-4-with-known-limits)) |
-| 5 | Handing over a few tasks that come back | Words are on the page; the first rehearsal found faults, so they were changed ([D038](docs/decisions.md#d038-approve-the-scope-of-level-5)) |
+| 5 | Handing over a few tasks that come back | Words are on the page; two rehearsals found faults, and the last change is not fully tried ([D038](docs/decisions.md#d038-approve-the-scope-of-level-5)) |
 
 **Know the limits.** Almost all evidence comes from AI agents playing the owner and reviewing the results. No study with real
 people has been done, so nobody knows yet how well non-programmers manage alone. Do not use it for tools that hold other people's

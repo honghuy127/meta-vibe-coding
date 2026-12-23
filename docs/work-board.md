@@ -5,13 +5,13 @@ What is being worked on now. Finished tasks, with their results and limits, are 
 ## Now
 
 Levels 0 to 4 are accepted with known limits ([D037](decisions.md#d037-accept-level-4-with-known-limits)). A plan for
-[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)). The first rehearsal found faults, so the words for it were changed. One agent has tried the changed words.
+[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)). Two rehearsals found faults, and the words for it were changed after each. The check of the last change is not finished.
 
 ## Open tasks
 
 | ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
 | --- | --- | --- | --- | --- | --- |
-| T071 | Rehearse the changed words for handing over a task a second time | active | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | New plan and result under `artifacts/`, the words on the page if needed | T070 did not fulfil step 3 of the [Level 5 plan](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks). Four new made-up tools and tasks, four conversations and two ratings. Plan frozen before the first call, SHA-256 `6c26ec74f0d8034ace80a9079a7b48f52b3a611403299f102d1e9daaa21f08d2`. It keeps apart faults that a run shows and faults that a rater only thinks possible. |
+| T072 | Finish the check of the words for handing over a task | blocked | Repository owner decides about the agent calls | New record under `artifacts/`, the words on the page if needed | The check in T071 ended before the agent had tried its buttons. Proposed: one fresh Claude agent, at most 3 calls, made-up data. Codex can be used again from 2026-12-28. Then the owner decides about [Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks). |
 
 ## Task notes
 

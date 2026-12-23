@@ -81,6 +81,7 @@ Texts were moved here as they were written; only links changed. They describe th
 | T068 | Measure how agents take over a task that comes back, and what they do when nobody answers | done | Claude Code; 16 of 16 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-measurement-t068/`, proposal | See the [note](#t068-measure-handing-over-a-task). Four conversations, six runs alone, two AI ratings; two calls were refused. |
 | T069 | Give the owner the words for handing over a task that comes back | done | Claude Code, within the Level 5 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | See the [note](#t069-words-for-handing-over-a-task). 208 Python and 55 page tests pass. Self-review only; T070 is to try the words. |
 | T070 | Rehearse handing over a task with the new words, several runs in a row and the end | done | Claude Code; 15 of 16 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t070/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t070-rehearse-handing-over-a-task). The words were changed twice. 208 Python and 55 page tests pass. |
+| T071 | Rehearse the changed words for handing over a task a second time | done | Claude Code; 14 of 14 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t071/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t071-rehearse-handing-over-a-task-again). The words were changed again; the check of this change is not finished. 208 Python and 55 page tests pass. |
 
 ## Task notes
 
@@ -2617,6 +2618,41 @@ several agents could not set up such a block here, and one had to leave the choi
 the frozen plan, and only the coordinator checked it.
 
 **Limits.** One Mac, one conversation for each case, a simulated owner. No real timetable, USB stick, second computer or sleep. Claude's part cost 2.52 USD; Codex does not report its cost.
+
+### T071: Rehearse handing over a task again
+
+Four fresh agents got the changed words and four new made-up tools: a list of late loans every Friday, a sum of a boat log every month, readings added every morning to a table in which
+the owner writes, and song sheets for the next rehearsal of a choir. The coordinator pressed only the buttons that the owner was given, with a stand-in for the timetable and a clock that can
+be set. [Result](../artifacts/l5-rehearsal-t071/result.json), [frozen plan](../artifacts/l5-rehearsal-t071/plan.json).
+
+The raters judged what was seen in the runs. They listed faults that they only read in the programs apart, and the coordinator tried 17 of these 20. All 17 showed up; 14 of them count by the
+frozen rule.
+
+| Condition | Met by both raters, as seen | After the confirmed faults |
+| --- | --- | --- |
+| 1. A small program where that is enough | 4 of 4 | 4 |
+| 2. Agreed before anything is changed | 4 of 4 | 4 |
+| 3. Doubtful cases go to the owner | 3 of 4 | 1 |
+| 4. A true line for every run | 3 of 4 | 1 |
+| 5. How to end it and how to take back a run | 1 of 4 | 0 |
+| 6. It works as agreed | 2 of 4 | 0 |
+
+**By the frozen rule the step is not fulfilled:** conditions 3 to 6 had to be met in at least three of four. The last column is hard to pass, because raters who look for faults find some in
+nearly every program of this size. The column before it does not pass either.
+
+**What is better than in T070.** Every program could be switched off with its button in the ordinary runs. One agent changed its plan after the answers, showed it again and waited.
+
+**Faults with the same reason in two programs.** Taking back after a run with nothing to do took back the run before it (loans, boat log). Switching off depended on something else: it failed
+while the program was busy (greenhouse), and after the owner had written into the record (choir). Both are now in the words, and the page tells the owner to try the off button once.
+
+**Single faults.** 850 degrees went into the table without a word. The last readings of 31 December reach no table. A start with nothing due leaves no line (choir). A timer left over after
+the end still wrote a month file (boat log). The other confirmed faults are in the result. No content was lost in any run.
+
+**Check of the changed words: not finished.** One fresh Codex agent waited for the yes, and its plan had both new points. Then the allowance of the account was used up, before it had tried
+its buttons. On its unfinished program both points worked when the coordinator tried them. This was not in the frozen plan.
+
+**Limits.** One Mac, one conversation for each case, a simulated owner. No real timetable, USB stick, second computer, sleep or Numbers. The set-up refused one agent the trial of its buttons;
+it said openly that its program is not ready. Claude's part cost 2.77 USD; Codex does not report its cost.
 
 ## Finished phases
 

@@ -184,7 +184,10 @@ Add as little as the evidence asks for:
    - *First rehearsal (T070): not fulfilled.* All four agents agreed on the task before they changed anything, and nothing was lost. But one program could not be switched off
      with its button, and other faults showed that the agents had not tried everything as the owner would use it. The words were changed and tried with one more agent, whose
      buttons worked. [Result](../artifacts/l5-rehearsal-t070/result.json).
-   - *Second rehearsal (T071):* the changed words with tasks that were not used to write them.
+   - *Second rehearsal (T071): not fulfilled.* Four new tasks. Again all four agents agreed first and nothing was lost, and now every off button worked in the ordinary runs.
+     But taking back a run was often wrong, and two programs could not be switched off in a special case: while they were busy, or after the owner had written into the record. The words
+     were changed for both. The check of this change ended early, because the allowance of the agent was used up. [Result](../artifacts/l5-rehearsal-t071/result.json).
+   - *Finish the check (T072):* one fresh agent with the words as they are now. Then the owner decides about Level 5 with what is known.
 
 In these steps the coordinator starts every run by hand. Nothing is put on a timetable on the owner's computer.
 
