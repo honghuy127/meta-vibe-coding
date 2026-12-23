@@ -2,7 +2,7 @@
 // input, keeps the session in this browser and builds the brief from the current result.
 const $ = (id) => document.getElementById(id);
 const BUILD = '__BUILD__';  // Filled in by the server, so that a page from before an update is told to reload.
-const STORE = 'meta-vibe-coding.chat.v3';  // A new name whenever the saved fields change.
+const STORE = 'meta-vibe-coding.chat.v3';  // A new name whenever an older copy could not be read any more.
 const EARLIER = 'meta-vibe-coding.chat.v2';
 // Ideas saved by still earlier versions, which this page can no longer show or delete with “New idea”.
 const OLD_STORES = ['meta-vibe-coding.session.v1', 'meta-vibe-coding.chat.v1'];
@@ -17,7 +17,9 @@ let ideaLimit = 7;
 let serverCallsLeft = null;
 let unsent = null;
 let failure = null;
-let leftOut = [];  // What the owner sent and no result will ever cover. Only a new idea clears it.
+// What the owner sent and no result covers: {text, asked: the question it answered, at: its place in the conversation}.
+// Only sending it again in the same place, or a new idea, clears it.
+let leftOut = [];
 let lastProvisional = false;
 let shownQuestion = null;
 let storedRevision = null;  // Marks the copy this page last put in, or read from, the browser's storage.
@@ -60,7 +62,8 @@ function save() {
       conflict(copy);
     } else {
       const revision = crypto.randomUUID();
-      localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, leftOut, lastProvisional, revision}));
+      localStorage.setItem(STORE, JSON.stringify({session, previous, unsent, failure, leftOut, lastProvisional, shownQuestion,
+        typed: {answer: $('answer').value, correction: $('correction').value}, revision}));
       storedRevision = revision;
       unsaved('');
     }
@@ -92,7 +95,9 @@ function restore() {
     const raw = localStorage.getItem(STORE);
     const saved = JSON.parse(raw);
     if (!saved?.session) return;
-    ({session, previous = null, unsent = null, failure = null, leftOut = [], lastProvisional = false} = saved);
+    ({session, previous = null, unsent = null, failure = null, leftOut = [], lastProvisional = false, shownQuestion = null} = saved);
+    leftOut = leftOut.map((entry) => (typeof entry === 'string' ? {text: entry, asked: null, at: 0} : entry));  // As saved before 2026-12-23.
+    for (const id of ['answer', 'correction']) $(id).value = saved.typed?.[id] ?? '';
     storedRevision = revisionOf(raw);
     if (unsent && !failure) failure = {message: 'The page was reloaded before a result arrived.',
       next_action: LOST, retry: true};
@@ -161,6 +166,8 @@ function showExportHint() {
 const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
 const answeredTo = () => session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
 const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
+// An answer such as “No” means nothing without its question.
+const withQuestion = ({text, asked}) => (asked ? `${text} (answer to: ${asked.text})` : text);
 const LOST = 'The agent may still be running. Press Retry to send your input again.';
 const END_IT = 'An agent process may still be running. Whoever runs this app should end the one named in its log.';
 const NO_CALLS = 'No agent call is left. Whoever runs this app must restart it; then reload this page and press Retry.';
@@ -179,7 +186,8 @@ function showFailure() {
   const lines = [];
   if (kept.length) lines.push(!unsent && ideaOver() ? `${yours} ${was} not used. Copy ${them} if you need ${them}: ${quoted(kept)}`
     : `${yours} ${is} kept and will be used on the next attempt: ${quoted(kept)}`);
-  if (leftOut.length) lines.push(`This input was not used.${session.result ? ' This result covers it only if you sent it again in another form.' : ''} Copy it if you need it: ${quoted(leftOut)}`);
+  if (leftOut.length) lines.push(`This input was not used.${session.result ? ' This result covers it only if you sent it again in another form.' : ''} Copy it if you need it: ${quoted(leftOut.map(withQuestion))}`);
+  if ($('correction').value.trim()) lines.push('What is in the box “Change or correct anything” has not been sent yet.');
   $('submitted').textContent = lines.join(' ');
   $('submitted').hidden = !lines.length;
   if (!failure) return;
@@ -225,7 +233,7 @@ function render() {
     if (current && view.disposition !== 'needs_answer') {
       // The brief is the current structured reply and the owner's own messages, nothing else.
       brief = {schema: 'chat-brief-2', raw_intent: session.conversation[0].text, owner_messages: ownerMessages(),
-        ...(partial ? {not_assessed: {texts: leftOut, meaning: 'The owner sent this too, but this result does not take it into account. It counts below only if the owner said it again in owner_messages.'}} : {}),
+        ...(partial ? {not_assessed: {texts: leftOut.map(withQuestion), meaning: 'The owner sent this too, but this result does not take it into account. It counts below only if the owner said it again in owner_messages.'}} : {}),
         owner_view: result.owner_view, developer_view: view};
       $('brief').textContent = JSON.stringify(brief, null, 2);
     } else $('brief').textContent = current ? JSON.stringify(view, null, 2) : 'Outdated result. Export is disabled until the current input is assessed.';
@@ -235,6 +243,7 @@ function render() {
 }
 function canSend() {
   if (pending) return false;
+  save();  // What was typed must survive the reload that a refusal below may ask for.
   if (ideaOver() && !unsent) {
     // Refused here, the text stays in its box and does not push out input that was refused before.
     status('Nothing was sent: this idea has reached its limit. Start a new idea to continue.', 'stopped');
@@ -250,13 +259,13 @@ function canSend() {
   status(`Your last input has not been used yet. ${serverCallsLeft === 0 ? NO_CALLS : 'Press Retry to send it, or start a new idea.'}`, 'stopped');
   return false;
 }
-async function send(answer = null, provisional = false, resend = false) {
+async function send(answer = null, provisional = false, resend = false, asked = null) {
   if (!session || pending || (!resend && !canSend())) return;
   const requestId = crypto.randomUUID();
   currentRequest = requestId;
   lastProvisional = provisional;
   if (session.result) previous = session.result;
-  unsent = {answer, provisional};
+  unsent = {answer, provisional, asked};
   failure = null;
   save();
   brief = null;
@@ -275,9 +284,11 @@ async function send(answer = null, provisional = false, resend = false) {
     unsent = null;
     failure = result.error;
     if (result.server_calls_left !== undefined) serverCallsLeft = result.server_calls_left;
-    // Refused words that are sent again and taken into the conversation are no longer left out.
-    if (answer !== null && failure?.code !== 'too_long') leftOut = leftOut.filter((text) => text !== answer);
-    dropUnusable(failure?.code === 'too_long' ? answer : null);
+    const entry = {text: answer, asked, at: session.conversation.length - 0.5};
+    // Refused words that are sent again and taken into the conversation are no longer left out. The same
+    // words can mean something else as the answer to another question.
+    if (answer !== null && failure?.code !== 'too_long') leftOut = leftOut.filter((old) => old.text !== answer || JSON.stringify(old.asked) !== JSON.stringify(asked));
+    dropUnusable(failure?.code === 'too_long' ? entry : null);
     setPending(false);
     if (!failure) status('Finished. Check the interpretation and any open decisions.', 'done');
     showFailure();
@@ -287,7 +298,7 @@ async function send(answer = null, provisional = false, resend = false) {
     failure = error.failure || {message: error.message, next_action: LOST, retry: true};
     if (failure.code === 'old_page' && answer === null) {  // Nothing was typed, so nothing has to be sent again.
       failure = {...failure, next_action: 'Then press Retry.', retry: true}; unsent = null;
-    } else if (failure.retry === false) { unsent = null; dropUnusable(answer); }
+    } else if (failure.retry === false) { unsent = null; dropUnusable(answer === null ? null : {text: answer, asked, at: session.conversation.length - 0.5}); }
     setPending(false);
     showFailure();
   }
@@ -299,11 +310,14 @@ function dropUnusable(refused = null) {
   // waiting there can never be used either, and holding on to it would lock the last brief.
   const over = failure?.code === 'limit' && !session.result && previous;
   if (!over) { if (refused) leftOut = [...leftOut, refused]; return; }
-  leftOut = [...leftOut, ...session.conversation.slice(answeredTo()).map((turn) => turn.text), ...(refused ? [refused] : [])];
+  const from = answeredTo();
+  const waiting = session.conversation.slice(from).map((turn, index) => ({text: turn.text, asked: null, at: from + index}));
+  // In the order in which the owner sent them, because the latest words count.
+  leftOut = [...leftOut, ...waiting, ...(refused ? [refused] : [])].sort((a, b) => a.at - b.at);
   session = {...session, conversation: session.conversation.slice(0, answeredTo()), result: previous};
 }
 function retry() {
-  if (unsent) return send(unsent.answer, unsent.provisional, true);
+  if (unsent) return send(unsent.answer, unsent.provisional, true, unsent.asked ?? null);
   // A server-reported failure already holds the owner's message; ask again without repeating it.
   return send(null, lastProvisional);
 }
@@ -334,9 +348,9 @@ $('reply-form').addEventListener('submit', async (event) => {
   const value = $('answer').value.trim();
   if (!value || !session?.result?.question || !canSend()) return;
   $('answer').value = '';
-  await send(value);
+  await send(value, false, false, session.result.question);
 });
-$('unknown').addEventListener('click', () => { if (session?.result?.question) send('I do not know.'); });
+$('unknown').addEventListener('click', () => { if (session?.result?.question) send('I do not know.', false, false, session.result.question); });
 $('provisional').addEventListener('click', () => send(null, true));
 $('retry').addEventListener('click', () => retry());
 $('correction-form').addEventListener('submit', async (event) => {

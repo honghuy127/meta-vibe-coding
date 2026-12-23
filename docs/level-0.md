@@ -110,7 +110,7 @@ shows the same content before download. Briefs from the wrapper used `schema_ver
 5. **Hand off or recover.** Enable JSON download only for a valid current result.
    A provisional export must carry its unresolved questions; it is not ready to
    implement. Input that can no longer be assessed does not lock the last result. The page and
-   `not_assessed` in every later brief for that idea show that input, and the result is not `ready`.
+   `not_assessed` in every later brief for that idea show that input, an answer together with its question, and the result is not `ready`.
    On failure, retain owner answers, say whether the agent has stopped,
    show the retained input and the next action, and offer an explicit retry where
    one can help. A late response must never replace the current result: accept only

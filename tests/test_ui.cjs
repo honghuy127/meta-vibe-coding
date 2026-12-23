@@ -754,8 +754,8 @@ test('The words for a coding agent name only parts that a brief can have', async
   ui.replies.push(tooLong);
   await ui.correct('A long entry.');
   const brief = JSON.parse(ui.el('brief').textContent);
-  assert.deepEqual(named, ['owner_messages', 'confirmed', 'not_assessed']);
-  for (const part of named) assert.ok(part in brief || part in brief.developer_view, part);
+  assert.deepEqual(named, ['text', 'owner_messages', 'question_shown', 'confirmed', 'not_assessed']);
+  for (const part of named) assert.ok(part in brief || part in brief.developer_view || part in brief.owner_messages[0], part);
 });
 
 test('The words for building and for checking use the same file', async () => {
@@ -763,4 +763,84 @@ test('The words for building and for checking use the same file', async () => {
   const words = (id) => html.match(new RegExp(`<pre id="${id}">([\\s\\S]*?)</pre>`))[1];
   assert.match(words('handover-words'), /write the file agreed\.md/);
   assert.match(words('checking-words'), /^I am not a programmer\..*The file agreed\.md says what we agreed\./);
+});
+
+const refusedByUpdate = () => response({code: 'old_page', error: 'M.',
+  failure: {code: 'old_page', message: 'The app was updated.', next_action: 'Then send it again.', retry: false, stopped: true, ran: false}}, false);
+
+test('A refused answer is not cleared by the same word as the answer to another question', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result('May we publish names?')), refusedByUpdate);
+  await ui.start('Fictional idea');
+  await ui.answer('No');
+  const later = await page(ui.storage);
+  later.replies.push((body) => answered(body, result('Email reports?')), failed, (body) => answered(body, result(null, 'ready')));
+  await later.correct('Send a monthly report.');
+  await later.answer('No');
+  await later.el('retry').fire('click');
+  assert.equal(later.el('disposition').textContent, 'provisional · without all of your input');
+  assert.deepEqual(JSON.parse(later.el('brief').textContent).not_assessed.texts, ['No (answer to: May we publish names?)']);
+});
+
+test('A refused answer that is given again to the same question counts', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result()), refusedByUpdate);
+  await ui.start('Fictional idea');
+  await ui.answer('No');
+  const later = await page(ui.storage);
+  later.replies.push((body) => answered(body, result(null, 'ready')));
+  await later.answer('No');
+  assert.equal(later.el('disposition').textContent, 'ready');
+});
+
+test('What was typed but refused is still in its box after the reload the page asks for', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result()), (body) => ({...failed(body), session: body.session, server_calls_left: 0}));
+  await ui.start('Fictional idea');
+  ui.replies[0] = () => { throw new Error('Fictional lost response.'); };
+  await ui.correct('Include volunteers.');
+  await ui.correct('Staff only.');
+  assert.equal(ui.calls.filter((call) => call.path === '/api/chat').length, 2);
+  const later = await page(ui.storage);
+  assert.equal(later.el('correction').value, 'Staff only.');
+  assert.match(later.el('submitted').textContent, /has not been sent yet/);
+  later.replies.push((body) => answered(body, result(null, 'ready')));
+  await later.el('retry').fire('click');
+  assert.equal(later.el('correction').value, 'Staff only.');
+  assert.equal(later.el('submitted').hidden, false, 'The brief does not contain it, and the page says so');
+  later.replies.push((body) => answered(body, result(null, 'ready')));
+  await later.correct('Staff only.');
+  assert.equal(later.el('submitted').hidden, true);
+  assert.equal((await page(ui.storage)).el('correction').value, '');
+});
+
+test('A draft answer survives a reload while its question is still open', async () => {
+  const ui = await page(new Map(), {server_calls_left: 1});
+  ui.replies.push((body) => ({...answered(body, result()), server_calls_left: 0}));
+  await ui.start('Fictional idea');
+  await ui.answer('On my laptop.');
+  const later = await page(ui.storage, {server_calls_left: 3});
+  assert.equal(later.el('answer').value, 'On my laptop.');
+  assert.equal(later.el('draft').textContent, '', 'It is not reported as a draft for another question');
+});
+
+test('Input that no result will use is listed in the order in which it was sent', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)), failed, refusedByUpdate);
+  await ui.start('Fictional idea');
+  await ui.correct('Permit volunteers.');
+  await ui.correct('Staff only.');
+  const later = await page(ui.storage);
+  later.replies.push(() => response({code: 'limit', error: 'Time limit.', failure: {code: 'limit', message: 'Time limit.', next_action: 'Start a new idea.', retry: false}}, false));
+  await later.el('retry').fire('click');
+  assert.deepEqual(JSON.parse(later.el('brief').textContent).not_assessed.texts, ['Permit volunteers.', 'Staff only.']);
+});
+
+test('Unused input saved before it had a place and a question is still shown', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null, 'ready')));
+  await ui.start('Fictional idea');
+  const saved = JSON.parse(ui.storage.get('meta-vibe-coding.chat.v3'));
+  ui.storage.set('meta-vibe-coding.chat.v3', JSON.stringify({...saved, leftOut: ['Staff only.'], typed: undefined, shownQuestion: undefined}));
+  assert.match((await page(ui.storage)).el('submitted').textContent, /not used.*“Staff only\.”/);
 });
