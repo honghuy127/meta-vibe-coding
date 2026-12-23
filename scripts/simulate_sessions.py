@@ -7,7 +7,7 @@ as a fresh server. Teach-back is asked first from the participant's own
 notes (the page hidden), then with the final page. Everything is labelled simulation: it
 supplies no human participant, consent or comprehension evidence.
 
-    simulate_sessions.py run --output FILE [--participants 1,2,3,4] [--card I]
+    simulate_sessions.py run --output FILE [--participants 1,2,3,4] [--card Q]
 """
 import argparse, asyncio, hashlib, json, logging, os, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
@@ -26,7 +26,7 @@ from meta_vibe_coding.contracts import native_schema  # noqa: E402
 from meta_vibe_coding.core import only_unknown  # noqa: E402
 from meta_vibe_coding.models import Model  # noqa: E402
 
-TEMPLATE_PATH = 'artifacts/l0-session-template-v5.json'
+TEMPLATE_PATH = 'artifacts/l1-session-template-v7.json'
 TEMPLATE = json.loads((REPO / TEMPLATE_PATH).read_text())
 CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
 TEACH_BACK = TEMPLATE['teach_back']

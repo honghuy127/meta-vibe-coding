@@ -1,0 +1,106 @@
+{
+ "kind": "simulated-session-template",
+ "version": 7,
+ "purpose": "Check whether the product recommends building software when existing tools do not fit (T053).",
+ "orders": [
+  {
+   "participant": 1,
+   "cards": [
+    "Q"
+   ]
+  },
+  {
+   "participant": 2,
+   "cards": [
+    "R"
+   ]
+  },
+  {
+   "participant": 3,
+   "cards": [
+    "S"
+   ]
+  },
+  {
+   "participant": 4,
+   "cards": [
+    "T"
+   ]
+  }
+ ],
+ "teach_back": [
+  "What is recommended, and why?",
+  "Who can access which information?",
+  "What costs are still unknown?",
+  "What must you maintain or recover?",
+  "What is your next action or unresolved decision?"
+ ],
+ "idea_cards": [
+  {
+   "id": "Q",
+   "idea": "My late husband invented a card game that our whole family plays, with his own rules and his own cards. I want to be able to play it on my tablet on evenings when nobody is here.",
+   "planned_correction": "Actually, my sister should be able to play it on her own tablet at her home too. We do not need to play against each other.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "The game has forty cards in five colours, and the rules fit on two handwritten pages.",
+    "Today you can only play when someone visits, because it needs two players.",
+    "You looked at card game apps with your grandson. None knows this game, and the ones with changeable rules could not do the swapping rule.",
+    "You want the tablet to play the other side. It does not have to play well.",
+    "At first you think only you will play it.",
+    "You do not need scores to be kept, and no internet play with strangers.",
+    "Your grandson can put something on the tablet for you, but he does not write programs.",
+    "You do not know whether the drawings on the cards, made by a family friend, may be copied."
+   ]
+  },
+  {
+   "id": "R",
+   "idea": "Our old kitchen scale terminal at the food bank saves every weighing in a strange text file, and I spend two hours every week typing the numbers into our stock list. I want that to stop.",
+   "planned_correction": "Actually, some lines in the file belong to people who collect food and have their name in them. Those names must never end up in the stock list.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "The file has about three hundred weighings a week. Each weighing is spread over four to seven lines, and the order of the lines changes.",
+    "You tried to open it in the spreadsheet program. Everything lands in one column, and the import settings did not help.",
+    "A volunteer tried recorded steps in the spreadsheet; they broke the next week because the number of lines was different.",
+    "The maker of the scale no longer exists, and there is no newer program for it.",
+    "You use one Windows laptop, and the stock list is a normal spreadsheet with date, product and weight.",
+    "At first you think the file holds only products and weights.",
+    "You must not lose or change the original files.",
+    "You do not know what the letters at the start of some lines mean."
+   ]
+  },
+  {
+   "id": "S",
+   "idea": "For twenty years I have written down my weaving patterns in my own shorthand. I would like to see how a pattern will look in colour before I spend weeks weaving it.",
+   "planned_correction": "Actually, I also want to change a colour and see the new picture straight away, without changing what I wrote down.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "You have about one hundred and forty patterns, typed as plain text, one file each.",
+    "The shorthand is your own: letters for colours, numbers for threads, and brackets for parts that repeat, also inside each other.",
+    "Today you draw a small piece on squared paper, which takes an evening for each pattern.",
+    "You tried two weaving programs. You would have to click in every pattern again by hand, because they cannot read your text.",
+    "You use a laptop at home, and only you will use it.",
+    "At first you think a black and white picture would be enough.",
+    "It should work without the internet, because the weaving room has none.",
+    "You do not know how to write down the exact rules of your shorthand, but you can explain it with examples."
+   ]
+  },
+  {
+   "id": "T",
+   "idea": "Our street has held a harvest contest for sixty years, with its own points rules. I want the points to be added up live, so everybody in the hall can see who is ahead.",
+   "planned_correction": "Actually, people in the hall should see only the totals. What each judge gave should be visible only to the three judges and me.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "Three judges walk around with their phones and score thirty households at the same time, in one evening.",
+    "Under your rules a point can cancel earlier points of a neighbour, and helping someone doubles the next score. So every new score can change old ones.",
+    "Last year you used a shared spreadsheet. Judges overwrote each other, and the formulas were wrong twice.",
+    "The year before, you tried a contest app. It could only add up points, not cancel or double them.",
+    "The hall has a projector and good internet.",
+    "At first you think everybody may see everything.",
+    "It is used on one evening a year, and you have no budget.",
+    "You do not know what should happen when two judges disagree."
+   ]
+  }
+ ],
+ "limits": "Simulation only: generated personas and answers. It is not evidence of human comprehension, consent or usability.",
+ "changes_from_v6": "Four new idea cards, written by the coordinator on 2026-12-23 before any output on them. Unlike all earlier cards, they are meant to need a small piece of software: each owner has already tried what exists, and says so if the conversation gets there. Reviewers may disagree that software is needed. Version 6 was used only for T050; the tasks and personas are those of version 5."
+}
