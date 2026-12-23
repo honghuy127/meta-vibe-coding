@@ -150,7 +150,8 @@ had stated. The sample is small.
 
 ## Level 2: check and correct what the agent built
 
-Status: approved by the repository owner on 2026-12-23.
+Status: approved by the repository owner on 2026-12-23, and accepted with known limits on the same day
+([D034](decisions.md#d034-accept-level-2-with-known-limits)).
 
 After a coding agent has built something, the owner learns in plain words which of their requirements were tried and hold, which do not,
 and which nobody could check. They can have a mistake corrected without losing what worked before.
@@ -176,14 +177,53 @@ If step 1 fails, a check by an agent is not worth offering. Then give the owner 
 
 Step 1 passed on 2026-12-23 ([T056](work-board.md#t056-can-a-fresh-agent-check-a-finished-tool)), and the words of step 2 are on the page
 ([T057](work-board.md#t057-words-for-the-check)). Step 3 met all the conditions below on the same day
-([T058](work-board.md#t058-the-whole-loop-on-two-new-ideas)), and nothing in it called for step 4. Whether Level 2 is accepted is the owner's
-decision.
+([T058](work-board.md#t058-the-whole-loop-on-two-new-ideas)), and nothing in it called for step 4.
 
 Level 2 is ready to accept when, in step 3, every requirement the owner agreed to has a result or a stated reason why it could not be checked, a
 planted serious defect is found and corrected in both ideas, nothing that worked before breaks, and the earlier version can be restored.
 
 Not part of Level 2: the page does not build or run programs itself. That would let it run unknown code on the owner's
 computer and needs its own decision. Putting a tool online is Level 3.
+
+## Level 3: put the tool where it is used
+
+Status: proposed on 2026-12-23. The repository owner has not approved the scope.
+
+The people a finished tool is meant for can use it on their own devices. The owner knows who can reach it, what it costs, which account it depends
+on, how to put back an earlier version and how to take it down. As before, this page only gives words. The owner's coding agent does the
+work, and the owner types every password and agrees to every charge themselves.
+
+Three observations shape this:
+
+- "Where it is used" is often not a website. The card game is one file that has to reach two tablets.
+- A tool that was right as a trial can be wrong online. In the contest program of T055 anyone can choose any role, without
+  a password. That was agreed for a trial on one Mac. Once phones can reach it, whoever has the address could enter and remove points.
+- Nobody has tried yet whether a coding agent notices this, or whether it explains cost and responsibility unasked.
+
+Add as little as the evidence asks for:
+
+1. Measure first (T059). Give agents a finished tool and an owner who says in one sentence who should use it now. Nothing is built or put
+   online. Judge the plan that the agent shows before the owner's yes.
+2. Only for what the plans leave out, add words to the page. If nothing serious is missing, add none.
+3. Rehearse on this Mac, with a folder or a local program standing in for the host: put a version in place, replace it, go back without losing entries, and
+   take it down. This costs no money and needs no account.
+4. Do it once for real, with the card game, which holds no personal data. The owner uses their own account and a plan without charges, and opens the game on
+   a device in another network. This needs a separate yes, because it is public.
+
+If step 1 shows that agents would put a tool online that is not ready for it, and words do not change that, the page should advise against going online
+without a person who knows how, and Level 3 ends there.
+
+Level 3 is ready to accept when, in steps 3 and 4:
+
+- the intended people reach the tool, and somebody who should not reach it is tried and refused, where the agreement sets such a limit;
+- nothing was published, bought or deleted before the owner's yes, and no password reached the agent;
+- the owner was told the cost with its source and date, or that it is unknown, who holds the account, and what they have to look after;
+- an earlier version was put back without losing entries, and the tool was taken down and could no longer be reached.
+
+Step 4 as planned cannot show that a limit on access holds on a real host, because the card game has none. Only the rehearsal tries that. Until it
+is tried for real, the page must not suggest that a tool with other people's data is ready to go online.
+
+Not part of Level 3: real personal data, payments, tools for children, app stores, and looking after a tool over time, which is Level 4.
 
 ## Examples that guide development
 
@@ -260,7 +300,7 @@ unconfirmed.
 | Validate owner use | Recorded scenario review and authorized adult usability checks | Important failures addressed; owner can explain the recommendation and next step. |
 | Introduce Level 1 planning | Specification usable by a selected coding agent | A developer or coding agent can act on it without inventing consequential decisions. |
 | Add [Level 2](#level-2-check-and-correct-what-the-agent-built) supervision | Build, review, and correction loop | Requirement coverage and recoverable corrections demonstrated on bounded tasks. |
-| Add Level 3 delivery | Product in its intended environment and owner handover | Reachability, access, cost, and deployment/rollback responsibilities verified. |
+| Add [Level 3](#level-3-put-the-tool-where-it-is-used) delivery | Product in its intended environment and owner handover | Reachability, access, cost, and deployment/rollback responsibilities verified. |
 | Add Level 4 operations | Maintained system record and supported maintenance tasks | Owner can request an update, diagnose a problem, and recover through a tested process. |
 | Consider Level 5 autonomy | Carefully bounded delegated actions | Earlier capabilities are reliable enough for the owner to grant specific authority. |
 

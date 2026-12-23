@@ -18,7 +18,8 @@ it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner
 owners understood enough, and only their author has checked the last code fixes. All acceptance cases with a
 simulated operator pass with both AI reviewers. Level 1, a brief that a coding agent can build from, was accepted on the same day
 ([D033](docs/decisions.md#d033-accept-level-1-with-known-limits)). Level 2, checking and correcting what an agent built,
-passed its test on two ideas ([T058](docs/work-board.md#t058-the-whole-loop-on-two-new-ideas)) and waits for the owner's decision.
+was accepted on that day too, also with known limits ([D034](docs/decisions.md#d034-accept-level-2-with-known-limits)). A plan for
+Level 3, putting a tool where it is used, is proposed.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the

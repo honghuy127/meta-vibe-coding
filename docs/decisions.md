@@ -735,6 +735,19 @@ no model-quality result or actual live UI flow.
   corrected handover words were not reviewed again or given to a live agent. This approves no push, release,
   deployment or further live calls.
 
+## D034: Accept Level 2 with known limits
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: a fresh agent found most defects in finished tools (T056). The whole loop of building, checking, correcting, checking again and going
+  back met its four conditions on two new ideas (T058).
+- Choice: accept Level 2 and write a plan for
+  [Level 3](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used). The scope of Level 3 is not approved yet.
+- Consequences: the behavior of Levels 0 to 2 stays required. The accepted limits: two ideas and one run each, with the coordinator as owner and
+  judge; the first condition was met only because two interrupted checks were run again; agents could mostly not open a real browser, so the owner has
+  to try how things look; no tablet or phone was tried; the fixes to the checking words and the page after the T057 review were not reviewed
+  again. The mild defect that T058 left in the card game concerns only that example. This approves no push, release, deployment, spending or
+  further live calls.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

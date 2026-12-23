@@ -33,8 +33,8 @@ in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - Follow the [code conventions](CONTRIBUTING.md#code-conventions) and
   [filename and directory conventions](CONTRIBUTING.md#filenames-and-directories).
-- Keep Level 0 working and target the Level 1 scope approved in
-  [D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1). Anything beyond it
+- Keep Levels 0 to 2 working, as accepted up to
+  [D034](docs/decisions.md#d034-accept-level-2-with-known-limits). Anything beyond them
   needs a scope change that a human has approved and recorded.
 - Do not confuse a multi-contributor workflow with a multi-agent product design.
 - Use the smallest solution that satisfies the task. Do not add a framework,

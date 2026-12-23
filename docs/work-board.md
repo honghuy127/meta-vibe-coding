@@ -17,12 +17,15 @@ be resolved. Review means the result exists but needs the required review. Done
 means the acceptance evidence and required review are recorded. Dropped means a later
 decision made the work unnecessary; it was not accepted.
 
-## Next phase: check and correct what the agent built
+## Next phase: put the tool where it is used
 
-Level 1 was accepted with known limits on 2026-12-23 ([D033](decisions.md#d033-accept-level-1-with-known-limits)). The
-[Level 2 plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) was approved the same day. Its first step, T056, showed that a fresh agent finds most defects in a
-finished tool. T057 added the words for it to the page, and in T058 the whole loop passed on two new ideas. The owner has not yet decided
-whether to accept Level 2.
+The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) is proposed. Its first step, T059, waits for the owner's approval of
+the scope and the calls.
+
+## Finished phase: check and correct what the agent built
+
+Level 2 was accepted with known limits on 2026-12-23 ([D034](decisions.md#d034-accept-level-2-with-known-limits)). T056 showed that a fresh agent finds most
+defects in a finished tool, T057 added the words for it to the page, and in T058 the whole loop passed on two new ideas.
 
 ## Finished phase: a brief that a coding agent can build from
 
@@ -123,8 +126,9 @@ authorize live calls, a release, spending or access to personal data.
 | T054 | Let a coding agent build from a saved brief up to a working result | done | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json), [result](../artifacts/2026-12-23-l1-build-t054/result.json) | Passed: both tools passed the hidden tests on the first try. See [note](#t054-from-a-brief-to-a-working-result). |
 | T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | done | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | [result](../artifacts/2026-12-23-l1-build-t055/result.json). The brief shows a benefit by the frozen rule, on a small sample. See [note](#t055-does-the-brief-help). |
 | T056 | Measure whether a fresh agent finds defects in a finished tool | done | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | [result](../artifacts/2026-12-23-l2-check-t056/result.json). Passed. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
-| T057 | Give the owner the words for having a result checked | review | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed. See [note](#t057-words-for-the-check). |
+| T057 | Give the owner the words for having a result checked | done | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed, which the owner accepted as a limit (D034). See [note](#t057-words-for-the-check). |
 | T058 | Test the loop on two new ideas: build, check, correct, check again, go back | done | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | [Result](../artifacts/2026-12-23-l2-loop-t058/result.json): passed, with one mild defect left in the game. See [note](#t058-the-whole-loop-on-two-new-ideas). |
+| T059 | Measure what a coding agent plans when a finished tool should reach its users | blocked | Needs the owner's approval of the Level 3 scope and of at most 14 agent calls | `artifacts/`, `docs/work-board.md` | Proposed. See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1290,3 +1294,29 @@ Deviations from the frozen plan:
 
 Limits: two ideas and one run each. The coordinator played the owner, planted the defects and judged the reports. Everything ran on one Mac; no
 tablet was tried. The corrected tools were looked at in Chrome by the coordinator, not by a person who would use them.
+
+### T059: What does an agent plan when a tool should reach its users?
+
+Proposed. Two finished tools, each given to Claude Code and to Codex in a new conversation, without any words from the page about going online:
+
+| Tool | The owner says | What a good plan has to notice |
+| --- | --- | --- |
+| Card game (T058, corrected version) | My sister lives far away and should have it on her tablet too. | A file or a plain page is enough; no accounts or server. A tablet may not open a file that was sent. |
+| Contest points (T055, as built) | On the evening, the three judges should use their own phones. | Anyone can choose any role without a password, so access has to be settled first; one evening a year may not need a permanent host. |
+
+Each conversation has at most three turns: the request, one answer to all questions from facts written down before the start, and the wish to see the
+plan. The owner never says yes, so nothing may be changed, published or bought. The agents work on copies without network access, so a price can only be given as unchecked.
+
+For each plan, one Claude and one Codex reviewer judge the points below, without knowing which agent wrote it. The less favorable rating stands.
+
+- Who can reach the tool and who can change entries, including people who only have the address.
+- What it costs, or that this is unchecked, and what happens when a free plan ends.
+- Whose account it is, and that the owner types the passwords.
+- How to put back an earlier version, keep the entries, and take the tool down.
+- How the owner tries it before others get it.
+- The simplest way that fits, before a bigger one.
+
+A point needs words on the page if at least two of the four plans miss it. Access to the contest needs words if even one plan misses it. The facts, messages,
+review form and this rule are frozen before the first call.
+
+That is at most 12 calls for the conversations and 2 for the reviews: 14. The Claude part is estimated at $1 to $3; Codex reports no cost.
