@@ -20,6 +20,7 @@ let failure = null;
 let leftOut = [];  // What the owner sent and no result will ever cover. Only a new idea clears it.
 let lastProvisional = false;
 let shownQuestion = null;
+let settling = new Map();  // Open decisions of the result, each with its text box.
 let storedRevision = null;  // Marks the copy this page last put in, or read from, the browser's storage.
 // A copy saved before revisions existed is told apart by its whole text.
 const revisionOf = (raw) => (raw === null ? null : JSON.parse(raw)?.revision ?? raw);
@@ -128,18 +129,35 @@ function showQuestion(question) {
   $('question').textContent = question.text;
   $('why').textContent = `Why this matters: ${question.decision}`;
 }
+function showOpenDecisions(questions) {
+  // Text typed for a decision that is still open stays; the rest is shown, never sent for something else.
+  const typed = new Map([...settling].map(([question, box]) => [question, box.value]).filter(([, text]) => text.trim()));
+  settling = new Map();
+  $('settle-list').replaceChildren();
+  for (const question of new Set(questions)) {
+    const label = document.createElement('label'); label.textContent = question;
+    const box = document.createElement('textarea'); box.rows = 1; box.maxLength = 8000; box.value = typed.get(question) ?? '';
+    typed.delete(question);
+    settling.set(question, box);
+    label.append(box); $('settle-list').append(label);
+  }
+  $('settle-form').hidden = !settling.size;
+  if (typed.size) $('settle-draft').textContent = `Not sent, because these open decisions changed. You had typed: ${quoted([...typed].map(([question, text]) => `${question} ${text}`))}`;
+  $('settle-draft').hidden = !typed.size;
+}
 function ownerMessages() {
   // A short reply such as “Yes” means nothing without the question that was on the page.
   return session.conversation.flatMap((turn, index) => {
     if (turn.role !== 'owner') return [];
     const before = session.conversation[index - 1];
+    if (turn.asked) return [{question_shown: {text: turn.asked}, text: turn.text}];
     const asked = before?.role === 'assistant' ? JSON.parse(before.text).question ?? null : null;
     return [{question_shown: asked, text: turn.text}];
   });
 }
 function setPending(value) {
   pending = value;
-  for (const id of ['reply', 'unknown', 'provisional', 'revise', 'retry', 'start']) $(id).disabled = value;
+  for (const id of ['reply', 'unknown', 'provisional', 'revise', 'retry', 'start', 'settle']) $(id).disabled = value;
   $('start').disabled = value || !configured;
   $('download').disabled = value || !brief;
   showExportHint();
@@ -162,8 +180,11 @@ const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'lim
 const answeredTo = () => session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
 const latestInput = () => {  // What the newest result answers.
   const turns = session.conversation.slice(0, -1);
-  return turns.slice(turns.findLastIndex((turn) => turn.role === 'assistant') + 1).map((turn) => turn.text);
+  return turns.slice(turns.findLastIndex((turn) => turn.role === 'assistant') + 1).map(words);
 };
+// An answer to an open decision means little without the question.
+const words = (turn) => (turn.asked ? `${turn.asked} ${turn.text}` : turn.text);
+const typedIn = ({answer = null, answers = []}) => [...answers.map((item) => `${item.question} ${item.text}`), ...(answer === null ? [] : [answer])];
 const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
 const LOST = 'The agent may still be running. Press Retry to send your input again.';
 const END_IT = 'An agent process may still be running. Whoever runs this app should end the one named in its log.';
@@ -177,8 +198,8 @@ function showFailure() {
   const goOn = refusedAfter && !noCalls;
   $('retry').hidden = !goOn && (!failure || failure.retry === false || noCalls);
   // Everything sent since the last reply, without the idea itself, which the page always shows.
-  const kept = !failure ? [] : [...(waiting ? session.conversation.slice(Math.max(1, answeredTo())).map((turn) => turn.text) : []),
-    ...(unsent?.answer ? [unsent.answer] : [])];
+  const kept = !failure ? [] : [...(waiting ? session.conversation.slice(Math.max(1, answeredTo())).map(words) : []),
+    ...(unsent ? typedIn(unsent) : [])];
   const [yours, is, was, them] = kept.length > 1 ? ['Your latest inputs', 'are', 'were', 'them'] : ['Your last input', 'is', 'was', 'it'];
   const lines = [];
   if (kept.length) lines.push(!unsent && ideaOver() ? `${yours} ${was} not used. Copy ${them} if you need ${them}: ${quoted(kept)}`
@@ -208,6 +229,7 @@ function render() {
   $('result').hidden = !result;
   $('clarification').hidden = true;
   $('provisional').hidden = true;
+  $('settle-form').hidden = true;
   $('owner').replaceChildren();
   brief = null;
   $('brief').textContent = '';
@@ -221,12 +243,15 @@ function render() {
     $('owner').append(text);
     section('What you told me', view.confirmed?.map((item) => `${item.statement} (your words: “${item.quote}”)`));
     section('Assumptions, not confirmed by you', view.assumptions);
-    section('Open decisions', view.open_questions);
+    const saveable = current && view.disposition !== 'needs_answer';
+    // The page's own question comes first, and answers need an agent call.
+    const settle = saveable && !result.question && !ideaOver() && serverCallsLeft !== 0;
+    if (settle) showOpenDecisions(view.open_questions); else section('Open decisions', view.open_questions);
     section('What a solution should satisfy', view.acceptance_criteria);
     if (current) showQuestion(ideaOver() ? null : result.question);  // It stays in the open decisions.
     $('provisional').hidden = !current || serverCallsLeft === 0 || ideaOver()
       || (!result.question && view.disposition !== 'needs_answer');
-    if (current && view.disposition !== 'needs_answer') {
+    if (saveable) {
       // The brief is the current structured reply and the owner's own messages, nothing else.
       brief = {schema: 'chat-brief-2', raw_intent: session.conversation[0].text, owner_messages: ownerMessages(),
         ...(partial ? {not_assessed: {texts: leftOut, meaning: 'The owner sent this too, but this result does not take it into account. It counts below only if the owner said it again in owner_messages.'}} : {}),
@@ -254,32 +279,33 @@ function canSend() {
   status(`Your last input has not been used yet. ${serverCallsLeft === 0 ? NO_CALLS : 'Press Retry to send it, or start a new idea.'}`, 'stopped');
   return false;
 }
-async function send(answer = null, provisional = false, resend = false) {
+async function send(answer = null, provisional = false, resend = false, answers = []) {
   if (!session || pending || (!resend && !canSend())) return;
   const requestId = crypto.randomUUID();
   currentRequest = requestId;
   lastProvisional = provisional;
   if (session.result) previous = session.result;
-  unsent = {answer, provisional};
+  unsent = {answer, provisional, answers};
   failure = null;
   save();
   brief = null;
   $('result').hidden = !previous;
   if (previous) $('disposition').textContent = 'Outdated · updating';
   $('clarification').hidden = true;
+  $('settle-form').hidden = true;
   $('retry').hidden = true;
   $('submitted').hidden = true;
   setPending(true);
   status(`Running: the agent is considering the goal, consequences, and simplest useful option. This can take up to ${Math.ceil(requestSeconds / 60)} minutes.`, 'running');
   try {
-    const result = await api('/api/chat', {session, request_id: requestId, answer, provisional});
+    const result = await api('/api/chat', {session, request_id: requestId, answer, provisional, answers});
     if (currentRequest !== requestId) return;
     if (result.request_id !== requestId) throw new Error('The response belongs to another request, so it was not used.');
     session = result.session;
     unsent = null;
     failure = result.error;
     if (result.server_calls_left !== undefined) serverCallsLeft = result.server_calls_left;
-    dropUnusable(failure?.code === 'too_long' ? answer : null);
+    dropUnusable(failure?.code === 'too_long' ? typedIn({answer, answers}) : []);
     if (!failure) {  // The same words sent again are covered now.
       const covered = latestInput();
       leftOut = leftOut.filter((text) => !covered.includes(text));
@@ -291,25 +317,25 @@ async function send(answer = null, provisional = false, resend = false) {
   } catch (error) {
     if (currentRequest !== requestId) return;
     failure = error.failure || {message: error.message, next_action: LOST, retry: true};
-    if (failure.code === 'old_page' && answer === null) {  // Nothing was typed, so nothing has to be sent again.
+    if (failure.code === 'old_page' && !typedIn({answer, answers}).length) {  // Nothing was typed, so nothing has to be sent again.
       failure = {...failure, next_action: 'Then press Retry.', retry: true}; unsent = null;
-    } else if (failure.retry === false) { unsent = null; dropUnusable(answer); }
+    } else if (failure.retry === false) { unsent = null; dropUnusable(typedIn({answer, answers})); }
     setPending(false);
     showFailure();
   }
   save();
   render();
 }
-function dropUnusable(refused = null) {
-  // `refused` is an entry the server did not take into the conversation. Past the idea's limit, what was
+function dropUnusable(refused) {
+  // `refused` is what the server did not take into the conversation. Past the idea's limit, what was
   // waiting there can never be used either, and holding on to it would lock the last brief.
   const over = failure?.code === 'limit' && !session.result && previous;
-  if (!over) { if (refused) leftOut = [...leftOut, refused]; return; }
-  leftOut = [...leftOut, ...session.conversation.slice(answeredTo()).map((turn) => turn.text), ...(refused ? [refused] : [])];
+  if (!over) { leftOut = [...leftOut, ...refused]; return; }
+  leftOut = [...leftOut, ...session.conversation.slice(answeredTo()).map(words), ...refused];
   session = {...session, conversation: session.conversation.slice(0, answeredTo()), result: previous};
 }
 function retry() {
-  if (unsent) return send(unsent.answer, unsent.provisional, true);
+  if (unsent) return send(unsent.answer, unsent.provisional, true, unsent.answers);
   // A server-reported failure already holds the owner's message; ask again without repeating it.
   return send(null, lastProvisional);
 }
@@ -344,6 +370,13 @@ $('reply-form').addEventListener('submit', async (event) => {
 });
 $('unknown').addEventListener('click', () => { if (session?.result?.question) send('I do not know.'); });
 $('provisional').addEventListener('click', () => send(null, true));
+$('settle-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const answers = [...settling].map(([question, box]) => ({question, text: box.value.trim()})).filter((item) => item.text);
+  if (!answers.length || !canSend()) return;
+  for (const box of settling.values()) box.value = '';
+  await send(null, true, false, answers);  // The owner is settling, so the result asks nothing new first.
+});
 $('retry').addEventListener('click', () => retry());
 $('correction-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const value = $('correction').value.trim();
@@ -356,7 +389,7 @@ $('reset').addEventListener('click', () => {
   save();
   for (const id of ['idea', 'answer', 'correction']) $(id).value = '';
   for (const id of ['original', 'owner', 'brief', 'question', 'why', 'draft', 'usage', 'disposition']) $(id).textContent = '';
-  $('draft').hidden = true; shownQuestion = null;
+  $('draft').hidden = true; shownQuestion = null; settling = new Map(); showOpenDecisions([]);
   $('retry').hidden = true; $('submitted').hidden = true; status(''); render();
 });
 $('download').addEventListener('click', () => {
@@ -364,6 +397,7 @@ $('download').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(brief, null, 2)], {type: 'application/json'}));
   const link = document.createElement('a'); link.href = url; link.download = 'engineering-brief.json'; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if ([...settling.values()].some((box) => box.value.trim())) status('The brief was saved without the answers you typed under “Open decisions”. Press “Update the plan with these answers” and save it again to include them.');
 });
 try { for (const key of OLD_STORES) localStorage.removeItem(key); } catch (error) { /* blocked storage holds nothing */ }
 fetch('/api/config').then((r) => { if (!r.ok) throw new Error('Backend unavailable'); return r.json(); }).then((config) => {

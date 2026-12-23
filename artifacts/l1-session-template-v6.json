@@ -1,0 +1,106 @@
+{
+ "kind": "simulated-session-template",
+ "version": 6,
+ "purpose": "Compare the brief before and after the owner answers the open decisions of a result, on unseen ideas (T050).",
+ "orders": [
+  {
+   "participant": 1,
+   "cards": [
+    "M"
+   ]
+  },
+  {
+   "participant": 2,
+   "cards": [
+    "N"
+   ]
+  },
+  {
+   "participant": 3,
+   "cards": [
+    "O"
+   ]
+  },
+  {
+   "participant": 4,
+   "cards": [
+    "P"
+   ]
+  }
+ ],
+ "teach_back": [
+  "What is recommended, and why?",
+  "Who can access which information?",
+  "What costs are still unknown?",
+  "What must you maintain or recover?",
+  "What is your next action or unresolved decision?"
+ ],
+ "idea_cards": [
+  {
+   "id": "M",
+   "idea": "Our village hall is booked by several clubs, and twice this year two clubs turned up at the same time. I want people to be able to see when the hall is free and to book it.",
+   "planned_correction": "Actually, the names and phone numbers of the people who book should be visible only to me and the treasurer, not to the other clubs.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "Seven clubs use the hall every week, and there are about three private parties a month.",
+    "Today people ring you, and you write the booking in a paper diary at your home.",
+    "At first you think everyone may see who booked.",
+    "Private parties pay thirty pounds, in cash or by bank transfer to the treasurer. Clubs pay nothing.",
+    "Two club leaders have no smartphone but do have a computer at home.",
+    "You want to say yes or no to every private party yourself. The clubs keep their fixed times.",
+    "When you are on holiday, the treasurer takes over the diary.",
+    "You do not know how long you must keep the names of people who booked."
+   ]
+  },
+  {
+   "id": "N",
+   "idea": "My mother takes six medicines, and three of us in the family give them to her on different days. Nobody is sure what she has already had that day.",
+   "planned_correction": "Actually, the paid carer who comes on Fridays also needs to write down what she gives, but she should not see our family messages.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "The three of you are you, your brother and your aunt. All have a phone; your aunt's is an old one without apps.",
+    "The pharmacy delivers the medicines every four weeks in their own boxes, with a printed list.",
+    "Today you write in a family group chat, and people forget.",
+    "At first you think only the three of you give the medicines.",
+    "Your mother lives alone, is clear in her mind and is happy for the family to write things down.",
+    "There is no internet at your mother's home, only mobile signal.",
+    "If a dose was missed, the family rings the pharmacy. Nobody decides alone.",
+    "You do not know whether any of the medicines may be taken late."
+   ]
+  },
+  {
+   "id": "O",
+   "idea": "I sell bread and jam at three weekend markets, and I never know how much to bake for each one. I throw a lot away.",
+   "planned_correction": "Actually, my nephew runs the Sunday market on his own now, so he has to put in his own numbers, but he should not see what I earn at the other two.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "You bake about eight kinds of bread and sell four kinds of jam.",
+    "Today you count what is left in the van and mostly forget to write it down.",
+    "At first you think you are the only one who sells.",
+    "You own a laptop at home and a phone. Your nephew has only a phone.",
+    "You think rain and school holidays make the biggest difference.",
+    "You can spend at most ten pounds a month on this.",
+    "You have old notes for about five months, on paper, for the Saturday market only.",
+    "You do not know how much money the thrown-away bread costs you."
+   ]
+  },
+  {
+   "id": "P",
+   "idea": "Our student film club lends out cameras and microphones, and things come back late or broken without anyone saying so. I want to know who has what and in what state.",
+   "planned_correction": "Actually, only the three committee members may see who broke or lost something. Other members should see only what is free to borrow.",
+   "if_asked_and_you_do_not_know": "Say you do not know.",
+   "what_you_know": [
+    "There are about sixty members and twenty-five items, from cables to two expensive cameras.",
+    "Today there is a sign-out sheet on the cupboard door, and nobody reads it.",
+    "At first you think all members may see everything.",
+    "The committee changes every September.",
+    "All members have a university account and a smartphone.",
+    "A loan lasts at most one week, and the expensive cameras need a yes from the committee first.",
+    "The club has no budget for software. The students' union insures the two cameras.",
+    "You do not know who has to pay when something breaks."
+   ]
+  }
+ ],
+ "limits": "Simulation only: generated personas and answers. It is not evidence of human comprehension, consent or usability.",
+ "changes_from_v5": "Four new idea cards, written by the coordinator on 2026-12-23 after the page with open decisions was built and before any output on them. Each has eight facts instead of four, because an owner knows more about their own life than one conversation brings up. The tasks and personas are unchanged."
+}

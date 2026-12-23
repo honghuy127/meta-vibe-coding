@@ -35,10 +35,12 @@ function result(question = 'Where will you use it?', disposition = 'provisional'
       assumptions: ['A fictional assumption.'], open_questions: ['A fictional open decision.'], acceptance_criteria: ['A check.'], owner_responsibilities: []}};
 }
 
+const added = (body) => [...body.answers.map((item) => ({role: 'owner', text: item.text, asked: item.question})),
+  ...(body.answer === null ? [] : [{role: 'owner', text: body.answer}])];
 // Server double: applies the same transitions as /api/chat for a scripted reply.
 function answered(body, reply) {
   const session = structuredClone(body.session);
-  if (body.answer !== null) session.conversation.push({role: 'owner', text: body.answer});
+  session.conversation.push(...added(body));
   session.conversation.push({role: 'assistant', text: JSON.stringify(reply)});
   session.calls_used += 1;
   session.questions_used += reply.question ? 1 : 0;
@@ -48,7 +50,7 @@ function answered(body, reply) {
 }
 function failed(body) {
   const session = structuredClone(body.session);
-  if (body.answer !== null) { session.conversation.push({role: 'owner', text: body.answer}); session.result = null; }
+  if (added(body).length) { session.conversation.push(...added(body)); session.result = null; }
   return {request_id: body.request_id, session, usage: null, server_calls_left: 3,
     error: {code: 'timeout', message: 'Fictional timeout.', next_action: 'Press Retry.', retry: true}};
 }
@@ -721,4 +723,92 @@ test('Every input that waits for a result is shown', async () => {
   await ui.correct('Members only.');
   await ui.correct('Add photos.');
   assert.equal(ui.el('submitted').textContent, 'Your latest inputs are kept and will be used on the next attempt: “Members only.” “Add photos.”');
+});
+
+const withOpen = (questions, question = null) => {
+  const reply = result(question);
+  reply.developer_view.open_questions = questions;
+  return reply;
+};
+const boxes = (ui) => ui.el('settle-list').children.map((label) => label.children[0]);
+const openDecisions = (ui) => ui.el('settle-list').children.map((label) => label.text);
+
+test('The owner answers some open decisions at once and the brief keeps each with its question', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?'], 'Where will you use it?')));
+  await ui.start('Fictional idea');
+  assert.equal(ui.el('settle-form').hidden, true, 'The question on the page comes first');
+  assert.match(ui.el('owner').textContent, /Open decisions Who takes orders\?/);
+  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?', 'Is it backed up?', 'Is it backed up?'])));
+  await ui.answer('At work.');
+  assert.deepEqual(openDecisions(ui), ['Who takes orders?', 'Is it backed up?']);
+  assert.doesNotMatch(ui.el('owner').textContent, /Open decisions/, 'They are listed once');
+  await ui.el('settle-form').fire('submit');
+  assert.equal(ui.calls.length, 3, 'Nothing typed, nothing sent');
+  boxes(ui)[0].value = ' Only me. ';
+  await ui.el('download').fire('click');
+  assert.match(ui.el('status').textContent, /saved without the answers you typed/);
+  ui.replies.push((body) => answered(body, withOpen(['Is it backed up?'])));
+  await ui.el('settle-form').fire('submit');
+  assert.deepEqual([ui.sent().answers, ui.sent().answer, ui.sent().provisional], [[{question: 'Who takes orders?', text: 'Only me.'}], null, true]);
+  assert.deepEqual(openDecisions(ui), ['Is it backed up?']);
+  assert.deepEqual(JSON.parse(ui.el('brief').textContent).owner_messages.at(-1), {question_shown: {text: 'Who takes orders?'}, text: 'Only me.'});
+});
+
+test('Text typed for an open decision stays with it, or is shown when the decision is gone', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?', 'Is it backed up?'])));
+  await ui.start('Fictional idea');
+  boxes(ui)[0].value = 'Only me.';
+  boxes(ui)[1].value = 'No.';
+  ui.replies.push((body) => failed(body));
+  await ui.correct('Members only.');
+  assert.equal(ui.el('settle-form').hidden, true);
+  ui.replies.push((body) => answered(body, withOpen(['Is it backed up?', 'Who pays?'])));
+  await ui.el('retry').fire('click');
+  assert.deepEqual(boxes(ui).map((box) => box.value), ['No.', '']);
+  assert.match(ui.el('settle-draft').textContent, /Who takes orders\? Only me\./);
+  assert.doesNotMatch(ui.el('settle-draft').textContent, /No\./);
+  await ui.el('reset').fire('click');
+  assert.equal(ui.el('settle-draft').hidden, true);
+});
+
+test('Answers to open decisions survive a failure and a lost response, and are never sent twice', async () => {
+  for (const fail of [(body) => failed(body), () => { throw new Error('Fictional lost response.'); }]) {
+    const ui = await page();
+    ui.replies.push((body) => answered(body, withOpen(['Who takes orders?', 'Is it backed up?'])));
+    await ui.start('Fictional idea');
+    boxes(ui)[0].value = 'Only me.';
+    boxes(ui)[1].value = 'No.';
+    ui.replies.push(fail);
+    await ui.el('settle-form').fire('submit');
+    const again = await page(ui.storage);
+    assert.match(again.el('submitted').textContent, /Who takes orders\? Only me\..*Is it backed up\? No\./);
+    assert.equal(again.el('download').disabled, true);
+    again.replies.push((body) => answered(body, withOpen([])));
+    await again.el('retry').fire('click');
+    const messages = JSON.parse(again.el('brief').textContent).owner_messages;
+    assert.deepEqual(messages.map((message) => message.text), ['Fictional idea', 'Only me.', 'No.']);
+    assert.equal(again.sent().provisional, true);
+    assert.equal(again.el('settle-form').hidden, true);
+  }
+});
+
+test('Refused answers to open decisions are shown and marked in the brief', async () => {
+  const ui = await page();
+  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?'])));
+  await ui.start('Fictional idea');
+  boxes(ui)[0].value = 'A long answer.';
+  ui.replies.push(tooLong);
+  await ui.el('settle-form').fire('submit');
+  assert.deepEqual(JSON.parse(ui.el('brief').textContent).not_assessed.texts, ['Who takes orders? A long answer.']);
+  assert.match(ui.el('submitted').textContent, /was not used.*A long answer/);
+});
+
+test('Without a call left, open decisions are listed without boxes', async () => {
+  const ui = await page();
+  ui.replies.push((body) => ({...answered(body, withOpen(['Who takes orders?'])), server_calls_left: 0}));
+  await ui.start('Fictional idea');
+  assert.equal(ui.el('settle-form').hidden, true);
+  assert.match(ui.el('owner').textContent, /Open decisions Who takes orders\?/);
 });

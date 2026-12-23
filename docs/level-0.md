@@ -74,6 +74,8 @@ The app enforces these rules on every reply:
   `provisional`. Other open questions may remain in a `ready` reply.
 - After a provisional request, the fifth question or on the last available call, no further
   question is shown.
+- An answer to an open decision is one owner message, sent with the decision's text beside it. That text is
+  not the owner's words and confirms nothing.
 
 The rest is instruction to the agent and needs review: that a quote supports its statement, that a
 correction replaced the old statement, that proposals are labelled, and that both views agree.
@@ -84,7 +86,8 @@ blocks it. None of them is permission to start building.
 
 The downloaded brief has `schema: chat-brief-2`, `raw_intent`, `owner_messages`, `owner_view` and
 `developer_view`. Each owner message carries `question_shown`, the question and decision on the page
-when it was sent, because “Yes” means nothing alone; the message may still be about something else. The page
+when it was sent, because “Yes” means nothing alone; the message may still be about something else. For an answer
+to an open decision, `question_shown` has only that decision's `text`, and the message is its answer. The page
 shows the same content before download. Briefs from the wrapper used `schema_version: 1`.
 
 ## Interaction flow
@@ -107,7 +110,10 @@ shows the same content before download. Briefs from the wrapper used `schema_ver
    If new input is ambiguous, ask rather than overwrite something confirmed. Reassess risk, alternatives, recommendation, and acceptance
    criteria together; retire dependent assumptions. Keep the previous result
    labeled outdated and disable its export while the new result is being prepared.
-5. **Hand off or recover.** Enable JSON download only for a valid current result.
+5. **Settle what is open** (Level 1, kept only if [T050](work-board.md#t049-answer-the-open-decisions) shows a
+   benefit). When a result can be saved and asks nothing, each open decision has a text box. The owner
+   answers any of them and sends them together, which uses one assessment. An empty box stays open.
+6. **Hand off or recover.** Enable JSON download only for a valid current result.
    A provisional export must carry its unresolved questions; it is not ready to
    implement. Input that can no longer be assessed does not lock the last result. The page and
    `not_assessed` in every later brief for that idea show that input, and the result is not `ready`.

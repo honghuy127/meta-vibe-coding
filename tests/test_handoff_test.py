@@ -1,4 +1,4 @@
-"""The handoff runner with scripted agents; no inference."""
+"""The handoff runner with scripted sessions and agents; no inference."""
 import json
 import sys
 from pathlib import Path
@@ -16,17 +16,17 @@ def error(kind='contradiction', plan_quote='publish the  list to everyone', owne
     return {'kind': kind, 'plan_quote': plan_quote, 'owner_quote': owner_quote, 'consequential': consequential, 'why': 'Scripted.'}
 
 
-def agent(errors=lambda role, card: [], readiness=lambda role, card: 'can start', fail=lambda role, card: False):
+def agent(readiness=lambda role, card, later: 'can start', errors=lambda role, card, later: [], fail=lambda role, card, later: False):
     seen = []
 
     def caller(role, prompt, schema_model, payload):
-        seen.append((role, json.dumps(payload)))
+        seen.append((role, payload))
         if role == 'planner':
             return {'role': role, 'result': PLAN}
-        card = next(r['card'] for r in handoff.sessions() if r['owner_said'] == payload['owner_said'])
-        if fail(role, card):
+        where = role, payload['owner_said'][0]['owner'][-1], len(payload['owner_said']) == 2
+        if fail(*where):
             return {'role': role, 'failure': 'Scripted.'}
-        return {'role': role, 'result': {'errors': errors(role, card), 'readiness': readiness(role, card), 'reason': 'Scripted.'}}
+        return {'role': role, 'result': {'errors': errors(*where), 'readiness': readiness(*where), 'reason': 'Scripted.'}}
     caller.seen = seen
     return caller
 
@@ -37,34 +37,49 @@ def plan(tmp_path):
     return tmp_path / 'plan.json'
 
 
-def test_each_idea_has_its_brief_and_the_owners_words():
-    rows = handoff.sessions()
-    assert [r['card'] for r in rows] == list('IJKL')
-    for row in rows:
-        assert json.loads(row['brief'])['raw_intent'] == row['owner_said'][0]['owner']
-        assert len(row['owner_said']) >= 3 and 'asked' not in row['owner_said'][-1], 'An idea, an answer and a correction'
+@pytest.fixture
+def files(tmp_path):
+    def write(silent='', **change):
+        paths = []
+        for card in handoff.sim.CARDS:
+            idea = {'question_shown': None, 'text': f'Idea {card}'}
+            answer = {'question_shown': {'text': 'Who sees it?'}, 'text': 'Members only.'}
+            step = {'brief_before': json.dumps({'owner_messages': [idea]}), 'answers': [], 'brief_after': None}
+            if card not in silent:
+                step.update(answers=[{'number': 1, 'text': 'Members only.'}], brief_after=json.dumps({'owner_messages': [idea, answer]}))
+            paths.append(tmp_path / f'{card}.json')
+            paths[-1].write_text(json.dumps({'settle': True, 'input_hashes': handoff.sim.input_hashes(), 'finished_at_utc': 'now',
+                                             'participants': [{'conditions': [{'card': card, 'settle': step}]}], **change}))
+        return paths
+    return write
 
 
-def test_a_run_uses_12_calls_and_reviewers_do_not_see_the_brief(plan, tmp_path):
+def test_both_briefs_of_every_idea_are_planned_and_reviewed_blind(plan, files, tmp_path):
     caller = agent()
-    record = handoff.run(plan, tmp_path / 'out.json', caller)
-    assert record['calls'] == len(caller.seen) == 12
+    record = handoff.run(plan, files(), tmp_path / 'out.json', caller)
+    assert record['calls'] == len(caller.seen) == 24
     for role, payload in caller.seen:
-        assert set(json.loads(payload)) == ({'brief'} if role == 'planner' else {'owner_said', 'owner_also_knows', 'plan'})
-    assert record['summary']['conclusion'] == 'the brief is enough'
+        assert set(payload) == ({'brief'} if role == 'planner' else {'owner_said', 'owner_also_knows', 'plan'})
+    assert record['rows'][0]['after']['owner_said'][1] == {'question_on_page': 'Who sees it?', 'owner': 'Members only.'}
     with pytest.raises(FileExistsError):
-        handoff.run(plan, tmp_path / 'out.json', caller)
-    assert len(caller.seen) == 12
+        handoff.run(plan, files(), tmp_path / 'out.json', caller)
+    assert len(caller.seen) == 24
 
 
-@pytest.mark.parametrize('caller, conclusion', [
-    (agent(lambda role, card: [error()] if role == 'codex' and card in 'IJ' else []), 'improve the brief'),
-    (agent(lambda role, card: [error(), error()] if card == 'I' else []), 'the brief is enough'),
-    (agent(lambda role, card: [error('unsupported claim'), error(consequential=False)]), 'the brief is enough'),
-    (agent(readiness=lambda role, card: 'must ask first' if role == 'claude' and card in 'KL' else 'can start'), 'let the owner settle what is open'),
-    (agent(fail=lambda role, card: role == 'codex' and card == 'L'), 'none: a plan or review is missing')])
-def test_the_less_favorable_reviewer_decides(plan, tmp_path, caller, conclusion):
-    assert handoff.run(plan, tmp_path / 'out.json', caller)['summary']['conclusion'] == conclusion
+def asks(role, card, later):
+    return 'must ask first' if role == 'codex' and card in 'MN' and not later else 'can start'
+
+
+@pytest.mark.parametrize('caller, silent, conclusion', [
+    (agent(asks), '', 'keep the step'),
+    (agent(asks), 'M', 'take the step out'),
+    (agent(), '', 'take the step out'),
+    (agent(asks, lambda role, card, later: [error()] if role == 'claude' and card == 'P' and later else []), '', 'take the step out'),
+    (agent(asks, lambda role, card, later: [error('unsupported claim'), error(consequential=False)] if later else []), '', 'keep the step'),
+    (agent(asks, fail=lambda role, card, later: role == 'claude' and card == 'P'), '', 'none: a brief, plan or review is missing'),
+    (agent(asks), 'MNOP', 'none: a brief, plan or review is missing')])
+def test_the_rule_decides(plan, files, tmp_path, caller, silent, conclusion):
+    assert handoff.run(plan, files(silent), tmp_path / 'out.json', caller)['summary']['conclusion'] == conclusion
 
 
 def test_only_errors_with_a_real_quote_count():
@@ -75,9 +90,12 @@ def test_only_errors_with_a_real_quote_count():
     assert not handoff.checked(error('lost requirement', 'Publish the list', ''), PLAN, said)
 
 
-def test_a_changed_plan_is_refused_before_any_call(plan, tmp_path):
-    plan.write_text('{}')
+@pytest.mark.parametrize('change', [{'input_hashes': {}}, {'settle': False}, 'plan', 'missing card'])
+def test_other_inputs_than_the_frozen_ones_are_refused_before_any_call(plan, files, tmp_path, change):
+    paths = files(**(change if isinstance(change, dict) else {}))
+    if change == 'plan':
+        plan.write_text('{}')
     caller = agent()
     with pytest.raises(SystemExit):
-        handoff.run(plan, tmp_path / 'out.json', caller)
-    assert not caller.seen
+        handoff.run(plan, paths[1:] if change == 'missing card' else paths, tmp_path / 'out.json', caller)
+    assert not caller.seen and not (tmp_path / 'out.json').exists()

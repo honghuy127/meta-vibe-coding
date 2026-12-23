@@ -7,7 +7,10 @@ as a fresh server. Teach-back is asked first from the participant's own
 notes (the page hidden), then with the final page. Everything is labelled simulation: it
 supplies no human participant, consent or comprehension evidence.
 
-    simulate_sessions.py run --output FILE [--participants 1,2,3,4] [--card I]
+With --settle, the participant instead answers the open decisions of the final result once, and the
+record keeps the brief from before and after that step (T050).
+
+    simulate_sessions.py run --output FILE [--participants 1,2,3,4] [--card M] [--settle]
 """
 import argparse, asyncio, hashlib, json, logging, os, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
@@ -26,7 +29,7 @@ from meta_vibe_coding.contracts import native_schema  # noqa: E402
 from meta_vibe_coding.core import only_unknown  # noqa: E402
 from meta_vibe_coding.models import Model  # noqa: E402
 
-TEMPLATE_PATH = 'artifacts/l0-session-template-v5.json'
+TEMPLATE_PATH = 'artifacts/l1-session-template-v6.json'
 TEMPLATE = json.loads((REPO / TEMPLATE_PATH).read_text())
 CARDS = {card['id']: card for card in TEMPLATE['idea_cards']}
 TEACH_BACK = TEMPLATE['teach_back']
@@ -65,6 +68,19 @@ class Step(Model):
 class TeachBack(Model):
     answers: list[str] = Field(min_length=5, max_length=5)
 
+
+class NumberedAnswer(Model):
+    number: int
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class Settled(Model):
+    answers: list[NumberedAnswer]
+
+
+SETTLE_TASK = """Someone is about to start on this plan. Before they do, look at "Open decisions" on the page and
+answer the ones you can, in your own words. Each answer has the number of its open decision. Leave out every
+decision that you cannot answer."""
 
 SYSTEM = """You are role-playing a participant in a usability study of a software-advice prototype.
 You are {persona}. {behaviour} You are not a software expert. Stay in character; use only what the page shows,
@@ -133,6 +149,9 @@ class ModelParticipant:
 
     def teach_back(self, payload):
         return self.ask(TeachBack, payload)
+
+    def settle(self, payload):
+        return self.ask(Settled, payload)
 
 
 class _Collect(logging.Handler):
@@ -272,7 +291,29 @@ def recall(participant, payload: dict) -> list[str | None]:
         return [None] * len(TEACH_BACK)
 
 
-def run_condition(participant, card: dict, app, record: dict | None = None) -> dict:
+def settle_open(participant, card: dict, driver: PageDriver, record: dict) -> None:
+    """One pass over the open decisions, with one Retry, between two copies of the brief."""
+    def current() -> str | None:
+        shown = driver.send({'cmd': 'brief'})
+        return shown['brief'] if shown['can_save'] else None
+    settled = record['settle'] = {'brief_before': current(), 'answers': [], 'brief_after': None}
+    state = driver.send({'cmd': 'view'})
+    if 'settle' not in state['actions']:
+        return
+    settled['page_seen'] = state['page']
+    try:
+        settled['answers'] = [a.model_dump() for a in participant.settle({'idea_card': card, 'task': SETTLE_TASK, 'page': state['page']}).answers]
+    except (ValidationError, ValueError) as exc:
+        settled['participant_format_error'] = type(exc).__name__
+    if not settled['answers']:
+        return
+    state = driver.send({'cmd': 'act', 'action': 'settle', 'text': '', 'answers': settled['answers']})
+    if 'retry' in state['actions']:
+        state = driver.send({'cmd': 'act', 'action': 'retry', 'text': ''})
+    settled.update(final_page=state['page'], brief_after=current())
+
+
+def run_condition(participant, card: dict, app, record: dict | None = None, settle: bool = False) -> dict:
     driver = PageDriver(app)
     events, notes, history = [], '', []
     record = {} if record is None else record
@@ -318,6 +359,10 @@ def run_condition(participant, card: dict, app, record: dict | None = None) -> d
                             **({'browser': 'engineering-brief.json saved to Downloads'} if state.get('downloaded') else {})})
             events.append(event)
         final_page = driver.send({'cmd': 'view'})['page']
+        if settle:
+            record.update(final_page=final_page, final_notes=notes, tasks=task_results(events))
+            settle_open(participant, card, driver, record)
+            return record
     finally:
         driver.close()
     # Set as they arrive: a participant that stops here keeps the finished session.
@@ -336,7 +381,7 @@ def run_condition(participant, card: dict, app, record: dict | None = None) -> d
 
 
 def run_participant(number: int, participant, app_factory, save=lambda: None, into: list | None = None,
-                    card: str | None = None) -> dict:
+                    card: str | None = None, settle: bool = False) -> dict:
     record = {'participant': number, 'simulated': True, 'persona': PERSONAS[number], 'behaviour': BEHAVIOURS[number],
               'conditions': [], 'participant_calls': getattr(participant, 'calls', [])}
     if into is not None:
@@ -344,7 +389,7 @@ def run_participant(number: int, participant, app_factory, save=lambda: None, in
     for card_id in [card] if card else ORDERS[number]:
         condition = {'card': card_id}
         record['conditions'].append(condition)
-        run_condition(participant, CARDS[card_id], app_factory(), condition)
+        run_condition(participant, CARDS[card_id], app_factory(), condition, settle)
         save()  # A later failure must not lose a finished session.
     return record
 
@@ -366,6 +411,7 @@ def main(argv=None) -> int:
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--participants', default='1,2,3,4')
     parser.add_argument('--card', choices=sorted(CARDS), help='run only this idea card instead of the planned order')
+    parser.add_argument('--settle', action='store_true', help='answer the open decisions instead of the teach-back')
     parser.add_argument('--participant-model', default='claude-haiku-5-5')
     parser.add_argument('--product-model', default='claude-sonnet-5-6')
     args = parser.parse_args(argv)
@@ -378,7 +424,7 @@ def main(argv=None) -> int:
               'git_dirty': bool(subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=REPO,
                                                capture_output=True, text=True).stdout.strip()),
               'input_hashes': input_hashes(),
-              'product_model': args.product_model, 'participant_model': args.participant_model,
+              'settle': args.settle, 'product_model': args.product_model, 'participant_model': args.participant_model,
               'limits': 'Simulation only: generated personas and answers, no human participant, consent or comprehension evidence.',
               'participants': []}
     descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -390,7 +436,7 @@ def main(argv=None) -> int:
         print(f'participant {number}', flush=True)
         try:
             run_participant(number, ModelParticipant(number, args.participant_model),
-                            lambda: create_app(agents.CodingAgent()), write, record['participants'], args.card)
+                            lambda: create_app(agents.CodingAgent()), write, record['participants'], args.card, args.settle)
         except Exception as exc:  # Keep earlier participants; record where the run stopped.
             record['stopped'] = {'participant': number, 'error': f'{type(exc).__name__}: {str(exc)[:500]}'}
             write()

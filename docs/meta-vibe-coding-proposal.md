@@ -140,6 +140,9 @@ Add as little as the evidence asks for:
    owner settles them in plain language, and compare it with the current page on new ideas.
 4. If the briefs are enough, ship short instructions for handing one over.
 
+Step 1 was run on 2026-12-23 ([T048](work-board.md#t048-can-a-coding-agent-start-from-the-saved-briefs)) and led to
+step 3. The new step is built and still has to show a benefit in T050.
+
 ## Examples that guide development
 
 Use varied software ideas to check general behavior. A public club website, local

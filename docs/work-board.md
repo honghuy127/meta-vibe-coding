@@ -107,7 +107,8 @@ authorize live calls, a release, spending or access to personal data.
 | T046 | Run C05 again and four full simulated owner sessions on new ideas | done | Claude Code; at most 42 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v11](../artifacts/l0-acceptance-cases-v11.json), [template v5](../artifacts/l0-session-template-v5.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [case results](../artifacts/2026-12-22-acceptance-cases-v11.json), [sessions](../artifacts/2026-12-22-simulated-owner-sessions-v5.json), [reviews](../artifacts/2026-12-23-ai-review-t046.json), this board | Ran once: 29 product calls, none failed. C05, V02 and the advice on four new ideas pass with both reviewers. Claude says ready, Codex not ready, so not ready stands. Next: check the fixes, then the owner's decision. See [note](#t046-c05-again-and-full-owner-sessions). |
 | T047 | Check the last code fixes, then close Level 0 | done | Claude Code; one Claude and one Codex reviewer, no product calls, authorized by repository owner on 2026-12-23 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, README, [reviews](../artifacts/2026-12-23-ai-review-t047.json), this board | Three checks. Claude: no blocking defect. Codex: blocking defects, all when the app is updated while an older development page or idea is in the browser. Fixed, last fixes checked by their author only. Accepted by the owner with this limit (D031). See [note](#t047-last-code-fixes). |
 | T048 | Measure whether a coding agent can start from the saved briefs alone | done | Claude Code; at most 12 calls, authorized by repository owner on 2026-12-23 | `scripts/handoff_test.py`, `tests/`, [frozen plan](../artifacts/l1-handoff-plan-t048.json), [result](../artifacts/2026-12-23-l1-handoff-t048.json) | Rule outcome: let the owner settle what is open, exactly at its threshold and by Codex's ratings only. See [note](#t048-can-a-coding-agent-start-from-the-saved-briefs). |
-| T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | active | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Follows from T048. See [note](#t049-answer-the-open-decisions). |
+| T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | review | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Built and checked by its author with doubles and in Chrome. Needs one AI code review. See [note](#t049-answer-the-open-decisions). |
+| T050 | Compare the briefs from before and after the owner answers the open decisions | ready | Claude Code; not authorized yet: at most 28 product calls, 24 planner and reviewer calls, and simulated owners | `scripts/`, [idea cards](../artifacts/l1-session-template-v6.json), a frozen plan | After T049's review. Freeze the plan, then run once. See [note](#t049-answer-the-open-decisions). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -986,4 +987,24 @@ Next action: T049.
 
 ### T049: Answer the open decisions
 
-In progress.
+When a result can be saved and asks nothing, the page now puts a text box under each open decision. The owner
+fills in any of them and sends them together. This uses one assessment, and the result asks no new question.
+
+- Each answer is its own owner message with the decision's text beside it (`asked`), so the quote check never
+  takes the question for the owner's words. An answer settles only the decision it was given for.
+- The prompt did not change, and without such answers the agent gets the same input as before. The Level 0
+  evidence therefore still describes the agent's input; the page's layout is new.
+- Typed text stays with its decision after a failure or a correction. If the decision is gone, the page shows
+  the text to copy. Saving a brief while typed answers are not sent gives a notice.
+
+Checks: 217 Python and 48 page tests pass. In Chrome with a fake agent, one answer was typed, failed once, and
+was in the brief after Retry. Only the author has checked this. It has not run with a live agent.
+
+**T050, the comparison.** Four new idea cards (M to P) were written after the page was built. Each simulated
+owner uses the page as before; the brief is copied, the owner answers the open decisions once, and the brief is
+copied again. A fresh planner gets each brief, and one Claude and one Codex reviewer check each plan without
+knowing that there are two versions. The rule is in `scripts/handoff_test.py`: keep the step if no reviewer has
+more worse than better ideas and one reviewer has at least two more better than worse. Otherwise the step is
+taken out. The plan is frozen after the code review and before the first session.
+
+Next action, for the owner to authorize: the code review, then T050.

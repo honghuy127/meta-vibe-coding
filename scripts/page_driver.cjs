@@ -38,6 +38,7 @@ const tagline = fixed(/<header>[\s\S]*?<p>([\s\S]*?)<\/p>/);
 const storageNotice = fixed(/<p>(Your current idea[\s\S]*?)<\/p>/);
 const briefCaution = fixed(/<\/summary><p>([\s\S]*?)<\/p>/);
 const briefPurpose = fixed(/<p class="muted">(The brief is[\s\S]*?)<\/p>/);
+const settleHint = fixed(/<form id="settle-form"[\s\S]*?<p class="muted">([\s\S]*?)<\/p>/);
 const footer = fixed(/<footer>([\s\S]*?)<\/footer>/);
 
 // --- stdio plumbing -------------------------------------------------------------------
@@ -77,6 +78,7 @@ vm.runInNewContext(script, context, {filename: 'app.js'});
 // --- what the participant sees ----------------------------------------------------------
 const el = (id) => elements.get(id);
 const visible = (id) => el(id) && !el(id).hidden;
+const settleList = () => el('settle-list').children;
 function serialize(node) {
   if (node.hidden) return '';
   if (node.tag === 'h3') return `\n### ${node.textContent}`;
@@ -100,6 +102,8 @@ function view() {
     if (visible('result')) {
       out.push(`\n## What this means for you   [${el('disposition').textContent}]`);
       out.push(serialize(el('owner')));
+      if (visible('settle-form')) out.push(`\n### Open decisions\n${settleHint}\n${settleList().map((label, index) => `${index + 1}. ${label.text} [Text box]`).join('\n')}\n[Button: Update the plan with these answers]`);
+      add('', 'settle-draft');
       out.push(developerViewOpen.value ? `\nDeveloper View · JSON brief (opened):\n${briefCaution}\n${el('brief').textContent}` : '\n[Folded section: Developer View · JSON brief]');
       out.push(briefPurpose);
       out.push(`[Button: Download brief${el('download').disabled ? ' (disabled)' : ''}]`);
@@ -122,6 +126,7 @@ function actions() {
     if (visible('provisional') && !el('provisional').disabled) list.push('provisional');
     list.push('correct');
     if (visible('retry')) list.push('retry');
+    if (visible('result') && visible('settle-form') && !el('settle').disabled) list.push('settle');
     if (visible('result')) { list.push('open_developer_view'); if (!el('download').disabled) list.push('download'); }
   }
   return list;
@@ -140,6 +145,10 @@ async function act(command) {
   if (action === 'i_dont_know') await el('unknown').fire('click');
   if (action === 'provisional') await el('provisional').fire('click');
   if (action === 'correct') { el('correction').value = text; await el('correction-form').fire('submit'); }
+  if (action === 'settle') {
+    for (const {number, text: typed} of command.answers) if (settleList()[number - 1]) settleList()[number - 1].children[0].value = typed;
+    await el('settle-form').fire('submit');
+  }
   if (action === 'retry') await el('retry').fire('click');
   if (action === 'open_developer_view') developerViewOpen.value = true;
   if (action === 'download') {
