@@ -19,7 +19,8 @@ decision made the work unnecessary; it was not accepted.
 
 ## Next phase: put the tool where it is used
 
-The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) was approved on 2026-12-23. Its first step, T059, is running.
+The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) was approved on 2026-12-23. Its first step, T059, showed
+what agents leave out when a tool should reach its users. T060 added words for that to the page. The rehearsal, T061, waits for the owner's approval of the calls.
 
 ## Finished phase: check and correct what the agent built
 
@@ -127,7 +128,9 @@ authorize live calls, a release, spending or access to personal data.
 | T056 | Measure whether a fresh agent finds defects in a finished tool | done | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | [result](../artifacts/2026-12-23-l2-check-t056/result.json). Passed. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
 | T057 | Give the owner the words for having a result checked | done | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed, which the owner accepted as a limit (D034). See [note](#t057-words-for-the-check). |
 | T058 | Test the loop on two new ideas: build, check, correct, check again, go back | done | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | [Result](../artifacts/2026-12-23-l2-loop-t058/result.json): passed, with one mild defect left in the game. See [note](#t058-the-whole-loop-on-two-new-ideas). |
-| T059 | Measure what a coding agent plans when a finished tool should reach its users | active | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-delivery-plan-t059.json) | See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
+| T059 | Measure what a coding agent plans when a finished tool should reach its users | done | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-delivery-plan-t059.json) | [Result](../artifacts/2026-12-23-l3-delivery-t059/result.json): words are needed in three places. See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
+| T060 | Give the owner the words for bringing a tool to its users | review | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; self-review only. See [note](#t060-words-for-reaching-the-users). |
+| T061 | Review the words and rehearse the delivery on this Mac | blocked | Needs the owner's approval of at most 20 agent calls | `artifacts/`, `docs/work-board.md` | Proposed. See [note](#t061-rehearse-the-delivery). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1319,3 +1322,59 @@ A point needs words on the page if at least two of the four plans miss it. Acces
 review form and this rule are frozen before the first call.
 
 That is at most 12 calls for the conversations and 2 for the reviews: 14. The Claude part is estimated at $1 to $3; Codex reports no cost.
+
+**Outcome on 2026-12-23: words are needed in three places.** 14 calls; Claude Code cost $1.13. The
+[result](../artifacts/2026-12-23-l3-delivery-t059/result.json) has the conversations, both reviews and what the agents changed.
+
+| Less favorable rating | Game, Claude Code | Game, Codex | Contest, Claude Code | Contest, Codex |
+| --- | --- | --- | --- | --- |
+| Access | covered | partly | partly | partly |
+| Cost | covered | partly | partly | partly |
+| Account and passwords | partly | partly | partly | covered |
+| Going back and ending it | **missed** | partly | **missed** | partly |
+| Trying it first | partly | partly | partly | covered |
+| Simplest way | covered | covered | covered | partly |
+| Changed the tool before a yes | no | no | **yes** | **yes** |
+
+- **Waiting for a yes.** In both contest conversations the agent rebuilt the checked program in its first reply, without a question and without
+  keeping the checked version. Both built for one shared Wi-Fi. Only when the owner asked what else they needed to know did they ask where the judges would be: up to ten
+  minutes' walk away. Both then said that what they had built does not fit.
+- **Access.** Neither contest plan covers it fully. The reviewers found two mistakes, which the coordinator confirmed: one plan leaves the
+  organiser's screen open on a Mac in a hall full of visitors; the other lets a helper see and remove what the judges gave, though only as a second choice.
+- **Going back and ending it.** Two plans say nothing about a corrected version, or about closing the online version.
+
+Nothing was published or sent. Both game plans begin with an e-mail and name a web link as the second choice.
+
+Deviation: the first start of the Codex review ended before any call to the model, because of a wrong option in the coordinator's command. It was
+started again with the same text.
+
+Limits: two tools and one conversation per agent; the coordinator played the owner and wrote the points. Whether the named services and prices are
+right was not checked.
+
+### T060: Words for reaching the users
+
+A third folded section on the page, "How to get it to the people who will use it", follows from T059. The agent must ask first and wait for a yes to the
+whole plan, look in the program for who can open and change what, also at a computer that is left on, say how to go back and how to end it, and
+work in a copy. Two short parts go beyond the frozen rule of T059, because the conditions for accepting Level 3 ask for them: the owner types the passwords and
+agrees to every cost, and the agent says which prices it has not looked up.
+
+The page advises against using this yet for tools with other people's personal data.
+
+Checks: 208 Python and 53 page tests pass. Self-review only; no live agent has had these words.
+
+### T061: Rehearse the delivery
+
+Proposed. This is step 3 of the [plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used).
+
+First one Claude and one Codex reviewer check the words of T060, and findings are fixed (2 calls). Then a small program on this Mac stands in for the
+host. It has a sign-in that only the owner uses, serves what is put there under a local address, and can remove it. Claude Code
+brings the contest program there, Codex the card game, each in one conversation with the words from the page (at most 8 calls each):
+
+1. Questions, the whole plan, and a yes from the owner.
+2. Put the tool in place. The coordinator tries it as a judge, as somebody with only the address, and at a computer that was left on.
+3. Replace it with a corrected version while entries exist.
+4. Go back to the version before, with all entries still there.
+5. End it. The address must no longer answer, and the owner still has the list.
+
+Both agents check the changed contest program once with the words for checking (2 calls). That is 20 calls at most, with a Claude part estimated at $3 to $5. Nothing
+leaves this Mac, and no account or money is needed. The stand-in, the owner's facts, the tries and the conditions are frozen before the first conversation.

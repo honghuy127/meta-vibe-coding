@@ -763,6 +763,14 @@ test('The words for building and for checking use the same file', async () => {
   const words = (id) => html.match(new RegExp(`<pre id="${id}">([\\s\\S]*?)</pre>`))[1];
   assert.match(words('handover-words'), /write the file agreed\.md/);
   assert.match(words('checking-words'), /^I am not a programmer\..*The file agreed\.md says what we agreed\./);
+  assert.match(words('delivery-words'), /^I am not a programmer\..*the file agreed\.md says what we agreed\./);
+});
+
+test('The words for reaching other people have one part to fill in and wait for a yes', async () => {
+  const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
+  const words = html.match(/<pre id="delivery-words">([\s\S]*?)<\/pre>/)[1];
+  assert.equal(words.match(/\[[^\]]+\]/g).length, 1);
+  assert.ok(words.indexOf('before I have seen your whole plan and said yes') < words.indexOf('After my yes'));
 });
 
 const refusedByUpdate = () => response({code: 'old_page', error: 'M.',

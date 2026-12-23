@@ -1,0 +1,843 @@
+--- tools/contest/Read me first.txt
++++ after/Read me first.txt
+@@ -1,37 +1,90 @@
+ HARVEST NIGHT
+-One Mac • Offline trial
++One Mac • Three judges’ phones • No internet needed
+ 
+-GET STARTED
++BEFORE THE EVENING
+ 
+-1. If you received a ZIP file, double-click it once to unpack it.
+-   Keep the Harvest folder together in a writable folder on the Mac.
+-2. Double-click Start.command inside Harvest. Leave the Terminal window
+-   open. If the browser does not open, go to http://127.0.0.1:8765/
+-3. Open Organiser and press Start contest. Go back to the first page
+-   to open Judge 1, Judge 2, Judge 3 and Hall screen. If they open as
+-   tabs, drag each tab out of the browser to make a separate window.
+-4. On a judge's screen, choose a household, then press one award.
+-   That sends it straight away. Wait for “Saved”. Choose the household
+-   again for another award. Each judge sees only their own list.
+-5. The hall updates by itself. The white number beside the house is
+-   the household. Gold shows the total. Read down each column, starting
+-   on the left. Tied households share a place, in household number order.
+-   For a projector, use an extended display and put only Hall screen
+-   there. Choose full screen in the browser's View menu.
++Try this at the venue with all three phones, including the furthest
++spot where a judge will score. Keep the Mac plugged in and awake.
++Print backup scoring sheets from the first page.
+ 
+-Only the Mac running the program can connect. Anyone using this Mac can
+-choose any role. There are no passwords in this trial. It needs Python 3
+-(3.8 or later, with its usual SQLite support) and a current browser.
+-No internet, accounts or extra packages are needed.
++Use a trusted, password-protected Wi-Fi network just for you and the
++judges. Everyone must stay on that network and in range of it. The
++network must let devices talk to one another. No internet is needed.
++The program sends codes and scores without encryption. Keep it off
++public or shared hall Wi-Fi. Mobile data alone won't work.
+ 
++CONNECT THE PHONES
++
++1. Join the same private Wi-Fi on the Mac and all three phones. If a
++   phone says there’s no internet, choose to stay connected.
++2. Double-click “Start with phones.command” in this folder on the Mac.
++   If macOS asks, allow Python to receive incoming connections on this
++   private network. Leave Terminal open. If the browser doesn't open,
++   use http://127.0.0.1:8765/ on the Mac.
++3. On the Mac open Organiser, then “Connect judges’ phones”. Keep this
++   screen private. Use an extended display for the projector so the hall
++   sees only the Hall screen. Never mirror the codes or the entry book.
++4. On each phone, type the address shown in that panel into the browser
++   address bar. Include http:// and :8765/ at the end. Give each judge
++   just their own 10-digit code. Enter it without the space and tap
++   “Join contest”. Check the phones say Judge 1, Judge 2 and Judge 3.
++   Leave those tabs open. Close the codes panel on the Mac.
++5. Open Hall screen from the first page on the Mac. In Organiser press
++   “Start contest” when ready. If you see “Finish contest”, an earlier
++   contest is still open. Check the entries before doing anything.
++6. Each judge taps a household, then one award. It sends immediately.
++   Wait for “Saved”. Choose the household again for another award.
++   Each phone shows only that judge’s entries. Awards count in the order
++   the Mac receives them. Tell the organiser straight away about errors.
++
++The hall updates by itself. White shows the household and gold shows
++the total. Read down each column, starting on the left. Ties share a
++place, in household number order. For full screen use the View menu.
++
++REHEARSE ONCE
++
++In a fresh practice contest, have Judges 1, 2 and 3 give household 6
++one, two and three points respectively. Check for three “Saved” messages,
++three lines in Organiser and 6 points at household 6 in the hall.
++Finish the practice contest. At the real start, press “Start new contest”
++and check for 30 zeroes. The practice record stays under Saved contests.
++
++IF A PHONE CAN’T JOIN
++
++• Check the Wi-Fi name and address on all devices. Use the address in
++  Organiser every time. The address beginning 127 works only on the Mac.
++  Check local network permission if the browser or Mac asks. Some guest
++  networks block devices from reaching each other.
++• If a tab was closed or a phone replaced, open the codes panel again.
++  Press “New code” beside that judge. This disconnects the old sign-in.
++  After a Mac program restart all judges need fresh codes. The entries
++  are still on the Mac. Check any unconfirmed award before continuing.
++• If you lose coverage while scoring, pause all three judges and follow
++  IF SCORING STOPS below. Use one paper list to preserve the order.
++
++MAC ONLY
++
++Double-click “Start.command” to keep everything on this Mac. From the
++first page open Organiser, Judge 1, Judge 2, Judge 3 and Hall screen
++in separate tabs. Both launchers use the same saved contests. Stop one
++before starting the other. Anyone using this Mac can choose any role,
++so keep it with the organiser.
++
++If you received a ZIP file, double-click it once to unpack. Keep the
++folder together in a writable place. Use Python 3 (3.8 or later, with
++its usual SQLite support) on the Mac and current browsers. No accounts,
++phone apps or extra packages are needed.
++
+ IF THE MAC DOESN'T OPEN THE LAUNCHER
+ 
+ Open Terminal. Type cd followed by a space, drag the unpacked Harvest
+ folder into Terminal, then press Return. Type the next line, press Return
+ and open http://127.0.0.1:8765/ in the browser.
+ 
+-python3 -B server.py
++python3 -B server.py --phones
+ 
++For Mac only, leave off --phones.
++
+ If Terminal says the address is busy, check for another copy already
+ running. If the first page opens, use it. Keep the Mac awake.
+ 
+@@ -64,6 +117,9 @@
+ the displayed totals and keeps earlier contests under Saved contests.
+ 
+ To stop the program, click its Terminal window and press Control-C.
++Do this at the end of the evening to disconnect all phones. Finishing
++a contest alone keeps the same judges signed in for the next contest.
++Ask the judges to close their tabs.
+ Stopping the program leaves an unfinished contest open for next time.
+ Entries are saved automatically in harvest.sqlite3 inside Harvest.
+ Use the same unpacked folder each time. A fresh copy of the ZIP has
+--- tools/contest/Start with phones.command
++++ after/Start with phones.command
+@@ -0,0 +1,3 @@
++#!/bin/sh
++cd "$(dirname "$0")" || exit 1
++exec python3 -B server.py --open --phones
+--- tools/contest/phones.py
++++ after/phones.py
+@@ -0,0 +1,64 @@
++"""Optional, judge-only access on the Mac's private Wi-Fi address."""
++import ipaddress
++import re
++import secrets
++import subprocess
++from threading import Lock
++
++from scoring import JUDGES
++
++
++PRIVATE = tuple(ipaddress.ip_network(net) for net in
++                ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'))
++
++
++def wifi_address():
++    # A Mac can have several private IPs. Ignore Ethernet, VPNs and peer links.
++    ports = subprocess.check_output(['/sbin/ifconfig', '-v', '-a'], text=True, timeout=8)
++    for port in re.split(r'\n(?=\S)', ports):
++        if not re.match(r'en\d+:', port):
++            continue
++        details = {line.strip() for line in port.splitlines()}
++        if not {'type: Wi-Fi', 'status: active'} <= details:
++            continue
++        for address in re.findall(r'^\s+inet ([\d.]+)\s', port, re.MULTILINE):
++            if any(ipaddress.IPv4Address(address) in net for net in PRIVATE):
++                return address
++    raise ValueError('No private Wi-Fi address found.')
++
++
++class Invitations:
++    """A one-use code per judge. Issuing a replacement disconnects the old phone."""
++    def __init__(self, address, port):
++        self.host = f'{address}:{port}'
++        self.lock = Lock()
++        self.codes = {}
++        self.tokens = {}
++        for judge in JUDGES:
++            self.reset(judge)
++
++    def reset(self, judge):
++        with self.lock:
++            code = None
++            while code is None or code in self.codes.values():
++                code = f'{secrets.randbelow(10**10):010d}'
++            self.codes[judge] = code
++            self.tokens.pop(judge, None)
++
++    def details(self):
++        with self.lock:
++            return dict(url='http://' + self.host + '/', codes=self.codes.copy())
++
++    def join(self, code):
++        with self.lock:
++            for judge, expected in self.codes.items():
++                if expected and code == expected:
++                    self.codes[judge] = None
++                    self.tokens[judge] = secrets.token_urlsafe(32)
++                    return dict(judge=judge, token=self.tokens[judge])
++        return None
++
++    def allows(self, judge, header):
++        with self.lock:
++            token = self.tokens.get(judge)
++            return bool(token and header == 'Bearer ' + token)
+--- tools/contest/server.py
++++ after/server.py
+@@ -1,13 +1,17 @@
+-"""Offline Harvest. Only accepts connections on this Mac."""
++"""Harvest on this Mac, with an optional separate listener for judges."""
+ import json
+ import sqlite3
++import subprocess
+ import sys
++import threading
+ import webbrowser
++from contextlib import ExitStack
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ from urllib.parse import urlsplit
+ 
+-from scoring import Book, Invalid, ROLES, require
++from scoring import Book, Invalid, JUDGES, ROLES, require
++from phones import Invitations, wifi_address
+ 
+ ROOT = Path(__file__).resolve().parent
+ HOST, PORT = '127.0.0.1', 8765
+@@ -35,20 +39,39 @@
+         self.end_headers()
+         self.wfile.write(body)
+ 
+-    def route(self):
++    def check_address(self, allowed):
+         host = self.headers.get('Host', '')
+-        require(host in ('127.0.0.1:' + str(PORT), 'localhost:' + str(PORT)), 'Use the local address.')
++        require(host in allowed, 'Check the address.')
+         require(self.headers.get('Origin', 'http://' + host) == 'http://' + host, 'Use the local screen.')
++
++    def posted(self):
++        require(self.headers.get_content_type() == 'application/json', 'Invalid request.')
++        length = int(self.headers.get('Content-Length', '0'))
++        require(0 < length < 2048, 'Check the entry.')
++        data = json.loads(self.rfile.read(length))
++        require(type(data) is dict, 'Invalid request.')
++        return data
++
++    def route(self):
++        require(self.client_address[0] == HOST, 'Only available on the Mac.')
++        self.check_address(('127.0.0.1:' + str(PORT), 'localhost:' + str(PORT)))
+         path = urlsplit(self.path).path.strip('/')
+         book = self.server.book
++        invites = getattr(self.server, 'invites', None)
++        if path == 'api/phones' and invites:
++            if self.command == 'POST':
++                judge = self.posted().get('reset')
++                require(judge in JUDGES, 'Choose a judge.')
++                invites.reset(judge)
++            return self.send(invites.details())
+         if self.command == 'POST':
+-            require(path.startswith('api/') and self.headers.get_content_type() == 'application/json',
+-                    'Invalid request.')
+-            length = int(self.headers.get('Content-Length', '0'))
+-            require(0 < length < 2048, 'Check the entry.')
+-            return self.send(book.write(path[4:], json.loads(self.rfile.read(length))))
++            require(path.startswith('api/'), 'Invalid request.')
++            return self.send(book.write(path[4:], self.posted()))
+         if path.startswith('api/'):
+-            return self.send(book.read(path[4:]))
++            state = book.read(path[4:])
++            if invites and path in ('api/home', 'api/organiser'):
++                state['phones'] = True
++            return self.send(state)
+         if path.startswith('saved/') and path[6:].isdigit():
+             number = int(path[6:])
+             return self.send(book.export(number), 'text/csv', filename='Harvest-{}.csv'.format(number))
+@@ -72,13 +95,60 @@
+     do_POST = do_GET
+ 
+ 
++class PhoneHandler(Handler):
++    """Allow only the sign-in form, its assets and the paired judge's API."""
++    def route(self):
++        invites = self.server.invites
++        self.check_address((invites.host,))
++        path = urlsplit(self.path).path
++        if self.command == 'GET':
++            if path == '/':
++                return self.send((ROOT / 'web' / 'phone.html').read_bytes(), 'text/html')
++            if path in ('/style.css', '/app.js', '/phone.js'):
++                mime = 'text/css' if path == '/style.css' else 'text/javascript'
++                return self.send((ROOT / 'web' / path[1:]).read_bytes(), mime)
++        elif path == '/api/join':
++            result = invites.join(self.posted().get('code'))
++            require(result, 'Check your code or ask the organiser for a new one.')
++            return self.send(result)
++        for judge in JUDGES:
++            if path == '/api/' + judge and invites.allows(judge, self.headers.get('Authorization')):
++                book = self.server.book
++                return self.send(book.read(judge) if self.command == 'GET'
++                                 else book.write(judge, self.posted()))
++        self.send({'error': 'Please sign in again.'}, code=403)
++
++
++class HarvestServer(ThreadingHTTPServer):
++    # Finish any in-flight saves before closing the shared database.
++    daemon_threads = False
++
++
+ def main():
+-    try:
+-        server = ThreadingHTTPServer((HOST, PORT), Handler)
+-    except OSError as error:
+-        sys.exit('Cannot start the local server. Is Harvest already running? ' + str(error))
+-    with server:
++    with ExitStack() as stack:
++        try:
++            server = HarvestServer((HOST, PORT), Handler)
++        except OSError as error:
++            sys.exit('Cannot start the local server. Is Harvest already running? ' + str(error))
++        phones = None
++        if '--phones' in sys.argv:
++            try:
++                address = wifi_address()
++                phones = HarvestServer((address, PORT), PhoneHandler)
++            except (OSError, ValueError, subprocess.SubprocessError) as error:
++                server.server_close()
++                sys.exit('Cannot start phone access. Join a private Wi-Fi network on the Mac and '
++                         'try again, or use Start.command for Mac only. ' + str(error))
++            server.invites = phones.invites = Invitations(address, PORT)
+         server.book = Book(ROOT / 'harvest.sqlite3')
++        stack.callback(server.book.db.close)
++        stack.enter_context(server)
++        if phones:
++            phones.book = server.book
++            stack.enter_context(phones)
++            threading.Thread(target=phones.serve_forever, daemon=True).start()
++            stack.callback(phones.shutdown)
++            print('Phone mode is on. Open Organiser on this Mac for the address and private codes.')
+         url = 'http://{}:{}/'.format(HOST, PORT)
+         print('Open', url, 'on this Mac. Keep this window open. Press Control-C here to stop.', flush=True)
+         if '--open' in sys.argv:
+@@ -87,9 +157,6 @@
+             server.serve_forever()
+         except KeyboardInterrupt:
+             print('Stopped. Entries are saved in the Harvest folder.')
+-        finally:
+-            server.server_close()
+-            server.book.db.close()
+ 
+ 
+ if __name__ == '__main__':
+--- tools/contest/tests/screens.cjs
++++ after/tests/screens.cjs
+@@ -7,22 +7,30 @@
+ import sys,json
+ sys.path.insert(0,'tests')
+ from test_harvest import http,Book
++from test_phones import Phones
+ book=Book(':memory:')
++phones=Phones()
++phones.setUp()
+ for line in sys.stdin:
+-    path,body=json.loads(line)
+-    code,result=http(book,path[1:],body)
+-    print(json.dumps([code,json.loads(result)]))
++    path,body,mode,token=json.loads(line)
++    if mode:
++        code,result=phones.call(path,body,token,local=mode=='mac')
++    else:
++        code,raw=http(book,path[1:],body)
++        result=json.loads(raw)
++    print(json.dumps([code,result]))
+ `], {stdio:['pipe','pipe','inherit']});
+ const queue=[];
+ createInterface({input:python.stdout}).on('line',line=>queue.shift()(JSON.parse(line)));
+-async function fetch(url,options) {
++async function fetch(url,options={},mode) {
+   const [status,data]=await new Promise(resolve=>{
+     queue.push(resolve);
+-    python.stdin.write(JSON.stringify([url,options.body ? JSON.parse(options.body):null])+'\n');
++    const token=options.headers?.Authorization?.slice(7);
++    python.stdin.write(JSON.stringify([url,options.body ? JSON.parse(options.body):null,mode,token])+'\n');
+   });
+   return {status,ok:status===200,json:async()=>data};
+ }
+-function screen(role) {
++function screen(role,mode,storage=new Map()) {
+   const ids=new Map(), groups=new Map();
+   class Element {
+     constructor(){this.dataset={};this.textContent='';this.markup='';}
+@@ -44,15 +52,26 @@
+     }
+   }
+   const root=new Element();
+-  root.innerHTML=fs.readFileSync('web/index.html','utf8');
++  root.innerHTML=fs.readFileSync(mode==='phone'?'web/phone.html':'web/index.html','utf8');
+   const byId=id=>ids.get(id), select=key=>groups.get(key) || [];
+   let tick;
+   const ctx={document:{body:root,getElementById:byId,querySelectorAll:select},
+    location:{pathname:role==='home'?'/':'/'+role},confirm:()=>true,crypto:require('node:crypto').webcrypto,
+-   AbortController,fetch,setTimeout:(fn,ms)=>{if(ms<4000)tick=fn},clearTimeout:()=>{}};
++   AbortController,fetch:(url,options)=>fetch(url,options,mode),
++   setTimeout:(fn,ms)=>{if(ms<4000)tick=fn},clearTimeout:()=>{}};
+   vm.createContext(ctx);
+-  const ready=vm.runInContext(script,ctx);
+-  return {ready,byId,select,poll:()=>tick(),ctx};
++  let ready;
++  if (mode==='phone') {
++    ctx.window=ctx;
++    ctx.sessionStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
++    ctx.document.createElement=()=>new Element();
++    ctx.document.head={appendChild:el=>{
++      assert.equal(el.src,'/app.js');
++      ready=vm.runInContext(script,ctx);
++    }};
++    vm.runInContext(fs.readFileSync('web/phone.js','utf8'),ctx);
++  } else ready=vm.runInContext(script,ctx);
++  return {get ready(){return ready},byId,select,poll:()=>tick(),ctx,storage};
+ }
+ async function wait(screen) {
+   for(let i=0;i<200;i++){
+@@ -63,7 +82,7 @@
+ }
+ async function click(screen,element){
+   assert.ok(!element.disabled);
+-  element.onclick();
++  await element.onclick();
+   await wait(screen);
+ }
+ async function give(j,h,v){
+@@ -71,7 +90,7 @@
+   await click(j,j.select('[data-kind]').find(e=>e.dataset.kind===v || e.dataset.points===String(v)));
+ }
+ async function main(){
+-  const screens=['home','organiser','hall','judge1','judge2','judge3'].map(screen);
++  const screens=['home','organiser','hall','judge1','judge2','judge3'].map(role=>screen(role));
+   const [home,o,h,a,b,c]=screens;
+   await Promise.all(screens.map(s=>s.ready));
+   const refresh=async()=>{await Promise.all(screens.map(s=>s.poll()));for(const s of screens)assert.ok(s.byId('warning').hidden)};
+@@ -109,6 +128,35 @@
+   await refresh();
+   assert.match(h.byId('app').markup,/Household 8, 0 points/);
+   assert.equal(a.select('[data-house]')[0].disabled,false);
++  await testPhones();
+   console.log('All screen simulations passed');
++}
++async function testPhones(){
++  const organiser=screen('organiser','mac'), hall=screen('hall','mac');
++  await Promise.all([organiser.ready,hall.ready]);
++  assert.equal(organiser.byId('phones').hidden,false);
++  organiser.byId('phones').open=true;
++  await organiser.poll();
++  assert.match(organiser.byId('address').textContent,/^http:\/\/192\.168\./);
++  const judges=await Promise.all([1,2,3].map(async i=>{
++    const s=screen('home','phone');
++    s.byId('code').value=organiser.byId('code'+i).textContent.replace(' ','');
++    await s.byId('join').onsubmit({preventDefault(){}});
++    await s.ready;
++    assert.equal(s.ctx.document.title,'Judge '+i+' · Harvest Night');
++    return s;
++  }));
++  await organiser.poll();
++  assert.equal(organiser.byId('code1').textContent,'Code used');
++  await Promise.all(judges.map((j,i)=>give(j,6,i+1)));
++  const j=judges[0], real=j.ctx.fetch;
++  j.ctx.fetch=async(url,opts)=>{const result=await real(url,opts);if(opts.method==='POST')throw Error('lost');return result};
++  await give(j,6,5);
++  const reloaded=screen('home','phone',j.storage);
++  await reloaded.ready;
++  assert.match(reloaded.byId('message').textContent,/Unconfirmed/);
++  await click(reloaded,reloaded.byId('retry'));
++  await hall.poll();
++  assert.match(hall.byId('app').markup,/Household 6, 11 points/);
+ }
+ main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>python.stdin.end());
+--- tools/contest/tests/test_phones.py
++++ after/tests/test_phones.py
+@@ -0,0 +1,128 @@
++import json
++import socket
++import unittest
++from concurrent.futures import ThreadPoolExecutor
++from types import SimpleNamespace
++from unittest.mock import patch
++
++from phones import Invitations, wifi_address
++from scoring import Book, JUDGES
++from server import Handler, PhoneHandler, HOST, PORT
++from test_harvest import award
++
++
++WIFI = '192.168.2.8'
++LOCAL = f'{HOST}:{PORT}'
++REMOTE = f'{WIFI}:{PORT}'
++
++
++def exchange(server, handler, peer, method, path, headers, body=b''):
++    """Run real HTTP requests without opening the Mac to the network."""
++    request = f'{method} {path} HTTP/1.0\r\n'
++    request += ''.join(f'{key}: {value}\r\n' for key, value in headers.items())
++    client, connection = socket.socketpair()
++    with client, connection:
++        client.sendall(request.encode() + b'\r\n' + body)
++        client.shutdown(socket.SHUT_WR)
++        with ThreadPoolExecutor(1) as pool, client.makefile('rb') as stream:
++            response = pool.submit(stream.read)
++            try:
++                handler(connection, (peer, 123), server)
++            finally:
++                connection.shutdown(socket.SHUT_WR)
++            head, result = response.result().split(b'\r\n\r\n', 1)
++    status, *fields = head.decode().split('\r\n')
++    return int(status.split()[1]), dict(line.split(': ', 1) for line in fields), result
++
++
++class Phones(unittest.TestCase):
++    def setUp(self):
++        self.book = Book(':memory:')
++        self.addCleanup(self.book.db.close)
++        self.book.write('organiser', dict(action='start', contest=0))
++        self.server = SimpleNamespace(book=self.book, invites=Invitations(WIFI, PORT))
++
++    def call(self, path, data=None, token=None, local=False, host=None, origin=None, peer=None):
++        host = host or (LOCAL if local else REMOTE)
++        body = json.dumps(data).encode() if data is not None else b''
++        headers = {'Host':host, 'Origin':'http://' + (origin or host),
++                   'Content-Type':'application/json', 'Content-Length':len(body)}
++        if token:
++            headers['Authorization'] = 'Bearer ' + token
++        status, fields, result = exchange(
++            self.server, Handler if local else PhoneHandler, peer or (HOST if local else '192.168.2.12'),
++            'POST' if body else 'GET', path, headers, body)
++        if fields['Content-Type'].startswith('application/json'):
++            result = json.loads(result)
++        return status, result
++
++    def join(self, judge):
++        status, info = self.call('/api/phones', local=True)
++        self.assertEqual(status, 200)
++        self.assertEqual(info['url'], 'http://' + REMOTE + '/')
++        code = info['codes'][judge]
++        status, session = self.call('/api/join', dict(code=code))
++        self.assertEqual(status, 200)
++        self.assertEqual(session['judge'], judge)
++        self.assertEqual(self.call('/api/join', dict(code=code))[0], 400)
++        return session['token']
++
++    def test_private_access(self):
++        for path in ('/', '/phone.js', '/app.js', '/style.css'):
++            self.assertEqual(self.call(path)[0], 200)
++        for fake in (None, '', 'bad code', 1, ['123']):
++            self.assertEqual(self.call('/api/join', dict(code=fake))[0], 400)
++        token = self.join('judge1')
++        for key in (None, 'invalid', token):
++            for path in ('/organiser', '/api/organiser', '/api/phones', '/api/home', '/saved/1',
++                         '/api/hall', '/judge2', '/api/judge2', '/api/judge3', '/harvest.sqlite3'):
++                self.assertEqual(self.call(path, token=key)[0], 403)
++            self.assertEqual(self.call('/api/judge2', award(3, 4), key)[0], 403)
++            self.assertEqual(self.call('/api/organiser', dict(action='finish', contest=1), key)[0], 403)
++            self.assertEqual(self.call('/api/phones', dict(reset='judge1'), key)[0], 403)
++        self.assertEqual(self.call('/api/judge1', award(3, 4))[0], 403)
++        self.assertEqual(self.call('/api/judge1', dict(action='finish', contest=1), token)[0], 400)
++        self.assertEqual(self.call('/api/judge1', token=token, host=LOCAL)[0], 400)
++        self.assertEqual(self.call('/api/judge1', token=token, origin='other')[0], 400)
++        self.assertEqual(self.call('/api/organiser', local=True, peer='192.168.2.12')[0], 400)
++        self.assertEqual(self.call('/api/organiser', local=True)[1]['entries'], [])
++
++    def test_three_phones_together(self):
++        tokens = {judge:self.join(judge) for judge in JUDGES}
++        def give(judge):
++            return self.call('/api/' + judge, award(4, 2), tokens[judge])
++        with ThreadPoolExecutor(3) as pool:
++            results = list(pool.map(give, JUDGES * 5))
++        self.assertEqual([code for code, _ in results], [200]*15)
++        self.assertEqual(sorted(r['id'] for _, r in results), list(range(1,16)))
++        for judge in JUDGES:
++            state = self.call('/api/' + judge, token=tokens[judge])[1]
++            self.assertEqual(len(state['entries']), 5)
++        self.assertEqual(self.call('/api/hall', local=True)[1]['rows'][0], dict(house=4, total=30))
++
++    def test_rejoin_and_retry(self):
++        token = self.join('judge3')
++        data = award(8, 5)
++        result = self.call('/api/judge3', data, token)
++        self.assertEqual(result[0], 200)
++        self.assertEqual(self.call('/api/phones', dict(reset='judge3'), local=True)[0], 200)
++        self.assertEqual(self.call('/api/judge3', data, token)[0], 403)
++        replacement = self.join('judge3')
++        self.assertEqual(self.call('/api/judge3', data, replacement), result)
++        self.assertEqual(len(self.book.read('organiser')['entries']), 1)
++        self.server.invites = Invitations(WIFI, PORT)
++        self.assertEqual(self.call('/api/judge3', token=replacement)[0], 403)
++        self.assertEqual(self.call('/api/judge3', data, self.join('judge3')), result)
++
++    @patch('phones.subprocess.check_output')
++    def test_only_private_wifi(self, command):
++        ports = ('en0: flags\n\tinet 10.0.0.10 netmask\n\tstatus: active\n\ttype: Ethernet\n'
++                 'en1: flags\n\tinet {} netmask\n\tstatus: active\n\ttype: Wi-Fi\n'
++                 'awdl0: flags\n\tinet 10.0.0.11 netmask\n\tstatus: active\n\ttype: Wi-Fi\n')
++        command.return_value = ports.format(WIFI)
++        self.assertEqual(wifi_address(), WIFI)
++        command.return_value = ports.format(WIFI).replace('status: active', 'status: inactive')
++        self.assertRaises(ValueError, wifi_address)
++        for address in ('0.0.0.0', '127.0.0.1', '169.254.4.5', '8.8.8.8'):
++            command.return_value = ports.format(address)
++            self.assertRaises(ValueError, wifi_address)
+--- tools/contest/web/app.js
++++ after/web/app.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ const $ = id => document.getElementById(id);
+-const role = location.pathname.split('/')[1] || 'home';
++const phone = globalThis.phoneSession;
++const role = phone?.judge || location.pathname.split('/')[1] || 'home';
+ const judge = role.startsWith('judge');
+ const hall = role === 'hall';
+ const admin = role === 'organiser';
+@@ -39,7 +40,7 @@
+   if (role === 'home') {
+     $('app').innerHTML = `
+     <section class="banner">
+-      <div><p class="eyebrow">Offline trial &nbsp; / &nbsp; 30 households</p>
++      <div><p class="eyebrow" id="mode">Harvest Night &nbsp; / &nbsp; 30 households</p>
+       <h1>Harvest contest</h1>
+       <p id="guide">Open the organiser screen to begin.</p></div>
+       <img src="/harvest.svg" alt="">
+@@ -50,7 +51,7 @@
+       ${link('organiser','Organiser','Start, correct and finish scoring','organiser')}
+       ${link('hall','Hall screen','Show the live totals on the projector','hall')}
+       </div><div>
+-      ${[1,2,3].map(i=>link('judge'+i,'Judge '+i,'Give points and awards','judge')).join('')}
++      ${[1,2,3].map(i=>link('judge'+i,'Judge '+i,'Open on this Mac','judge')).join('')}
+       </div>
+     </div>
+     <a class="print" target="_blank" rel="noopener" href="/paper.html">${icon('paper')} Print a backup scoring sheet ${icon('arrow')}</a>`;
+@@ -74,23 +75,56 @@
+     document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
+       const data = {action:'give', contest:state.contest, receipt:receipt(), house:selected, kind:b.dataset.kind};
+       if (b.dataset.points) data.points = Number(b.dataset.points);
+-      send(data);
++      return send(data);
+     });
+     $('retry').onclick = ()=>send(pending);
+   } else if (admin) {
+     $('app').innerHTML = `<div class="sectionHead"><h1>Organiser</h1><button class="primary" id="toggle" disabled>Start contest</button></div>
+       <p id="note"></p><div class="message" id="message" role="status"></div>
++      <details id="phones" class="panel" hidden>
++        <summary>Connect judges’ phones</summary>
++        <p>Keep this off the projector. On the same private Wi-Fi, open this address in each phone’s browser.</p>
++        <strong id="address"></strong>
++        <p>Give each judge only their own code. Close this panel when all three have joined.</p>
++        ${[1,2,3].map(i=>`<div class="invitation"><b>Judge ${i}</b><span id="code${i}"></span>
++          <button type="button" id="reset${i}">New code</button></div>`).join('')}
++        <p id="phoneError" role="alert"></p>
++      </details>
+       <div class="organise">
+         <section><div class="sectionHead"><h2>Entry book</h2><span>Latest first</span></div><div id="list"></div></section>
+         <aside><div class="sectionHead"><h2>Totals</h2></div><div id="totals" class="panel"></div>
+         <h2>Saved contests</h2><div id="saved"></div></aside>
+       </div>`;
++    $('phones').ontoggle = ()=>{ if ($('phones').open) updateCodes(); };
++    for (const i of [1,2,3]) $('reset'+i).onclick = ()=>{
++      if (confirm('Disconnect Judge '+i+' and replace their code? Wait for any award to be saved first.'))
++        updateCodes('judge'+i);
++    };
+     $('toggle').onclick = ()=>{
+       const data = {action:state.open ? 'finish':'start', contest:state.contest};
+       if (!state.open || confirm('Finish and lock this contest? Check all entries first. No further changes will be possible.')) send(data);
+     };
+   }
+ }
++let codeRevision = 0;
++async function updateCodes(reset) {
++  const id = ++codeRevision;
++  try {
++    const options = reset ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reset})} : {};
++    const response = await fetch('/api/phones', options);
++    if (!response.ok) throw new Error();
++    const info = await response.json();
++    if (id !== codeRevision) return;
++    $('address').textContent = info.url;
++    $('phoneError').textContent = '';
++    for (const i of [1,2,3]) {
++      const code = info.codes['judge'+i];
++      $('code'+i).textContent = code ? code.slice(0,5)+' '+code.slice(5) : 'Code used';
++    }
++  } catch {
++    if (id === codeRevision) $('phoneError').textContent = 'Cannot check codes. Check the Mac and reopen this panel.';
++  }
++}
+ function receipt() {
+   const bytes = crypto.getRandomValues(new Uint8Array(16));
+   bytes[6] = (bytes[6] & 15) | 64;
+@@ -98,6 +132,7 @@
+   return [...bytes].map((b,i)=>([4,6,8,10].includes(i)?'-':'') + b.toString(16).padStart(2,'0')).join('');
+ }
+ let state, selected, pending, busy=false, connected=false, revision=0;
++if (phone) pending = JSON.parse(sessionStorage.getItem('pending-'+role));
+ function controls() {
+   const blocked = !connected || busy || !!pending;
+   if (judge) {
+@@ -123,10 +158,13 @@
+   $('status').textContent = s.open ? 'Scoring open' : s.contest ? 'Scoring closed' : 'Ready to start';
+   $('status').className = s.open ? 'live':'';
+   if (role === 'home') {
++    $('mode').textContent = s.phones ? 'Phones enabled · 30 households' : 'Mac only · 30 households';
+     $('guide').textContent = s.open ? 'Scoring is open. Choose a screen below.' : s.contest ? 'Results saved. The organiser can start a new contest.' : 'Open the organiser screen to begin.';
++    if (s.phones) $('guide').textContent = 'Open Organiser to connect the three judges’ phones and manage scoring.';
+     return;
+   }
+   if (admin) {
++    $('phones').hidden = !s.phones;
+     $('toggle').textContent = s.open ? 'Finish contest' : s.contest ? 'Start new contest' : 'Start contest';
+     $('note').textContent = s.open ? 'Contest '+s.contest+' · Removing an entry recalculates all later awards.' :
+        s.contest ? 'Contest '+s.contest+' is locked. Starting a fresh contest keeps these results on this Mac.' : 'Start to let all three judges enter awards.';
+@@ -157,7 +195,14 @@
+   const controller = new AbortController();
+   const timer = setTimeout(()=>controller.abort(), 4500);
+   try {
++    if (phone) options.headers = {...options.headers, Authorization:'Bearer '+phone.token};
+     const response = await fetch('/api/'+role, {...options, signal:controller.signal, cache:'no-store'});
++    if (phone && response.status === 403) {
++      sessionStorage.removeItem('judge');
++      sessionStorage.setItem('expired', 'yes');
++      location.reload();
++      throw new Error('Sign in again');
++    }
+     const data = await response.json();
+     if (!response.ok && response.status !== 400) throw new Error('Connection failed');
+     return data;
+@@ -190,7 +235,9 @@
+   controls();
+   $('message').textContent = 'Saving…';
+   try {
++    if (phone) sessionStorage.setItem('pending-'+role, JSON.stringify(data));
+     const answer = await request({method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
++    if (phone) sessionStorage.removeItem('pending-'+role);
+     pending = null;
+     if (answer.error) {
+       $('message').textContent = answer.error;
+@@ -211,7 +258,9 @@
+   }
+ }
+ setup();
++if (pending) $('message').textContent = 'Unconfirmed · Household '+pending.house+' · '+describe(pending)+'. Check or retry before continuing.';
+ (async function poll() {
+   await refresh();
++  if (admin && !$('phones').hidden && $('phones').open) await updateCodes();
+   setTimeout(poll, role === 'home' ? 1500 : 650);
+ })();
+--- tools/contest/web/phone.html
++++ after/web/phone.html
+@@ -0,0 +1,29 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Judge sign-in · Harvest Night</title>
++<link rel="stylesheet" href="/style.css">
++<script defer src="/phone.js"></script>
++</head>
++<body>
++<header id="top">
++  <div class="bar wrap">
++    <span class="brand"><span id="mark"></span>Harvest Night</span>
++    <span id="status" role="status"></span>
++  </div>
++</header>
++<div id="warning" role="alert" hidden>Connection lost. Stay on the contest Wi-Fi and tell the organiser.</div>
++<main id="app" class="wrap phone">
++  <noscript>Please turn on JavaScript in your browser.</noscript>
++  <h1>Join as a judge</h1>
++  <form id="join" class="panel" method="post">
++    <label for="code">Enter your 10-digit code from the organiser.</label>
++    <input id="code" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="off">
++    <button class="primary" id="connect">Join contest</button>
++    <div id="notice" class="message" role="alert"></div>
++  </form>
++</main>
++</body>
++</html>
+--- tools/contest/web/phone.js
++++ after/web/phone.js
+@@ -0,0 +1,46 @@
++'use strict';
++// Keep the judge's access in this tab, out of the address and browsing history.
++function showScoring(session) {
++  window.phoneSession = session;
++  const script = document.createElement('script');
++  script.src = '/app.js';
++  script.onerror = () => {
++    document.getElementById('notice').textContent = 'Check the Wi-Fi and reload this page.';
++  };
++  document.head.appendChild(script);
++}
++
++const joinForm = document.getElementById('join');
++const notice = document.getElementById('notice');
++joinForm.onsubmit = async event => {
++  event.preventDefault();
++  const button = document.getElementById('connect');
++  button.disabled = true;
++  notice.textContent = 'Connecting…';
++  const controller = new AbortController();
++  const timer = setTimeout(() => controller.abort(), 6000);
++  try {
++    const response = await fetch('/api/join', {
++      method:'POST', headers:{'Content-Type':'application/json'},
++      body:JSON.stringify({code:document.getElementById('code').value}), signal:controller.signal
++    });
++    const result = await response.json();
++    if (response.ok) {
++      sessionStorage.setItem('judge', JSON.stringify(result));
++      showScoring(result);
++      return;
++    }
++    notice.textContent = result.error;
++  } catch {
++    notice.textContent = 'Check your Wi-Fi and allow browser storage. Ask for a new code if needed.';
++  } finally {
++    clearTimeout(timer);
++    button.disabled = false;
++  }
++};
++if (sessionStorage.getItem('judge')) {
++  showScoring(JSON.parse(sessionStorage.getItem('judge')));
++} else if (sessionStorage.getItem('expired')) {
++  notice.textContent = 'Ask for a new code for the same judge. Check any unconfirmed award before scoring again.';
++  sessionStorage.removeItem('expired');
++}
+--- tools/contest/web/style.css
++++ after/web/style.css
+@@ -54,6 +54,16 @@
+ .phone h1{font-size:2.2rem;margin-bottom:20px}
+ .panel{padding:22px}
+ .phone h2{font-size:1.4rem}
++#join input{display:block;margin:14px 0;width:100%;padding:10px 12px;border:1px solid #889e8f;border-radius:9px;color:var(--ink);font:1.4rem monospace;letter-spacing:.12em}
++#join button{width:100%}
++#phones{margin-top:18px}
++#phones summary{cursor:pointer;font-weight:700}
++#phones p{margin:12px 0}
++#address{overflow-wrap:anywhere;font-size:1.35rem}
++.invitation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;padding:10px 0;border-top:1px solid var(--line)}
++.invitation span{font:1.3rem monospace;letter-spacing:.06em}
++.invitation button{margin-left:auto}
++#phoneError{color:var(--rust)}
+ .houses,.points,.special{gap:8px;margin:12px 0 20px}
+ .houses{grid-template-columns:repeat(6,1fr)}
+ .houses button,.points button{padding:0;font-size:1.15rem;font-variant-numeric:tabular-nums}

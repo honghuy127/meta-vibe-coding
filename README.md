@@ -11,7 +11,7 @@ model APIs directly. A local model is an option only through a configured coding
 OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
-time, corrects anything, and saves a JSON brief for a developer. The page also gives the words for handing that brief to a coding agent, and for having another agent check what was built. Agent execution is disabled by
+time, corrects anything, and saves a JSON brief for a developer. The page also gives the words for handing that brief to a coding agent, for having another agent check what was built, and for bringing it to the people who will use it. Agent execution is disabled by
 default. The repository owner accepted Level 0 on 2026-12-23 with known limits
 ([D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)): no real person has tested
 it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions) on whether simulated
@@ -19,7 +19,7 @@ owners understood enough, and only their author has checked the last code fixes.
 simulated operator pass with both AI reviewers. Level 1, a brief that a coding agent can build from, was accepted on the same day
 ([D033](docs/decisions.md#d033-accept-level-1-with-known-limits)). Level 2, checking and correcting what an agent built,
 was accepted on that day too, also with known limits ([D034](docs/decisions.md#d034-accept-level-2-with-known-limits)). Work on
-Level 3, putting a tool where it is used, has started.
+Level 3, putting a tool where it is used, has started; its words on the page have not been tried by a live agent.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the
