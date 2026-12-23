@@ -11,7 +11,7 @@ What was decided, when, by whom and why. New entries go at the end, before the o
 | The page | One chat that ends in a plan. The earlier wrapper with its own fact state is gone. | [D030](#d030-make-the-chat-the-level-0-product), [D032](#d032-keep-the-page-without-a-step-for-open-decisions) |
 | Storage and limits | The idea stays in the browser. Only calls that really started count. | [D023](#d023-keep-the-session-in-the-browser-and-count-only-started-calls) |
 | Review | AI agents review and audit. The owner decides on scope, risk, spending, live calls and publication. | [D029](#d029-review-and-audit-with-ai-only), [D025](#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner) |
-| Levels | 0 to 4 are accepted with known limits. The scope of 5 is approved. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4), [D037](#d037-accept-level-4-with-known-limits), [D038](#d038-approve-the-scope-of-level-5) |
+| Levels | 0 to 5 are accepted with known limits. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4), [D037](#d037-accept-level-4-with-known-limits), [D038](#d038-approve-the-scope-of-level-5), [D039](#d039-accept-level-5-with-known-limits) |
 
 The other entries are history: they explain the removed wrapper, its tests and the first weeks. Three choices are still [open](#open-choices).
 
@@ -801,6 +801,18 @@ no model-quality result or actual live UI flow.
   owner chose this over first watching a real person use the page.
 - Consequences: how well people manage the earlier levels alone stays unknown. Words are added only where the measurement shows a gap. This approves no push, timetable on a
   real computer, release, deployment, spending beyond those calls, or live calls for later steps.
+
+## D039: Accept Level 5 with known limits
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: two rehearsals of the words for handing over a task did not fulfil their frozen rules (T070, T071). In all eight conversations the agent agreed first and nothing that was
+  entered was lost, but switching off, taking back a run and the record had faults. The words were changed after each, and one fresh agent then met the four conditions set for the last
+  change (T072).
+- Choice: accept Level 5. Merge the branch into `main` and push `main` to the public repository.
+- Consequences: the behavior of Levels 0 to 5 stays required. The accepted limits: no full rehearsal has fulfilled its rule; the last change was tried by one agent with one task, judged
+  only by the coordinator who wrote the words; the record of that program gave one wrong number, so "true for every run" is not fully met; everything used made-up data on one Mac, without
+  a real timetable, sleep or a second computer. How well people manage the page alone stays unknown. This approves no release, deployment, spending, timetable on a real computer or
+  further live calls.
 
 ## Open choices
 

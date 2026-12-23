@@ -4,14 +4,11 @@ What is being worked on now. Finished tasks, with their results and limits, are 
 
 ## Now
 
-Levels 0 to 4 are accepted with known limits ([D037](decisions.md#d037-accept-level-4-with-known-limits)). A plan for
-[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)). Two rehearsals found faults, and the words for it were changed after each. One fresh agent has tried the last change, and it held. The owner decides next.
+Levels 0 to 5 are accepted with known limits ([D039](decisions.md#d039-accept-level-5-with-known-limits)). No further level is planned.
 
 ## Open tasks
 
-| ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
-| --- | --- | --- | --- | --- | --- |
-| T073 | Decide about Level 5 | blocked | Repository owner | [Decisions](decisions.md), README, proposal | Accept [Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks) with its known limits, or name what is missing. The coordinator proposes to accept: the [last check](work-board-archive.md#t072-finish-the-check-of-the-words) met its four conditions, but with one agent only. |
+No task is open.
 
 ## Task notes
 

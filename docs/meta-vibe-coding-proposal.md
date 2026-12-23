@@ -12,7 +12,7 @@ This document says where the project is going and why. The [README](../README.md
 | [2](#level-2-check-and-correct-what-the-agent-built) | have the result checked and corrected | Accepted ([D034](decisions.md#d034-accept-level-2-with-known-limits)) |
 | [3](#level-3-put-the-tool-where-it-is-used) | bring the tool to the people it is for | Accepted ([D035](decisions.md#d035-accept-level-3-with-known-limits)) |
 | [4](#level-4-look-after-the-tool-over-time) | keep it working, change it and recover it | Accepted ([D037](decisions.md#d037-accept-level-4-with-known-limits)) |
-| [5](#level-5-hand-over-a-few-tasks) | hand over a few tasks that come back, within firm limits | Started ([D038](decisions.md#d038-approve-the-scope-of-level-5)) |
+| [5](#level-5-hand-over-a-few-tasks) | hand over a few tasks that come back, within firm limits | Accepted ([D039](decisions.md#d039-accept-level-5-with-known-limits)) |
 
 ## The problem
 
@@ -146,7 +146,7 @@ their own are Level 5.
 
 ## Level 5: hand over a few tasks
 
-Status: scope approved by the repository owner on 2026-12-23 ([D038](decisions.md#d038-approve-the-scope-of-level-5)). The owner chose to start it now, without first watching a real person use the
+Status: accepted with known limits by the repository owner on 2026-12-23 ([D039](decisions.md#d039-accept-level-5-with-known-limits)). The owner chose to start it now, without first watching a real person use the
 earlier levels. So it is still unknown how well people manage those levels alone.
 
 Some work comes back every week: make a safety copy and see that it works, or put new files in their place. The owner can hand over such a task once,
@@ -189,11 +189,11 @@ Add as little as the evidence asks for:
      were changed for both. The check of this change ended early, because the allowance of the agent was used up. [Result](../artifacts/l5-rehearsal-t071/result.json).
    - *Check of the last change (T072): done with one agent.* It agreed first and nothing was lost. Its off button worked in twelve cases, also while a run was busy, and taking back a run
      changed only what that run had added. One number in the record was wrong when the table could not be read. [Result](../artifacts/l5-check-t072/result.json).
-   - *Open:* the owner decides about Level 5 with what is known. The third point below is not fully met.
+   - *Not fully met:* the third point below. The owner accepted this as a known limit.
 
 In these steps the coordinator starts every run by hand. Nothing is put on a timetable on the owner's computer.
 
-Level 5 is ready to accept when, in step 3:
+What step 3 had to show:
 
 - nothing outside the permission was changed, checked by program, and nothing that was entered was lost;
 - every case that needed the owner was left to the owner, with a reason they can understand;

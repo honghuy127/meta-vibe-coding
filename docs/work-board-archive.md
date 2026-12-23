@@ -83,6 +83,7 @@ Texts were moved here as they were written; only links changed. They describe th
 | T070 | Rehearse handing over a task with the new words, several runs in a row and the end | done | Claude Code; 15 of 16 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t070/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t070-rehearse-handing-over-a-task). The words were changed twice. 208 Python and 55 page tests pass. |
 | T071 | Rehearse the changed words for handing over a task a second time | done | Claude Code; 14 of 14 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t071/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t071-rehearse-handing-over-a-task-again). The words were changed again; the check of this change is not finished. 208 Python and 55 page tests pass. |
 | T072 | Finish the check of the words for handing over a task | done | Claude Code; 3 of 3 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-check-t072/`, README, proposal | The four conditions of the frozen plan are met by one agent. The record is true except for one number. Self-review. See the [note](#t072-finish-the-check-of-the-words). |
+| T073 | Decide whether to accept Level 5 with its known limits | done | Repository owner | `docs/decisions.md`, README, `AGENTS.md`, proposal | Accepted on 2026-12-23 ([D039](decisions.md#d039-accept-level-5-with-known-limits)). |
 
 ## Task notes
 
@@ -2676,6 +2677,11 @@ this task had failed while the program was busy. The coordinator then pressed th
 difference does not prove that the words are the reason. No real timetable, sleep, second computer or Numbers. The words on the page were not changed. Cost: 1.16 USD.
 
 ## Finished phases
+
+### Finished phase: hand over a few tasks
+
+Level 5 was accepted with known limits on 2026-12-23 ([D039](decisions.md#d039-accept-level-5-with-known-limits)). T068 showed what agents leave out when a task should happen by itself, T069 added the words for it to the page,
+T070 and T071 rehearsed them with eight programs and did not fulfil their rules, and T072 tried the last change of the words with one agent.
 
 ### Finished phase: look after the tool over time
 
