@@ -1,0 +1,3 @@
+name: One
+long: R2 W1 B1 *
+cross: G1 Y1 *

@@ -1,0 +1,3 @@
+name: Three
+long: ((R1 B2)4 W10)5 G1 *
+cross: W12 ((Y3 N1)10 K2)6 R7 *

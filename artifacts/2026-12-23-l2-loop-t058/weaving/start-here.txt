@@ -1,0 +1,56 @@
+Weaving Preview  •  Version 2
+
+1. Double-click Weaving Preview.html. If it opens as text, use Finder’s
+   Open With menu and choose Safari or another up-to-date browser.
+
+2. Choose Open folder, then the folder holding your patterns. The browser
+   may call this “Upload” or ask for permission to read files in the folder.
+   This page works offline. Nothing is sent anywhere. Choose only the
+   patterns folder, or use Open file to share just one file with the page.
+
+3. Select a filename. Type part of the filename in Find a file to narrow
+   a long list. Clear the search to see all the names again. A single file
+   opens immediately. Open the folder again to refresh its contents.
+
+4. Click a coloured square beside a letter. Pick a colour in the Mac
+   colour window. All threads with that letter change together. Close
+   the colour window when done. Restore colours takes you back to the
+   starting colours. Changing patterns or closing the page forgets your
+   choices too. No pattern is edited or saved.
+
+5. Use + and − to zoom. Scroll with two fingers over the picture to see
+   different parts when enlarged. Fit brings back the whole weave.
+   Zoom in on a large pattern to check individual crossings.
+
+Reading your files
+
+Open folder lists visible .txt files directly in the chosen folder.
+Use Open file for a plain text file with another ending. Use UTF-8 plain
+text, up to 1 MB per file and 2,048 threads in each direction.
+
+Here is a made-up example.
+
+name: Little flag
+long: R1 G1 B1
+cross: W1 R1 K1
+
+R red, W white, B blue, G green, Y yellow, K black, N brown.
+Use a positive whole number after each letter or closing bracket.
+Round brackets repeat groups and can go inside each other.
+A final * returns along the line without repeating the turning thread.
+The first long thread is on top at the top left. The top thread then
+alternates across and down.
+
+If the tool cannot read something, it clears the picture and explains
+where to look. Check the indicated line against your notes. You can
+choose another pattern at any time.
+
+Keep the program separate from your own pattern folder. Anyone able to
+open your files on this Mac can read them. Keep a second copy of your
+patterns in a safe place. Check real yarn before a large project because
+screen colours vary.
+
+To go back, open Weaving Preview.html in the saved version’s folder
+under Old versions. Choose your usual pattern folder. Leave all your
+patterns where they are. Version 1 repeats the turning thread by mistake
+on lines ending in *.

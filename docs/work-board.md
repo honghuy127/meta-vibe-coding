@@ -21,7 +21,8 @@ decision made the work unnecessary; it was not accepted.
 
 Level 1 was accepted with known limits on 2026-12-23 ([D033](decisions.md#d033-accept-level-1-with-known-limits)). The
 [Level 2 plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) was approved the same day. Its first step, T056, showed that a fresh agent finds most defects in a
-finished tool. T057 added the words for it to the page, and T058 tests the whole loop.
+finished tool. T057 added the words for it to the page, and in T058 the whole loop passed on two new ideas. The owner has not yet decided
+whether to accept Level 2.
 
 ## Finished phase: a brief that a coding agent can build from
 
@@ -123,7 +124,7 @@ authorize live calls, a release, spending or access to personal data.
 | T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | done | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | [result](../artifacts/2026-12-23-l1-build-t055/result.json). The brief shows a benefit by the frozen rule, on a small sample. See [note](#t055-does-the-brief-help). |
 | T056 | Measure whether a fresh agent finds defects in a finished tool | done | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | [result](../artifacts/2026-12-23-l2-check-t056/result.json). Passed. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
 | T057 | Give the owner the words for having a result checked | review | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed. See [note](#t057-words-for-the-check). |
-| T058 | Test the loop on two new ideas: build, check, correct, check again, go back | active | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | See [note](#t058-the-whole-loop-on-two-new-ideas). |
+| T058 | Test the loop on two new ideas: build, check, correct, check again, go back | done | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | [Result](../artifacts/2026-12-23-l2-loop-t058/result.json): passed, with one mild defect left in the game. See [note](#t058-the-whole-loop-on-two-new-ideas). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1238,11 +1239,12 @@ words, and Codex found three errors in the page that no test had caught. The str
 - Page: a refused "No" is no longer cleared by a "No" to another question; text that could not be sent is still in its box after the
   reload that the page asks for; unused input is listed in the order in which it was sent.
 
-Checks: 208 Python and 52 page tests pass; four of the six new page tests fail with the old page program. The fixes were not reviewed again.
+Checks: 208 Python and 52 page tests pass; four of the six new page tests fail with the old page program. The fixes were not reviewed again. Live
+agents used the corrected words in T058.
 
 ### T058: The whole loop on two new ideas
 
-Proposed: the briefs of the family card game (Q) and the weaving shorthand (S) from T053, which nobody has built yet, one building agent each. For
+The plan: the briefs of the family card game (Q) and the weaving shorthand (S) from T053, which nobody has built yet, one building agent each. For
 each idea:
 
 | Step | Calls at most |
@@ -1259,3 +1261,32 @@ findings are fixed before the loop starts: 32 calls in total.
 The conditions are those that the [plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) sets for accepting Level 2. The hidden tests, the
 owner's facts and the kind of defect to plant are frozen before the first call.
 
+**Outcome on 2026-12-23: all four conditions are met.** 29 calls; Claude Code cost $2.85 for the loop and $0.87 for the review. The
+[result](../artifacts/2026-12-23-l2-loop-t058/result.json) has every message and report.
+
+| Condition | Card game, built by Claude Code | Weaving, built by Codex |
+| --- | --- | --- |
+| Every agreed point has a result or a reason, both rounds | 24 of 24 | 15 of 15 |
+| Planted defect found, then corrected | a card is lost at each refill: found by both agents, corrected | the star repeats the last thread: found by both agents, corrected |
+| What worked still works | 4,000 games and 60 on the page without a violation | 123,949 crossings right, four broken files refused |
+| Earlier version restored | same files, byte for byte | same files, byte for byte; a pattern added later was still there |
+
+What else the loop showed:
+
+- **A real defect is still in the game.** If the browser saves the loser of one game and refuses to save the next, the wrong player can begin
+  (point 18). Only the last Codex check found it; the hidden tests and three earlier checks did not. The coordinator reproduced it. It is mild,
+  was there from the first build, and was not sent back, because the plan ended there.
+- Both builders tried the reported defect themselves, agreed, and waited for a yes before they changed anything.
+- "Not checked" was used honestly, but often: for 8 of 15 points in the last Claude Code report about the weaving tool. Seven of the eight complete
+  reports say that no real browser would start; one check of the game used a headless one.
+
+Deviations from the frozen plan:
+
+- The usage limit of the Codex account cut off both Codex checks of round 2. They were run again after the reset, although the plan said no
+  retries. Without them, the game would have no report from the other maker's agent in round 2, and the first condition would not be met.
+- The weaving tool has its own check program and check sheet. Their expected values were changed to match the planted defect.
+- The builder of the game noticed that the faulty lines were not its own and asked. The owner answered truthfully that a helper had put them there.
+- The game went back to the earlier version before its last check, which used the folder of the corrected version.
+
+Limits: two ideas and one run each. The coordinator played the owner, planted the defects and judged the reports. Everything ran on one Mac; no
+tablet was tried. The corrected tools were looked at in Chrome by the coordinator, not by a person who would use them.

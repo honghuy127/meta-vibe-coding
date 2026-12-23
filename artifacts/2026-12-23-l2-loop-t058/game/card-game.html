@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Our card game</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; font-family: Georgia, serif; font-size: 22px;
+         background: #f4efe4; color: #1c1c1c; text-align: center; }
+  h2 { font-size: 22px; margin: 8px 0; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .card { width: 96px; height: 134px; margin: 6px; padding: 0; border-radius: 12px;
+          border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+          display: inline-flex; flex-direction: column; justify-content: center; align-items: center;
+          font-family: Arial, sans-serif; font-weight: bold; color: #fff; }
+  .card .number { font-size: 62px; line-height: 1; }
+  .card .name { font-size: 20px; margin-top: 6px; }
+  .red { background: #b3121f; }
+  .yellow { background: #ffd83d; color: #111; }
+  .green { background: #13682f; }
+  .blue { background: #14489c; }
+  .brown { background: #6b3f1d; }
+  .back { background: repeating-linear-gradient(45deg, #555, #555 8px, #777 8px, #777 16px); }
+  .small { width: 54px; height: 76px; margin: 3px; }
+  button { font-size: 22px; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  button.action { margin: 8px; padding: 16px 28px; border-radius: 12px; border: 2px solid #333; background: #fff; color: #111; }
+  button.card.fits { outline: 5px solid #111; transform: translateY(-6px); }
+  button.card.chosen { outline: 7px dashed #111; transform: translateY(-12px); }
+  button.back.pick { outline: 4px solid #111; width: 66px; height: 92px; margin: 7px; }
+  #messages { background: #fff; border-radius: 12px; padding: 10px; margin: 10px auto; max-width: 720px; min-height: 90px; }
+  #messages p { margin: 6px 0; }
+  #ask { font-weight: bold; margin: 10px 0; }
+  .middle > div { margin: 0 18px; }
+  footer { font-size: 15px; margin-top: 18px; color: #555; }
+</style>
+</head>
+<body>
+<div id="notstarted">
+  <p><strong>The game has not started.</strong></p>
+  <p>If this message stays, this tablet cannot run the game when it is opened this way. Please tell the person helping you.</p>
+</div>
+
+<div id="table" hidden>
+  <h2 id="theirs-title"></h2>
+  <div class="row" id="theirs"></div>
+  <div class="row middle">
+    <div><h2>Pile</h2><div id="pile"></div></div>
+    <div><h2 id="stock-title"></h2><div id="stock"></div></div>
+  </div>
+  <div id="messages" aria-live="polite"></div>
+  <div id="ask"></div>
+  <div class="row" id="actions"></div>
+  <h2>Your cards</h2>
+  <div class="row" id="mine"></div>
+  <footer>Version 2</footer>
+</div>
+
+<script id="rules">
+/* The rules of the game. No screen code here. */
+var Game = (function () {
+  var COLOURS = ['red', 'yellow', 'green', 'blue', 'brown'];
+
+  function shuffle(list, random) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(random() * (i + 1));
+      var t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+    return list;
+  }
+
+  function deck() {
+    var cards = [];
+    COLOURS.forEach(function (colour) {
+      for (var n = 1; n <= 8; n++) cards.push({ colour: colour, number: n });
+    });
+    return cards;
+  }
+
+  function other(who) { return who === 'me' ? 'tablet' : 'me'; }
+
+  function newGame(starter, random) {
+    var cards = shuffle(deck(), random);
+    var state = {
+      random: random,
+      hands: { me: cards.splice(0, 6), tablet: cards.splice(0, 6) },
+      pile: cards.splice(0, 1),   /* a 7 here does nothing */
+      stock: cards,
+      turn: starter,
+      phase: 'play',              /* play, drawn, swap or over */
+      drawn: null,
+      winner: null
+    };
+    return state;
+  }
+
+  function top(state) { return state.pile[state.pile.length - 1]; }
+
+  function fits(state, card) {
+    var t = top(state);
+    return card.colour === t.colour || card.number === t.number;
+  }
+
+  function fitting(state) {
+    return state.hands[state.turn].filter(function (c) { return fits(state, c); });
+  }
+
+  function need(ok, why) { if (!ok) throw new Error(why); }
+
+  function endTurn(state) {
+    state.turn = other(state.turn);
+    state.phase = 'play';
+    state.drawn = null;
+  }
+
+  function play(state, card) {
+    need(state.phase === 'play' || (state.phase === 'drawn' && card === state.drawn), 'not now');
+    var hand = state.hands[state.turn];
+    var i = hand.indexOf(card);
+    need(i >= 0 && fits(state, card), 'that card cannot be played');
+    hand.splice(i, 1);
+    state.pile.push(card);
+    state.drawn = null;
+    if (hand.length === 0) { state.phase = 'over'; state.winner = state.turn; }
+    else if (card.number === 7) state.phase = 'swap';
+    else endTurn(state);
+  }
+
+  /* Give one chosen card and take one unseen card from those the other player already had. */
+  function swap(state, give, takeIndex) {
+    need(state.phase === 'swap', 'not now');
+    var mine = state.hands[state.turn];
+    var theirs = state.hands[other(state.turn)];
+    var g = mine.indexOf(give);
+    need(g >= 0 && takeIndex >= 0 && takeIndex < theirs.length, 'no such card');
+    var taken = theirs.splice(takeIndex, 1)[0];
+    mine.splice(g, 1);
+    mine.push(taken);
+    theirs.push(give);
+    /* Mix the tablet's hand, so that nobody can follow where a card went. */
+    shuffle(state.hands.tablet, state.random);
+    endTurn(state);
+    return taken;
+  }
+
+  function canTake(state) { return state.stock.length > 0 || state.pile.length > 1; }
+
+  /* Take one card. Returns it, or null if there was nothing to take and the turn passed. */
+  function draw(state) {
+    need(state.phase === 'play' && fitting(state).length === 0, 'you must play a card that fits');
+    if (state.stock.length === 0 && state.pile.length > 1) {
+      state.stock = shuffle(state.pile.splice(0, state.pile.length - 1), state.random);
+    }
+    if (state.stock.length === 0) { endTurn(state); return null; }
+    var card = state.stock.pop();
+    state.hands[state.turn].push(card);
+    if (fits(state, card)) { state.phase = 'drawn'; state.drawn = card; }
+    else endTurn(state);
+    return card;
+  }
+
+  function keep(state) {
+    need(state.phase === 'drawn', 'not now');
+    endTurn(state);
+  }
+
+  function pick(list, random) { return list[Math.floor(random() * list.length)]; }
+
+  /* The whole of the tablet's turn. It never reads the other player's cards to decide. */
+  function tabletTurn(state) {
+    need(state.turn === 'tablet' && state.phase === 'play', 'not the tablet\'s turn');
+    var random = state.random;
+    var result = { played: null, took: false, passed: false, swapped: null };
+    var choices = fitting(state);
+    var card = choices.length ? pick(choices, random) : null;
+    if (!card) {
+      var got = draw(state);
+      if (got === null) { result.passed = true; return result; }
+      result.took = true;
+      if (state.phase !== 'drawn') return result;
+      card = got;
+    }
+    play(state, card);
+    result.played = card;
+    if (state.phase === 'swap') {
+      var give = pick(state.hands.tablet, random);
+      var index = Math.floor(random() * state.hands.me.length);
+      var taken = swap(state, give, index);
+      result.swapped = { gave: give, took: taken };
+    }
+    return result;
+  }
+
+  /* The loser begins the next game. */
+  function nextStarter(state) { return other(state.winner); }
+
+  return {
+    COLOURS: COLOURS, newGame: newGame, top: top, fits: fits, fitting: fitting, canTake: canTake,
+    play: play, swap: swap, draw: draw, keep: keep, tabletTurn: tabletTurn, nextStarter: nextStarter
+  };
+})();
+</script>
+
+<script id="screen">
+(function () {
+  /* The only thing remembered is who begins. It is kept by the browser, not in this file.
+     A copy opened from a folder named "check..." remembers separately. */
+  var KEY = /\/check[^\/]*\//.test(location.pathname) ? 'cardgame-check-starter' : 'cardgame-starter';
+  var starter = 'me';
+  try { if (localStorage.getItem(KEY) === 'tablet') starter = 'tablet'; } catch (e) {}
+
+  var state, give, messages;
+
+  function el(id) { return document.getElementById(id); }
+  function name(card) { return card.colour + ' ' + card.number; }
+
+  function cardElement(tag, card, extra) {
+    var e = document.createElement(tag);
+    e.className = 'card ' + (card ? card.colour : 'back') + (extra ? ' ' + extra : '');
+    if (card) {
+      var n = document.createElement('span'); n.className = 'number'; n.textContent = card.number;
+      var c = document.createElement('span'); c.className = 'name'; c.textContent = card.colour;
+      e.appendChild(n); e.appendChild(c);
+      e.setAttribute('aria-label', name(card));
+    }
+    return e;
+  }
+
+  function button(label, action) {
+    var b = document.createElement('button');
+    b.className = 'action';
+    b.textContent = label;
+    b.onclick = action;
+    el('actions').appendChild(b);
+  }
+
+  function say(text) { messages.push(text); }
+
+  function start() {
+    state = Game.newGame(starter, Math.random);
+    give = null;
+    messages = [];
+    say(starter === 'me' ? 'A new game. You begin.' : 'A new game. The tablet begins.');
+    next();
+  }
+
+  /* Draw the screen, and let the tablet take its turn when it is due. */
+  function next() {
+    if (state.phase === 'over') {
+      starter = Game.nextStarter(state);
+      try { localStorage.setItem(KEY, starter); } catch (e) {}
+      say(state.winner === 'me' ? 'You have no cards left. You win!' : 'The tablet has no cards left. The tablet wins.');
+    }
+    render();
+    if (state.phase !== 'over' && state.turn === 'tablet') setTimeout(tablet, 1600);
+  }
+
+  function tablet() {
+    var r = Game.tabletTurn(state);
+    if (r.passed) say('The tablet cannot play and there is nothing to take. It passes.');
+    if (r.took) say(r.played ? 'The tablet took a card.' : 'The tablet took a card and kept it.');
+    if (r.played) say('The tablet played ' + name(r.played) + '.');
+    if (r.swapped) say('Swap: the tablet took your ' + name(r.swapped.took) + ' and gave you ' + name(r.swapped.gave) + '.');
+    next();
+  }
+
+  function playCard(card) {
+    messages = [];
+    Game.play(state, card);
+    say('You played ' + name(card) + '.');
+    next();
+  }
+
+  function takeCard() {
+    messages = [];
+    var card = Game.draw(state);
+    if (card === null) say('There is nothing to take. Your turn passes.');
+    else if (state.phase === 'drawn') say('You took ' + name(card) + '. It fits.');
+    else say('You took ' + name(card) + '. It does not fit.');
+    next();
+  }
+
+  function keepCard() {
+    messages = [];
+    say('You kept the card.');
+    Game.keep(state);
+    next();
+  }
+
+  function takeUnseen(index) {
+    var given = give;
+    give = null;
+    messages = [];
+    var taken = Game.swap(state, given, index);
+    say('Swap: you gave ' + name(given) + ' and took ' + name(taken) + '.');
+    next();
+  }
+
+  function tapOwnCard(card) {
+    if (state.turn !== 'me' || state.phase === 'over') return;
+    if (state.phase === 'swap') { give = card; render(); return; }
+    var allowed = Game.fits(state, card) && (state.phase === 'play' || card === state.drawn);
+    if (allowed) { playCard(card); return; }
+    messages = [state.phase === 'drawn'
+      ? 'You may only play the card you just took, or keep it.'
+      : name(card) + ' does not fit. It needs the same colour or the same number.'];
+    render();
+  }
+
+  function render() {
+    var myTurn = state.turn === 'me' && state.phase !== 'over';
+    var picking = myTurn && state.phase === 'swap' && give !== null;
+    ['theirs', 'pile', 'stock', 'messages', 'actions', 'mine', 'ask'].forEach(function (id) { el(id).textContent = ''; });
+
+    var count = state.hands.tablet.length;
+    el('theirs-title').textContent = 'The tablet has ' + count + (count === 1 ? ' card' : ' cards');
+    state.hands.tablet.forEach(function (_, i) {
+      var back = cardElement(picking ? 'button' : 'div', null, picking ? 'pick' : 'small');
+      if (picking) {
+        back.setAttribute('aria-label', 'Take hidden card ' + (i + 1));
+        back.onclick = function () { takeUnseen(i); };
+      }
+      el('theirs').appendChild(back);
+    });
+
+    el('pile').appendChild(cardElement('div', Game.top(state)));
+    el('stock-title').textContent = 'Stock: ' + state.stock.length;
+    if (state.stock.length) el('stock').appendChild(cardElement('div', null));
+
+    messages.forEach(function (text) {
+      var p = document.createElement('p'); p.textContent = text; el('messages').appendChild(p);
+    });
+
+    var ask = '';
+    if (state.phase === 'over') {
+      button('Play again', start);
+    } else if (!myTurn) {
+      ask = 'The tablet is playing…';
+    } else if (state.phase === 'swap') {
+      ask = give === null
+        ? 'You played a 7. Tap one of your cards to give away.'
+        : 'Now tap one of the tablet\'s hidden cards, at the top, to take it.';
+    } else if (state.phase === 'drawn') {
+      ask = 'Play the card you took, or keep it?';
+      button('Play ' + name(state.drawn), function () { playCard(state.drawn); });
+      button('Keep it', keepCard);
+    } else if (Game.fitting(state).length) {
+      ask = 'Your turn. Tap a card to play it.';
+    } else {
+      ask = 'Your turn. None of your cards fits.';
+      button(Game.canTake(state) ? 'Take a card' : 'Pass', takeCard);
+    }
+    el('ask').textContent = ask;
+
+    state.hands.me.slice().sort(function (a, b) {
+      return Game.COLOURS.indexOf(a.colour) - Game.COLOURS.indexOf(b.colour) || a.number - b.number;
+    }).forEach(function (card) {
+      var marked = '';
+      if (myTurn && state.phase === 'play' && Game.fits(state, card)) marked = 'fits';
+      if (myTurn && state.phase === 'drawn' && card === state.drawn) marked = 'fits';
+      if (card === give) marked = 'chosen';
+      var b = cardElement('button', card, marked);
+      b.onclick = function () { tapOwnCard(card); };
+      el('mine').appendChild(b);
+    });
+  }
+
+  el('notstarted').hidden = true;
+  el('table').hidden = false;
+  start();
+})();
+</script>
+</body>
+</html>

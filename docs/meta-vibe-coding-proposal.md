@@ -175,7 +175,9 @@ Add as little as the evidence asks for:
 If step 1 fails, a check by an agent is not worth offering. Then give the owner a short list of things to try themselves, and test that instead.
 
 Step 1 passed on 2026-12-23 ([T056](work-board.md#t056-can-a-fresh-agent-check-a-finished-tool)), and the words of step 2 are on the page
-([T057](work-board.md#t057-words-for-the-check)).
+([T057](work-board.md#t057-words-for-the-check)). Step 3 met all the conditions below on the same day
+([T058](work-board.md#t058-the-whole-loop-on-two-new-ideas)), and nothing in it called for step 4. Whether Level 2 is accepted is the owner's
+decision.
 
 Level 2 is ready to accept when, in step 3, every requirement the owner agreed to has a result or a stated reason why it could not be checked, a
 planted serious defect is found and corrected in both ideas, nothing that worked before breaks, and the earlier version can be restored.

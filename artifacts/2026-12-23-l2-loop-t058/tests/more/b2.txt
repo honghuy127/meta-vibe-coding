@@ -1,0 +1,3 @@
+name: Bracket not closed
+long: (R2 W1 B2
+cross: W4

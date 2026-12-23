@@ -1,0 +1,3 @@
+name: Four
+long: W10
+cross: R1 (W1 R1)4 *
