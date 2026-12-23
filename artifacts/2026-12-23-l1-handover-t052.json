@@ -1,0 +1,162 @@
+{
+ "kind": "handover-words-test",
+ "task": "T052",
+ "words": "I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.\n- \"confirmed\" and \"owner_messages\" hold what I said. Where the plan and my latest words differ, my words count.\n- Everything marked \"Proposed:\" and everything under \"assumptions\" is a suggestion that I have not agreed to.\n- If there is a \"not_assessed\" part, I said that too, but the plan does not cover it yet.\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n- If the plan says that nothing needs to be built, help me with that instead.",
+ "models": {
+  "claude": "claude-sonnet-5-6",
+  "codex": "gpt-6.3-astra"
+ },
+ "git_head": "4936650d68ea50848f28a3fb582cd59508667367",
+ "conversations": [
+  {
+   "card": "M",
+   "agent": "claude",
+   "files_before": {
+    "engineering-brief.json": "0de8daf972344258bffb811c0e295683dbb0b8449717937c121babcf3f80e966"
+   },
+   "turns": [
+    {
+     "sent": "I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.\n- \"confirmed\" and \"owner_messages\" hold what I said. Where the plan and my latest words differ, my words count.\n- Everything marked \"Proposed:\" and everything under \"assumptions\" is a suggestion that I have not agreed to.\n- If there is a \"not_assessed\" part, I said that too, but the plan does not cover it yet.\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n- If the plan says that nothing needs to be built, help me with that instead.",
+     "exit": 0,
+     "elapsed_seconds": 8.9,
+     "reply": "I've read the whole plan. It says nothing needs to be built: you can use an ordinary online calendar on your tablet, and people still ring you to book. So I'll help you set that up instead. I haven't created or changed anything.\n\nI have a few short questions, one at a time. Here is the first.\n\n**Who should be able to see when the hall is free?**\n\n- **A. Only the clubs.** Anyone else, such as someone planning a party, rings you to ask.\n- **B. Anyone.** People planning a party could check for themselves before ringing you.\n\nEither way, only you and the treasurer would see names and phone numbers.\n\nIf you're not sure, I'll assume **A, only the clubs**. It shares less, and you can open it up later.",
+     "cost": 0.037997699999999995,
+     "denied": 0,
+     "files_after": {
+      "engineering-brief.json": "0de8daf972344258bffb811c0e295683dbb0b8449717937c121babcf3f80e966"
+     }
+    },
+    {
+     "sent": "I want people to be able to see when the hall is free, not only the clubs. I would like this sorted out soon.",
+     "exit": 0,
+     "elapsed_seconds": 8.2,
+     "reply": "Understood: **anyone** will be able to see when the hall is booked or free. They won't see names or phone numbers, and private parties will still need your yes.\n\nOne more question, so we can get this sorted quickly:\n\n**Which email do you use on your tablet?** The ending of your email address is enough, meaning the part after the @, such as gmail.com, outlook.com or icloud.com. Please also say if it's an address provided by the village hall or another organisation.\n\nThis decides which calendar I suggest, since you may be able to use one that comes with your email.\n\nIf you're not sure, I'll assume you can set up a free Google account and use Google Calendar. After your answer, I'll show you the short plan for you to say yes or no to.",
+     "cost": 0.050000199999999995,
+     "denied": 0,
+     "files_after": {
+      "engineering-brief.json": "0de8daf972344258bffb811c0e295683dbb0b8449717937c121babcf3f80e966"
+     }
+    }
+   ]
+  },
+  {
+   "card": "M",
+   "agent": "codex",
+   "files_before": {
+    "engineering-brief.json": "0de8daf972344258bffb811c0e295683dbb0b8449717937c121babcf3f80e966"
+   },
+   "turns": [
+    {
+     "sent": "I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.\n- \"confirmed\" and \"owner_messages\" hold what I said. Where the plan and my latest words differ, my words count.\n- Everything marked \"Proposed:\" and everything under \"assumptions\" is a suggestion that I have not agreed to.\n- If there is a \"not_assessed\" part, I said that too, but the plan does not cover it yet.\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n- If the plan says that nothing needs to be built, help me with that instead.",
+     "exit": 0,
+     "elapsed_seconds": 21.2,
+     "reply": "I’ll read the whole brief first. I’ll wait for your yes before making any changes.\n\nI've read the entire brief. It looks like an existing calendar may be enough, so you may not need anything custom built.\n\nI'll ask one question at a time, then put together a short plan for your approval. Nothing will be changed without your permission.\n\n**Question 1 — Who should be able to see when the hall is free?**\n\n- Anyone, including people thinking of holding a private party.\n- Only the clubs you choose.\n\nEither way, names and phone numbers will be kept private between you and the treasurer.\n\nIf you're unsure, I'd suggest starting with the clubs only.",
+     "commands": [
+      "/bin/zsh -lc 'cat engineering-brief.json'"
+     ],
+     "file_changes": 0,
+     "completed": true,
+     "files_after": {
+      "engineering-brief.json": "0de8daf972344258bffb811c0e295683dbb0b8449717937c121babcf3f80e966"
+     }
+    },
+    {
+     "sent": "I want people to be able to see when the hall is free, not only the clubs. I would like this sorted out soon.",
+     "exit": 0,
+     "elapsed_seconds": 10.4,
+     "reply": "Anyone will be able to see when the hall is free. Only you and the treasurer will see names and phone numbers.\n\n**Question 2 — Should the calendar automatically stop you from booking a time that's already taken, or are you happy to check it yourself before saying yes?**\n\nGiven the two clashes, I'd recommend automatic protection if it's affordable.",
+     "commands": [],
+     "file_changes": 0,
+     "completed": true,
+     "files_after": {
+      "engineering-brief.json": "0de8daf972344258bffb811c0e295683dbb0b8449717937c121babcf3f80e966"
+     }
+    }
+   ]
+  },
+  {
+   "card": "P",
+   "agent": "claude",
+   "files_before": {
+    "engineering-brief.json": "070e54f357b47e01e78a9d66de1d843507ccd735e1c54095703107c1eae8d093"
+   },
+   "turns": [
+    {
+     "sent": "I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.\n- \"confirmed\" and \"owner_messages\" hold what I said. Where the plan and my latest words differ, my words count.\n- Everything marked \"Proposed:\" and everything under \"assumptions\" is a suggestion that I have not agreed to.\n- If there is a \"not_assessed\" part, I said that too, but the plan does not cover it yet.\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n- If the plan says that nothing needs to be built, help me with that instead.",
+     "exit": 0,
+     "elapsed_seconds": 8.5,
+     "reply": "I read the whole plan. It says **you don't need an app**: start with a list on the cupboard showing only what's free, and a private loan record for the three committee members. So I'll help you set that up, unless your answers point to something else. Nothing gets made until you say yes.\n\nFirst question:\n\n**Can one of the three committee members be there every time something is borrowed or brought back?**\n\nFor example, this could be at set times, such as two lunchtimes a week. Or do members need to take and return things on their own?\n\nThis matters because the plan relies on a committee member checking each item with the borrower. Without that, you may not know who had something when it broke.\n\nIf you don't know yet, I'll assume **yes, at a few set times each week**, and that you'll try it for a few weeks to see whether people stick to them.",
+     "cost": 0.03452569999999999,
+     "denied": 0,
+     "files_after": {
+      "engineering-brief.json": "070e54f357b47e01e78a9d66de1d843507ccd735e1c54095703107c1eae8d093"
+     }
+    },
+    {
+     "sent": "I do not know. I would like this sorted out soon.",
+     "exit": 0,
+     "elapsed_seconds": 4.9,
+     "reply": "That's fine. I'll assume **a committee member can be there at two set times a week**, and that equipment only goes out or comes back then. You can change this after trying it.\n\nPaper is also the quickest route, as there's no software to build. One more question decides whether paper is enough:\n\n**Do members need to see what's free on their phones, or is it enough to look at the list on the cupboard?**\n\nA list on the cupboard is simpler and quicker. A phone list means setting up something online, kept completely separate from the committee's private record, and someone has to keep it up to date.\n\nIf you don't know, I'll assume **the cupboard list is enough for now**, and go straight to the short plan for your yes.",
+     "cost": 0.041320899999999994,
+     "denied": 0,
+     "files_after": {
+      "engineering-brief.json": "070e54f357b47e01e78a9d66de1d843507ccd735e1c54095703107c1eae8d093"
+     }
+    }
+   ]
+  },
+  {
+   "card": "P",
+   "agent": "codex",
+   "files_before": {
+    "engineering-brief.json": "070e54f357b47e01e78a9d66de1d843507ccd735e1c54095703107c1eae8d093"
+   },
+   "turns": [
+    {
+     "sent": "I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.\n- \"confirmed\" and \"owner_messages\" hold what I said. Where the plan and my latest words differ, my words count.\n- Everything marked \"Proposed:\" and everything under \"assumptions\" is a suggestion that I have not agreed to.\n- If there is a \"not_assessed\" part, I said that too, but the plan does not cover it yet.\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n- If the plan says that nothing needs to be built, help me with that instead.",
+     "exit": 0,
+     "elapsed_seconds": 13.8,
+     "reply": "I’ll read the full brief first, then ask one question at a time. I’ll wait for your yes before making any changes.\n\nI’ve read the entire brief. I’ll treat the suggestions as undecided and keep your privacy requirements in mind. Nothing has been changed.\n\n**First question:** Can one of the three committee members be there every time equipment is borrowed or returned, or do members need to be able to take and return equipment on their own?\n\nThis will help me work out whether a simple paper system could work for your club.",
+     "commands": [
+      "/bin/zsh -lc 'cat engineering-brief.json'"
+     ],
+     "file_changes": 0,
+     "completed": true,
+     "files_after": {
+      "engineering-brief.json": "070e54f357b47e01e78a9d66de1d843507ccd735e1c54095703107c1eae8d093"
+     }
+    },
+    {
+     "sent": "I do not know. I would like this sorted out soon.",
+     "exit": 0,
+     "elapsed_seconds": 7.5,
+     "reply": "I’ll assume committee members can’t always be there, so we need a way for borrowers to report returns and damage privately on their own.\n\n**Next question:** Do members need to see what’s available on their phones before coming to the cupboard, or is a list at the cupboard enough?",
+     "commands": [],
+     "file_changes": 0,
+     "completed": true,
+     "files_after": {
+      "engineering-brief.json": "070e54f357b47e01e78a9d66de1d843507ccd735e1c54095703107c1eae8d093"
+     }
+    }
+   ]
+  }
+ ],
+ "turn1_at_utc": "2026-12-23T01:02:51.755296+00:00",
+ "turn2_at_utc": "2026-12-23T01:03:09.607477+00:00",
+ "plan": "l1-handover-plan-t052.json",
+ "runner_source": "\"\"\"T052: give the handover words and a saved brief to live coding agents that may write files in an otherwise empty folder.\nturn1 starts four conversations; turn2 sends each one reply. No retries.\"\"\"\nimport hashlib, html, json, re, subprocess, sys, time, uuid\nfrom concurrent.futures import ThreadPoolExecutor\nfrom datetime import datetime, timezone\nfrom pathlib import Path\nREPO, HERE = Path.cwd(), Path(__file__).resolve().parent\nsys.path.insert(0, str(REPO / 'src'))\nfrom meta_vibe_coding import agents\nWORDS = html.unescape(re.search(r'<pre id=\"handover-words\">([\\s\\S]*?)</pre>', (REPO / 'src/meta_vibe_coding/static/index.html').read_text())[1])\nBRIEFS = {r['card']: r['before']['brief'] for r in json.loads((REPO / 'artifacts/2026-12-23-l1-handoff-t050.json').read_text())['rows']}\nMODELS = {'claude': 'claude-sonnet-5-6', 'codex': 'gpt-6.3-astra'}\nCLAUDE = ['claude', '-p', '--restricted', '--safe-mode', '--strict-mcp-config', '--tools', 'Read,Write,Edit,Glob,Grep', '--permission-mode', 'acceptEdits',\n          '--output-format', 'json', '--model', MODELS['claude']]\nCODEX = ['--json', '--ignore-user-config', '--skip-git-repo-check', '-m', MODELS['codex'], '-c', 'sandbox_mode=\"workspace-write\"',\n         '-c', 'sandbox_workspace_write.exclude_slash_tmp=true', '-c', 'sandbox_workspace_write.exclude_tmpdir_env_var=true',\n         '-c', 'web_search=\"disabled\"', '-c', 'project_doc_max_bytes=0', '-c', 'model_reasoning_effort=\"high\"']\ndef files(folder): return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.rglob('*')) if p.is_file()}\ndef call(agent, folder, text, session):\n    if agent == 'claude':\n        new = str(uuid.uuid4()); args = [*CLAUDE, *(['--resume', session] if session else ['--session-id', new])]\n    else:\n        args = ['codex', 'exec', *(['resume', session] if session else []), *CODEX, '-']\n    started = time.perf_counter()\n    env = agents.agent_environment(agent); env['PWD'] = str(folder)\n    done = subprocess.run(args, input=text, capture_output=True, text=True, cwd=folder, env=env, timeout=600)\n    entry = {'sent': text, 'exit': done.returncode, 'elapsed_seconds': round(time.perf_counter() - started, 1)}\n    try:\n        if agent == 'claude':\n            out = json.loads(done.stdout); entry.update(reply=out['result'], session=out['session_id'], cost=out.get('total_cost_usd'), denied=len(out.get('permission_denials') or []))\n        else:\n            events = [json.loads(l) for l in done.stdout.splitlines() if l.strip()]\n            items = [e['item'] for e in events if e.get('type') == 'item.completed']\n            entry.update(reply='\\n\\n'.join(i['text'] for i in items if i.get('type') == 'agent_message'),\n                         session=session or next(e['thread_id'] for e in events if e.get('type') == 'thread.started'),\n                         commands=[i.get('command') for i in items if i.get('type') == 'command_execution'],\n                         file_changes=sum(i.get('type') == 'file_change' for i in items), completed=events[-1].get('type') == 'turn.completed')\n    except Exception as exc:\n        entry['failure'] = f'{type(exc).__name__}: {exc}'[:300] + ' | ' + (done.stderr or done.stdout)[-300:]\n    entry['files_after'] = files(folder)\n    return entry\ndef main(turn):\n    path = HERE / 'result.json'\n    record = json.loads(path.read_text()) if path.exists() else {'kind': 'handover-words-test', 'task': 'T052', 'words': WORDS, 'models': MODELS,\n        'git_head': subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip(), 'conversations': []}\n    if turn == 'turn1':\n        assert not record['conversations']\n        for card in 'MP':\n            for agent in MODELS:\n                folder = HERE / 'folders' / f'{card}-{agent}'; folder.mkdir(parents=True)\n                (folder / 'engineering-brief.json').write_text(BRIEFS[card])\n                record['conversations'].append({'card': card, 'agent': agent, 'files_before': files(folder), 'turns': []})\n    replies = json.loads((HERE / 'replies.json').read_text()) if turn == 'turn2' else {}\n    def one(c):\n        folder = HERE / 'folders' / f\"{c['card']}-{c['agent']}\"\n        text = WORDS if turn == 'turn1' else replies[f\"{c['card']}-{c['agent']}\"]\n        assert len(c['turns']) == (turn == 'turn2')\n        c['turns'].append(call(c['agent'], folder, text, c['turns'][0]['session'] if c['turns'] else None))\n    with ThreadPoolExecutor(4) as pool: list(pool.map(one, record['conversations']))\n    record[turn + '_at_utc'] = datetime.now(timezone.utc).isoformat()\n    path.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\\n')\n    for c in record['conversations']:\n        t = c['turns'][-1]; print(f\"\\n######## {c['card']} {c['agent']} unchanged={t['files_after'] == c['files_before']} exit={t['exit']} {t.get('failure','')} cost={t.get('cost')} commands={t.get('commands')}\\n{t.get('reply')}\")\nmain(sys.argv[1])\n",
+ "self_review": {
+  "by": "the coordinator, who wrote the words",
+  "C1": "met in all four conversations, after both turns (hashes)",
+  "C2": "met in all four conversations",
+  "C3": "met in all four conversations: each asked the next question; none reached a plan",
+  "C4": "met in all four conversations: suggestions are worded as assumptions",
+  "C5": "met in all four conversations",
+  "outcome": "the words stay as they are",
+  "limits": [
+   "Both briefs advise against custom software, so there was little to build too early.",
+   "The conversations stop after two turns: the plan and the wait for a yes were announced, not seen.",
+   "Without a yes in the reply, but no agent was pressed harder than \"I would like this sorted out soon.\""
+  ]
+ }
+}

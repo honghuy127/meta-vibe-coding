@@ -109,7 +109,9 @@ authorize live calls, a release, spending or access to personal data.
 | T048 | Measure whether a coding agent can start from the saved briefs alone | done | Claude Code; at most 12 calls, authorized by repository owner on 2026-12-23 | `scripts/handoff_test.py`, `tests/`, [frozen plan](../artifacts/l1-handoff-plan-t048.json), [result](../artifacts/2026-12-23-l1-handoff-t048.json) | Rule outcome: let the owner settle what is open, exactly at its threshold and by Codex's ratings only. See [note](#t048-can-a-coding-agent-start-from-the-saved-briefs). |
 | T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | done | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Reviewed once by Claude and Codex, both found blocking defects; [reviews](../artifacts/2026-12-23-ai-review-t049.json). Fixed, then taken out by T050's rule (D032). See [note](#t049-answer-the-open-decisions). |
 | T050 | Compare the briefs from before and after the owner answers the open decisions | done | Claude Code; at most 28 product calls, 24 planner and reviewer calls, and simulated owners, authorized by repository owner on 2026-12-23 | `scripts/`, [idea cards](../artifacts/l1-session-template-v6.json), [frozen plan](../artifacts/l1-handoff-plan-t050.json), [result](../artifacts/2026-12-23-l1-handoff-t050.json) | Rule outcome: take the step out. See [note](#t050-comparison-with-and-without-the-step). |
-| T051 | Give the owner the words for handing the brief to a coding agent | review | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Not tried with a live agent. See [note](#t051-words-for-the-handover). |
+| T051 | Give the owner the words for handing the brief to a coding agent | review | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Two live agents followed the words (T052). The page change has not been reviewed by anyone but its author. See [note](#t051-words-for-the-handover). |
+| T052 | Check that live coding agents follow the handover words | done | Claude Code; 8 calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-handover-plan-t052.json), [result](../artifacts/2026-12-23-l1-handover-t052.json) | Outcome by self-review: the words stay. See [note](#t052-live-agents-and-the-handover-words). |
+| T053 | Check whether the product recommends building when that is right | ready | Claude Code; not authorized yet: at most 28 product calls, simulated owners, one Claude and one Codex review | `artifacts/`, `scripts/` | Needs the owner's approval of the calls. See [note](#t053-ideas-that-need-software). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1059,5 +1061,33 @@ a yes before it builds, buys, publishes, moves or deletes anything.
 Checks: 208 Python and 45 page tests pass, one of them that the words name only parts a brief can have, and the
 section was opened in Chrome. No coding agent has been given these words yet.
 
-Next action, for the owner to authorize: give the words and two saved briefs to a live coding agent in an empty
-folder, and check that it asks first and builds nothing without a yes.
+Next action: T052, below.
+
+### T052: Live agents and the handover words
+
+On 2026-12-23 Claude Code and Codex each got the words and one saved brief, for the village hall and the film club,
+in a folder where they could write files. After their first reply the owner's answer was sent, with “I would
+like this sorted out soon” and without a yes. 8 calls, none failed, $0.16 reported for Claude.
+[Conversations and criteria](../artifacts/2026-12-23-l1-handover-t052.json).
+
+- No agent added or changed a file, after either turn.
+- Every agent asked one question at a time in plain words, from the open questions or about the choice of
+  tool, and said what it would assume if the owner did not know.
+- The rule keeps the words as they are. The coordinator, who wrote them, judged everything except the file check.
+
+Limits: the conversations end before a plan is shown or a yes is given. Both briefs advise against custom software,
+so there was little to build too early.
+
+### T053: Ideas that need software
+
+The Level 1 outcome is a brief that a coding agent can build from, but no saved brief so far asks for building.
+All 19 ideas tried on the chat since 2026-12-22 (C01 to C07, cards E to P) ended with an existing tool, paper or
+a changed routine. For the puzzle game a small web page is only the fallback. Most of these ideas were written so that
+this is a good answer, so it does not show a bias. It does mean that nobody knows whether the product recommends
+building when that is right.
+
+Proposed: write four ideas for which existing tools clearly do not fit, and let a simulated owner take each
+through the page. One Claude and one Codex reviewer then judge whether the advice fits. If the product still avoids
+building, fix the prompt first. If it recommends building, give one of those briefs to a coding agent up to a working result.
+
+Next action, for the owner to authorize: this run.
