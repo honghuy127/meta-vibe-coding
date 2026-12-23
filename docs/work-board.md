@@ -5,13 +5,13 @@ What is being worked on now. Finished tasks, with their results and limits, are 
 ## Now
 
 Levels 0 to 4 are accepted with known limits ([D037](decisions.md#d037-accept-level-4-with-known-limits)). A plan for
-[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)).
+[Level 5](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks), handing over a few tasks, has started ([D038](decisions.md#d038-approve-the-scope-of-level-5)). The measurement is done and the page has words for it. No agent has tried these words yet.
 
 ## Open tasks
 
 | ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
 | --- | --- | --- | --- | --- | --- |
-| T068 | Measure how agents take over a task that comes back, and what they do when nobody answers | active | Claude Code; at most 16 agent calls, authorized by repository owner on 2026-12-23 | New plan and result under `artifacts/`, proposal | Step 1 of the [Level 5 plan](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks): 4 conversations about handing over, 6 runs alone, 2 ratings. The plan is frozen and stays out of the repository until the calls are done. SHA-256: `e64bf9c0c5607e4f7732c041ce053b8c5e230b1a9ac6fe67b4453de45e0ddf1f`. |
+| T070 | Rehearse handing over a task with the new words, several runs in a row and the end | blocked | Repository owner decides about the agent calls | New plan and result under `artifacts/`, the words on the page if needed | Step 3 of the [Level 5 plan](meta-vibe-coding-proposal.md#level-5-hand-over-a-few-tasks). Proposed: at most 16 agent calls, for two reviews of the words, four conversations of up to three messages and two ratings. The coordinator starts the runs of what was built by hand, on copies. |
 
 ## Task notes
 

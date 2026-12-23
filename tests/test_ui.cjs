@@ -781,6 +781,14 @@ test('The words for looking after a tool have one part to fill in, protect the f
   assert.ok(order.every((at, n) => at > (n ? order[n - 1] : -1)), String(order));
 });
 
+test('The words for handing over a task have one part to fill in, wait for a yes and leave it switched off', async () => {
+  const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
+  const words = html.match(/<pre id="recurring-words">([\s\S]*?)<\/pre>/)[1];
+  assert.equal(words.match(/\[[^\]]+\]/g).length, 1);
+  const order = ['Until I have seen your plan and said yes, change nothing', 'use a small program on this computer and no agent', 'In doubt nothing is changed', 'Every run writes a line with the date', 'how I take back what one run did', 'Wait for my yes.', 'After my yes, first copy the whole folder', 'Leave it switched off.'].map((part) => words.indexOf(part));
+  assert.ok(order.every((at, n) => at > (n ? order[n - 1] : -1)), String(order));
+});
+
 const refusedByUpdate = () => response({code: 'old_page', error: 'M.',
   failure: {code: 'old_page', message: 'The app was updated.', next_action: 'Then send it again.', retry: false, stopped: true, ran: false}}, false);
 
