@@ -1,0 +1,110 @@
+HARVEST NIGHT
+One Mac • Offline trial
+
+GET STARTED
+
+1. If you received a ZIP file, double-click it once to unpack it.
+   Keep the Harvest folder together in a writable folder on the Mac.
+2. Double-click Start.command inside Harvest. Leave the Terminal window
+   open. If the browser does not open, go to http://127.0.0.1:8765/
+3. Open Organiser and press Start contest. Go back to the first page
+   to open Judge 1, Judge 2, Judge 3 and Hall screen. If they open as
+   tabs, drag each tab out of the browser to make a separate window.
+4. On a judge's screen, choose a household, then press one award.
+   That sends it straight away. Wait for “Saved”. Choose the household
+   again for another award. Each judge sees only their own list.
+5. The hall updates by itself. The white number beside the house is
+   the household. Gold shows the total. Read down each column, starting
+   on the left. Tied households share a place, in household number order.
+   For a projector, use an extended display and put only Hall screen
+   there. Choose full screen in the browser's View menu.
+
+Only the Mac running the program can connect. Anyone using this Mac can
+choose any role. There are no passwords in this trial. It needs Python 3
+(3.8 or later, with its usual SQLite support) and a current browser.
+No internet, accounts or extra packages are needed.
+
+IF THE MAC DOESN'T OPEN THE LAUNCHER
+
+Open Terminal. Type cd followed by a space, drag the unpacked Harvest
+folder into Terminal, then press Return. Type the next line, press Return
+and open http://127.0.0.1:8765/ in the browser.
+
+python3 -B server.py
+
+If Terminal says the address is busy, check for another copy already
+running. If the first page opens, use it. Keep the Mac awake.
+
+TRY THESE EXAMPLES
+
+Start with a fresh contest. Wait for “Saved” after each award.
+
+  Judge 1   Household 8   Helping hand      Total for 8 stays 0
+  Judge 2   Household 8   4 points          Total for 8 becomes 8
+  Judge 3   Household 7   Rake              Total for 8 becomes 0
+  Judge 2   Household 8   2 points          Total for 8 becomes 2
+
+In Organiser, find the 4 points from Judge 2 and press Remove. Check
+the details before confirming. The total for 8 should now be 4. The
+rake found nothing to take, so the helping hand doubled the 2 instead.
+Only the organiser can remove entries. Crossed-out lines stay visible
+for checking. They have no effect. A removal cannot be undone.
+
+Close and reopen the hall page. Household 8 should still show 4.
+Try giving a rake to 30. It should change nothing. Give two helping
+hands to 9, then 5 points. Household 9 should have 10.
+
+FINISH AND KEEP RESULTS
+
+Ask the judges to stop, wait for all “Saved” messages and check for
+mistakes. Finish contest locks the entries and keeps the final totals
+on the hall screen. Under Saved contests, click the contest to download
+a spreadsheet file (CSV) with places, totals and the complete entry list.
+Open it in Numbers or another spreadsheet app. Start new contest clears
+the displayed totals and keeps earlier contests under Saved contests.
+
+To stop the program, click its Terminal window and press Control-C.
+Stopping the program leaves an unfinished contest open for next time.
+Entries are saved automatically in harvest.sqlite3 inside Harvest.
+Use the same unpacked folder each time. A fresh copy of the ZIP has
+no results. Keep a backup of the folder after stopping the program.
+
+IF SCORING STOPS
+
+Use the link on the first page to print several backup sheets with
+Command-P before starting. Keep one master list in arrival order across
+all three judges. Write the original award, household and judge on each
+line. Cross out errors. Keep the sheets numbered.
+
+If a judge sees “Unconfirmed”, use Check or retry this entry in that
+window after reconnecting. It checks for the same award before saving.
+If the window closed, compare the entry book and paper first. Reopen
+the program if needed, then reload the pages. Enter missing awards in
+order using the original judges' screens. Avoid entering an award twice.
+If the sequence is uncertain, use the complete paper record to recount.
+
+For a paper recount, read the list from the beginning. Keep a separate
+list of individual point awards for each household.
+• Count every score, even when judges disagree.
+• A helping hand marks that household's next points for doubling once.
+  More hands before those points have no extra effect. Clear the mark
+  when awarding the points. Any judge can give the points.
+• A rake at 7 crosses out the most recent uncrossed points at 8, and
+  so on. Cross out the entire award, including any doubling. The hand
+  stays used. If no points remain, or the rake is at 30, do nothing.
+• If an original entry was wrong, skip it and work through the list
+  again from the beginning. Add the remaining points for each household.
+
+OPTIONAL CHECKS FOR THE HELPER
+
+From Terminal in the Harvest folder, run the following to test the
+rules, storage and screen requests using separate practice data.
+
+python3 -B -m unittest discover -s tests -v
+
+To simulate all screens together with Node 18 or later, run
+
+node tests/screens.cjs
+
+Neither check touches your contest file. The simulation uses stand-ins
+for the browser. Try the short example above on the actual Mac too.

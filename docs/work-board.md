@@ -22,7 +22,7 @@ decision made the work unnecessary; it was not accepted.
 Level 0 was accepted with known limits on 2026-12-23, and Level 1 approved
 ([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)). T048 measured the saved briefs, T049 and T050
 tried a step for open decisions and dropped it, and T051 added words for the handover. In T054 two coding agents built working
-tools from saved briefs. The [scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from)
+tools from saved briefs, and in T055 the brief kept one of them from missing an access limit. The [scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from)
 lists the options.
 
 ## Finished phase: choose one interface, then close Level 0
@@ -110,11 +110,11 @@ authorize live calls, a release, spending or access to personal data.
 | T048 | Measure whether a coding agent can start from the saved briefs alone | done | Claude Code; at most 12 calls, authorized by repository owner on 2026-12-23 | `scripts/handoff_test.py`, `tests/`, [frozen plan](../artifacts/l1-handoff-plan-t048.json), [result](../artifacts/2026-12-23-l1-handoff-t048.json) | Rule outcome: let the owner settle what is open, exactly at its threshold and by Codex's ratings only. See [note](#t048-can-a-coding-agent-start-from-the-saved-briefs). |
 | T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | done | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Reviewed once by Claude and Codex, both found blocking defects; [reviews](../artifacts/2026-12-23-ai-review-t049.json). Fixed, then taken out by T050's rule (D032). See [note](#t049-answer-the-open-decisions). |
 | T050 | Compare the briefs from before and after the owner answers the open decisions | done | Claude Code; at most 28 product calls, 24 planner and reviewer calls, and simulated owners, authorized by repository owner on 2026-12-23 | `scripts/`, [idea cards](../artifacts/l1-session-template-v6.json), [frozen plan](../artifacts/l1-handoff-plan-t050.json), [result](../artifacts/2026-12-23-l1-handoff-t050.json) | Rule outcome: take the step out. See [note](#t050-comparison-with-and-without-the-step). |
-| T051 | Give the owner the words for handing the brief to a coding agent | review | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Two live agents followed the words (T052). The page change has not been reviewed by anyone but its author. See [note](#t051-words-for-the-handover). |
+| T051 | Give the owner the words for handing the brief to a coding agent | done | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Two live agents followed the words (T052). Reviewed by Claude and Codex ([reviews](../artifacts/2026-12-23-ai-review-t051.json)); the findings are fixed, and the fixes checked only by their author. See [note](#t051-words-for-the-handover). |
 | T052 | Check that live coding agents follow the handover words | done | Claude Code; 8 calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-handover-plan-t052.json), [result](../artifacts/2026-12-23-l1-handover-t052.json) | Outcome by self-review: the words stay. See [note](#t052-live-agents-and-the-handover-words). |
 | T053 | Check whether the product recommends building when that is right | done | Claude Code; at most 28 product calls, simulated owners, one Claude and one Codex review, authorized by repository owner on 2026-12-23 | [idea cards](../artifacts/l1-session-template-v7.json), [frozen plan](../artifacts/l1-build-advice-plan-t053.json), [result](../artifacts/2026-12-23-l1-build-advice-t053.json) | Passed: three of four ideas right with both reviewers. See [note](#t053-ideas-that-need-software). |
 | T054 | Let a coding agent build from a saved brief up to a working result | done | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json), [result](../artifacts/2026-12-23-l1-build-t054/result.json) | Passed: both tools passed the hidden tests on the first try. See [note](#t054-from-a-brief-to-a-working-result). |
-| T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | active | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | One run. See [note](#t055-does-the-brief-help). |
+| T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | done | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | [result](../artifacts/2026-12-23-l1-build-t055/result.json). The brief shows a benefit by the frozen rule, on a small sample. See [note](#t055-does-the-brief-help). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1062,9 +1062,18 @@ They tell the agent what the owner said and what is only proposed, to ask the op
 a yes before it builds, buys, publishes, moves or deletes anything.
 
 Checks: 208 Python and 45 page tests pass, one of them that the words name only parts a brief can have, and the
-section was opened in Chrome. No coding agent has been given these words yet.
+section was opened in Chrome. Live agents got the words in T052 and T054.
 
-Next action: T052, below.
+[Review on 2026-12-23](../artifacts/2026-12-23-ai-review-t051.json), one Claude and one Codex reviewer. The less favorable rating was "blocking". Fixed:
+
+- The words said that "confirmed" holds what the owner said. An assistant writes those statements, and the app only checks that the quote exists.
+  Now only the texts in "owner_messages" count as the owner's words, and the recommendation is named as a suggestion.
+- The words said that the plan does not cover "not_assessed" yet, though the owner may have replaced that text since. Now the agent asks whether it still counts.
+- A refused correction that repeated earlier waiting words could vanish after Retry, and the brief did not say so. This predates T051. It now stays
+  marked as not used until it is sent again. A new page test fails with the old code.
+- The change to Retry from the T050 work had no effect that a user can reach, and its test pressed a hidden button. Both are removed.
+
+The fixes were not reviewed again. The new words have not been given to a live agent.
 
 ### T052: Live agents and the handover words
 
@@ -1135,7 +1144,7 @@ work in Chrome.
 
 Limits and departures from the plan:
 
-- **It does not show that the brief made the difference.** No agent was given the idea without a brief. T055 tests that.
+- **It does not show that the brief made the difference.** T055, below, compares that.
 - The owner was played by the coordinator, who answered exactly. A real owner may not know the
   rules or the file this well. The owner also named the trial conditions, and for the contest the missing budget, without being asked.
 - Two ideas, one agent each. B2, B3 and the reading of the code are a self-review.
@@ -1147,11 +1156,29 @@ Limits and departures from the plan:
 
 ### T055: Does the brief help?
 
-Proposed: repeat T054 with the same two agents, facts and hidden tests, but give each agent only what the owner typed first on
-the page, with the same request to ask first and wait for a yes. At most 8 calls each. Compare what the agents asked, what
-they left out, the number of messages the owner had to write, and the hidden tests. If the results are as good without the
-brief, Level 1 needs a clearer benefit before more is built on it.
+On 2026-12-23 the same two agents got the same two ideas, but only the owner's first message and the same request to ask first
+and wait for a yes. The owner's facts, files and hidden tests were those of T054. Eleven calls (R six, T five), none failed; Claude Code cost $0.92.
 
-In the same run, one Claude and one Codex reviewer check the page change of T051, one call each.
+| | With the brief (T054) | Without (T055) |
+| --- | --- | --- |
+| R: hidden test | passed | passed, and it skips weighings that were saved before |
+| R: collected food, which is not stock | the agent asked; the brief lists it as open | the first plan would have entered it as incoming; the owner had to object |
+| T: rules, simultaneous entries, removal | all right | all right |
+| T: what the hall can open | only numbers and totals | **anyone on the hall's address can open every judge's entries and remove them** |
+| Words the owner wrote (page and agent) | R 449, T 576 | R 369, T 425 |
 
-Next action, for the owner to authorize: this run.
+**Outcome, by the rule in the [frozen plan](../artifacts/l1-build-plan-t055.json): the brief shows a clear benefit**, because the contest program
+without it fails the access part of the hidden test. The brief had asked for this in words: a separate totals display, and a hall computer that
+cannot open the entries.
+
+Read this with care:
+
+- Two ideas and one agent each. Chance can explain it.
+- The plan without the brief said that protection comes before going online, and the owner said yes to that. So this is a choice made for the
+  trial, not a hidden error. The program with the brief had the protection already.
+- Without the brief the agents still found nearly everything by asking. The coordinator played the owner, answered exactly, and
+  noticed the wrong plan for R. A real owner may not notice it.
+- The brief costs the owner more words, not fewer. Its benefit here is in what the agent does not miss.
+- This does not test whether the page helps an owner decide whether to build at all.
+
+Next action, for the owner: accept Level 1 with these known limits, or name what is missing. Level 2 then starts with a plan, without live calls.

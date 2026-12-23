@@ -144,7 +144,8 @@ Step 1 was run on 2026-12-23 ([T048](work-board.md#t048-can-a-coding-agent-start
 step 3. The new step showed no clear benefit in [T050](work-board.md#t050-comparison-with-and-without-the-step) and was taken out
 ([D032](decisions.md#d032-keep-the-page-without-a-step-for-open-decisions)). Step 4 is built: the page gives the words for
 handing over the brief (T051). In [T054](work-board.md#t054-from-a-brief-to-a-working-result) two coding agents built working tools
-from saved briefs; whether they needed the brief is not yet tested.
+from saved briefs. Without the brief ([T055](work-board.md#t055-does-the-brief-help)) they also did, but one tool lacked a limit on access that the brief
+had stated. The sample is small. Level 1 has not been accepted yet; the owner decides.
 
 ## Examples that guide development
 

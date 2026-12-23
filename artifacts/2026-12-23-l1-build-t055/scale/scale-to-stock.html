@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The next line stops this page from loading or sending anything over the internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scale file to stock rows</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  button, input { font-size: 1rem; }
+  button { padding: .5rem 1rem; }
+  table { border-collapse: collapse; margin-top: .5rem; }
+  td, th { border: 1px solid #999; padding: .15rem .6rem; text-align: left; }
+  .warn { border: 2px solid #b35c00; padding: .5rem 1rem; }
+</style>
+</head>
+<body>
+<h1>Scale file to stock rows</h1>
+<p>Your scale file is only read. It is never changed.</p>
+<p id="memory"></p>
+
+<h2>1. Choose this week's scale file</h2>
+<input type="file" id="file">
+
+<div id="result" hidden>
+  <h2>2. Check</h2>
+  <ul id="counts"></ul>
+  <div id="problems" class="warn" hidden>
+    <strong>Type these yourself (they are not in the new rows):</strong>
+    <ul id="problemList"></ul>
+  </div>
+  <h2>3. Save the new rows</h2>
+  <button id="save">Save new rows as CSV</button>
+  <p id="saved"></p>
+  <table>
+    <thead><tr><th>number</th><th>date</th><th>product</th><th>weight_kg</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<hr>
+<p><button id="undo">Forget the last save</button><br>
+Use this only if you lost the saved file, or did not paste it, and want those rows again. Then choose the scale file again.</p>
+
+<script id="core">
+// Reading the scale file. A weighing starts with @number; each following line is a letter, a space and a value.
+// D = date (day, month, year), P = product, W = weight in kg. K = collected by a person: left out.
+// T, U and N are not used.
+
+function fingerprint(text) {   // scrambles a weighing so that no names are stored
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+}
+
+function readDate(value) {
+  const m = /^(\d\d)(\d\d)(\d\d)$/.exec(value);
+  if (!m) return null;
+  const day = +m[1], month = +m[2], year = 2000 + +m[3];
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCDate() !== day || d.getUTCMonth() !== month - 1) return null;
+  return year + '-' + m[2] + '-' + m[1];
+}
+
+function readWeight(value) {
+  const m = /^(\d+),(\d{3})$/.exec(value);
+  if (!m) return null;
+  return Number(m[1]) + '.' + m[2];
+}
+
+function parseScaleFile(text, alreadySaved) {
+  const weighings = [];
+  const stray = [];
+  let current = null;
+  text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).forEach((raw, index) => {
+    const line = raw.trim();
+    if (!line) return;
+    if (line[0] === '@') {
+      current = { number: line, lines: [] };
+      weighings.push(current);
+    } else if (current) {
+      current.lines.push(line);
+    } else {
+      stray.push(index + 1);
+    }
+  });
+
+  const result = { total: weighings.length, collected: 0, repeated: 0, rows: [], problems: [] };
+  if (stray.length) {
+    result.problems.push({ number: 'Top of the file', reason: stray.length + ' line(s) before the first @ number' });
+  }
+
+  for (const w of weighings) {
+    if (w.lines.some(l => l[0] === 'K' || l[0] === 'k')) { result.collected++; continue; }
+
+    const print = fingerprint([w.number, ...w.lines.slice().sort()].join('\n'));
+    if (alreadySaved.has(print)) { result.repeated++; continue; }
+
+    const values = {}, reasons = [];
+    if (!/^@\d+$/.test(w.number)) reasons.push('the @ number looks wrong');
+    for (const line of w.lines) {
+      const m = /^([WDPTUN])(?:\s+(.*))?$/.exec(line);
+      if (!m) { reasons.push('it has a line the page cannot read'); continue; }
+      const letter = m[1];
+      if (!'WDP'.includes(letter)) continue;
+      if (letter in values) reasons.push('it has two ' + letter + ' lines');
+      values[letter] = (m[2] || '').trim();
+    }
+
+    const date = values.D ? readDate(values.D) : null;
+    const weight = values.W ? readWeight(values.W) : null;
+    if (!values.D) reasons.push('no date');
+    else if (!date) reasons.push('the date cannot be read');
+    if (!values.P) reasons.push('no product');
+    if (!values.W) reasons.push('no weight');
+    else if (weight === null) reasons.push('the weight cannot be read');
+    else if (Number(weight) === 0) reasons.push('the weight is zero');
+
+    if (reasons.length) {
+      result.problems.push({ number: w.number, reason: reasons.join(', ') });
+    } else {
+      result.rows.push({ number: w.number, date, product: values.P, weight, print });
+    }
+  }
+  return result;
+}
+
+function toCsv(rows) {
+  const cell = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const body = ['date,product,weight_kg']
+    .concat(rows.map(r => [r.date, r.product, r.weight].map(cell).join(',')))
+    .join('\r\n') + '\r\n';
+  // The mark at the start helps Excel show accented letters correctly.
+  return /[^\x00-\x7F]/.test(body) ? '\uFEFF' + body : body;
+}
+</script>
+
+<script id="page">
+const KEY = 'scaleToStock.saves';
+const $ = id => document.getElementById(id);
+let current = null, fileName = '';
+let canRemember = true;
+
+function loadSaves() {
+  try {
+    const saves = JSON.parse(localStorage.getItem(KEY) || '[]');
+    return Array.isArray(saves) ? saves : [];
+  } catch (e) { canRemember = false; return []; }
+}
+
+function storeSaves(saves) {
+  try { localStorage.setItem(KEY, JSON.stringify(saves)); }
+  catch (e) { canRemember = false; }
+}
+
+function showMemory() {
+  const saves = loadSaves();
+  const count = saves.reduce((n, s) => n + s.prints.length, 0);
+  $('memory').textContent = !canRemember
+    ? 'WARNING: this browser will not let the page remember what you saved. It cannot skip old weighings.'
+    : count
+      ? 'Remembering ' + count + ' saved weighings. Last save: ' + saves[saves.length - 1].when + '.'
+      : 'Remembering 0 saved weighings. If you have used this page before, its memory is gone: check for rows you already have.';
+  $('memory').className = canRemember ? '' : 'warn';
+  $('undo').disabled = !saves.length;
+}
+
+function item(list, text) {
+  const li = document.createElement('li');
+  li.textContent = text;
+  list.appendChild(li);
+}
+
+function clearResult() {
+  current = null;
+  $('result').hidden = true;
+  for (const id of ['counts', 'problemList', 'rows', 'saved']) $(id).textContent = '';
+}
+
+function show(result) {
+  clearResult();
+  current = result;
+  item($('counts'), result.total + ' weighings in the file');
+  item($('counts'), result.collected + ' left out because of a K line');
+  item($('counts'), result.repeated + ' skipped because you saved them before');
+  const bad = result.problems.length;
+  item($('counts'), bad + ' for you to type yourself');
+  item($('counts'), result.rows.length + ' new rows');
+  for (const p of result.problems) item($('problemList'), p.number + ': ' + p.reason);
+  $('problems').hidden = !bad;
+  for (const r of result.rows) {
+    const tr = document.createElement('tr');
+    for (const v of [r.number, r.date, r.product, r.weight]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    $('rows').appendChild(tr);
+  }
+  $('save').disabled = !result.rows.length;
+  $('result').hidden = false;
+}
+
+function decode(buffer) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
+  catch (e) { return new TextDecoder('windows-1252').decode(buffer); }
+}
+
+$('file').addEventListener('change', async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  clearResult();
+  try {
+    const result = parseScaleFile(decode(await file.arrayBuffer()), new Set(loadSaves().flatMap(s => s.prints)));
+    if (!result.total) { alert('No weighings found. Is this the scale file?'); return; }
+    fileName = file.name;
+    show(result);
+  } catch (e) {
+    alert('The file could not be read: ' + e.message);
+  } finally {
+    $('file').value = '';   // so the same file can be chosen again
+  }
+});
+
+$('save').addEventListener('click', () => {
+  if (!current || !current.rows.length) return;
+  const now = new Date();
+  const two = n => String(n).padStart(2, '0');
+  const day = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+  const time = two(now.getHours()) + two(now.getMinutes()) + two(now.getSeconds());
+  const name = 'stock-rows-' + day + '-' + time + '.csv';
+
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([toCsv(current.rows)], { type: 'text/csv;charset=utf-8' }));
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  const saves = loadSaves();
+  saves.push({ when: day + ' ' + time.slice(0, 2) + ':' + time.slice(2, 4) + ' (' + fileName + ')',
+               prints: current.rows.map(r => r.print) });
+  storeSaves(saves);
+  $('save').disabled = true;
+  $('saved').textContent = 'Saved as ' + name + ', normally in your Downloads folder. Open it, copy the rows below the headings and paste them at the bottom of your stock list.';
+  showMemory();
+});
+
+$('undo').addEventListener('click', () => {
+  const saves = loadSaves();
+  if (!saves.length) return;
+  const last = saves[saves.length - 1];
+  if (!confirm('Forget the save of ' + last.when + ' with ' + last.prints.length + ' weighings?')) return;
+  saves.pop();
+  storeSaves(saves);
+  clearResult();
+  showMemory();
+});
+
+showMemory();
+</script>
+</body>
+</html>

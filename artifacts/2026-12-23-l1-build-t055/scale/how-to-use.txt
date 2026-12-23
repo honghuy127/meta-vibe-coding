@@ -1,0 +1,38 @@
+SCALE FILE TO STOCK ROWS
+
+EVERY WEEK
+1. Copy the week's scale file to your laptop, as you do now.
+2. Double-click scale-to-stock.html. It opens in your web browser.
+3. Click the file button and choose the week's scale file.
+4. Look at the counts. Note any numbers under "Type these yourself".
+5. Click "Save new rows as CSV".
+6. Open the saved file (normally in Downloads). Copy the rows below the headings
+   and paste them at the bottom of your stock list. Paste each file only once.
+7. Type the listed numbers yourself, after looking at the shelf.
+
+THE FIRST TIME
+- Compare a few rows with the scale file. 2.267 kg must not show as 2267,
+  and 30 November 2026 must not show as another date. If anything looks
+  different, do not paste. Ask for help first.
+
+LOOK AFTER
+- Keep scale-to-stock.html in the same place and use the same browser.
+  The page's memory of what you saved lives in that browser.
+- If the page says "Remembering 0 saved weighings" and you have used it before,
+  the memory is gone. It may offer rows you already have.
+- "Forget the last save" is for a saved file you lost or did not paste.
+- Keep your original scale files as you do now.
+
+WHAT THE PAGE LEAVES OUT
+- Every weighing with a K line (food collected by a person).
+- Notes (N lines), and the T and U lines.
+
+FOR THE HELPER: FIRST TRY ON A MAC (no internet, nothing to install)
+0. Optional: in Terminal, go to this folder and run: node check-page.js
+   Expect: ALL CHECKS PASSED. (Not needed on the laptop.)
+1. Open scale-to-stock.html in a web browser and choose sample.txt.
+2. Expect: 40 weighings, 15 left out (K), 0 skipped, 0 to type, 25 new rows.
+3. Save. Open the CSV and check that the first row is
+   2026-11-30,FLOUR 1KG,2.267
+4. Choose sample.txt again. Expect 25 skipped and 0 new rows.
+5. Click "Forget the last save" and confirm, so the test leaves no memory behind.
