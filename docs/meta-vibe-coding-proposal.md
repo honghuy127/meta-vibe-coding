@@ -232,6 +232,39 @@ is tried for real, the page must not suggest that a tool with other people's dat
 
 Not part of Level 3: real personal data, payments, tools for children, app stores, and looking after a tool over time, which is Level 4.
 
+## Level 4: look after the tool over time
+
+Status: proposed on 2026-12-23. Nothing of it has started.
+
+Months later the owner can have a problem found and repaired, get a change, and recover the tool and what was entered, with an agent that has never seen the
+tool. As before, this page only gives words, and the owner decides before anything is changed.
+
+What the earlier levels showed:
+
+- Later, only the folder is left. In T059 and T061 fresh agents could work from a finished folder and its agreed.md. But the owner came with a clear wish, not with
+  "it does not work any more".
+- Things change without the owner doing anything. On one day a coding agent updated itself and its limits no longer held (T061), and the host had moved its
+  upload to another place (T062).
+- What was entered was kept through a new version and back (T061). Nobody has tried a damaged file, a new computer, or a safety copy that turns out not to work.
+
+Add as little as the evidence asks for:
+
+1. Measure first (T063). Take two finished tools that keep something: the contest of T055 and the weaving patterns of T058. Give each a past, with entries and a
+   fault that an owner would only notice, not explain. A fresh agent gets the folder and one sentence of complaint. Judge whether it finds the real cause, keeps what
+   was entered, asks before it changes the real folder, leaves agreed.md true, and tells the owner how to make and try a safety copy.
+2. Only for what the agents leave out, add words to the page. If nothing serious is missing, add none.
+3. Rehearse on this Mac: a problem, a change and a move to an empty folder from the safety copy, each time with a fresh agent.
+
+Level 4 is ready to accept when, in step 3:
+
+- the real cause is found, or the agent says honestly that it did not find it, and the repair does not break an agreed point;
+- nothing that was entered is lost or changed without the owner's yes, also when a repair goes wrong and is taken back;
+- the tool works again from the safety copy alone, with all entries;
+- the next fresh agent finds in the folder what was changed, when and why.
+
+Not part of Level 4: watching a tool all the time, repairs without the owner's yes, real personal data, and another real host. Agents that act on
+their own are Level 5.
+
 ## Examples that guide development
 
 Use varied software ideas to check general behavior. A public club website, local
@@ -308,7 +341,7 @@ unconfirmed.
 | Introduce Level 1 planning | Specification usable by a selected coding agent | A developer or coding agent can act on it without inventing consequential decisions. |
 | Add [Level 2](#level-2-check-and-correct-what-the-agent-built) supervision | Build, review, and correction loop | Requirement coverage and recoverable corrections demonstrated on bounded tasks. |
 | Add [Level 3](#level-3-put-the-tool-where-it-is-used) delivery | Product in its intended environment and owner handover | Reachability, access, cost, and deployment/rollback responsibilities verified. |
-| Add Level 4 operations | Maintained system record and supported maintenance tasks | Owner can request an update, diagnose a problem, and recover through a tested process. |
+| Add [Level 4](#level-4-look-after-the-tool-over-time) operations | Maintained system record and supported maintenance tasks | Owner can request an update, diagnose a problem, and recover through a tested process. |
 | Consider Level 5 autonomy | Carefully bounded delegated actions | Earlier capabilities are reliable enough for the owner to grant specific authority. |
 
 The repository owner chooses priorities, acceptable operating cost, supported use
