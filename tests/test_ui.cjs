@@ -35,12 +35,10 @@ function result(question = 'Where will you use it?', disposition = 'provisional'
       assumptions: ['A fictional assumption.'], open_questions: ['A fictional open decision.'], acceptance_criteria: ['A check.'], owner_responsibilities: []}};
 }
 
-const added = (body) => [...body.answers.map((item) => ({role: 'owner', text: item.text, asked: item.asked})),
-  ...(body.answer === null ? [] : [{role: 'owner', text: body.answer}])];
 // Server double: applies the same transitions as /api/chat for a scripted reply.
 function answered(body, reply) {
   const session = structuredClone(body.session);
-  session.conversation.push(...added(body));
+  if (body.answer !== null) session.conversation.push({role: 'owner', text: body.answer});
   session.conversation.push({role: 'assistant', text: JSON.stringify(reply)});
   session.calls_used += 1;
   session.questions_used += reply.question ? 1 : 0;
@@ -50,7 +48,7 @@ function answered(body, reply) {
 }
 function failed(body) {
   const session = structuredClone(body.session);
-  if (added(body).length) { session.conversation.push(...added(body)); session.result = null; }
+  if (body.answer !== null) { session.conversation.push({role: 'owner', text: body.answer}); session.result = null; }
   return {request_id: body.request_id, session, usage: null, server_calls_left: 3,
     error: {code: 'timeout', message: 'Fictional timeout.', next_action: 'Press Retry.', retry: true}};
 }
@@ -430,7 +428,7 @@ test('Input that arrives after the idea limit does not lock the last brief', asy
       assert.equal(shown.el('retry').hidden, true);
       await shown.el('download').fire('click');
       const brief = JSON.parse(await shown.downloads.at(-1).text());
-      assert.deepEqual(brief.not_assessed.messages, [{text: 'Members only.'}]);
+      assert.deepEqual(brief.not_assessed.texts, ['Members only.']);
       assert.equal(brief.developer_view.disposition, 'provisional', 'A result that ignores the last input is not ready');
       assert.doesNotMatch(JSON.stringify([brief.owner_messages, brief.developer_view]), /Members only/);
       const sent = shown.calls.length;
@@ -556,7 +554,7 @@ test('An entry refused as too large leaves room for a shorter one and stays in e
       assert.equal(shown.el('disposition').textContent, 'provisional · without all of your input');
       assert.match(shown.el('submitted').textContent, /was not used.*A long entry/);
       const brief = JSON.parse(shown.el('brief').textContent);
-      assert.deepEqual(brief.not_assessed.messages, [{text: 'A long entry.'}]);
+      assert.deepEqual(brief.not_assessed.texts, ['A long entry.']);
       assert.equal(brief.developer_view.disposition, 'provisional');
     }
   }
@@ -598,7 +596,7 @@ test('A request refused at the limit also returns earlier input that has no resu
     failure: {code: 'limit', message: 'Length limit.', next_action: 'Start a new idea.', retry: false}}, false));
   await ui.correct('Add photos.');
   assert.equal(ui.el('download').disabled, false);
-  assert.deepEqual(JSON.parse(ui.el('brief').textContent).not_assessed.messages, [{text: 'Members only.'}, {text: 'Add photos.'}]);
+  assert.deepEqual(JSON.parse(ui.el('brief').textContent).not_assessed.texts, ['Members only.', 'Add photos.']);
 });
 
 test('An idea started without an agent call left survives the restart the page asks for', async () => {
@@ -725,124 +723,36 @@ test('Every input that waits for a result is shown', async () => {
   assert.equal(ui.el('submitted').textContent, 'Your latest inputs are kept and will be used on the next attempt: “Members only.” “Add photos.”');
 });
 
-const withOpen = (questions, question = null) => {
-  const reply = result(question);
-  reply.developer_view.open_questions = questions;
-  return reply;
-};
-const boxes = (ui) => ui.el('settle-list').children.map((label) => label.children[0]);
-const type = (ui, index, text) => { boxes(ui)[index].value = text; return boxes(ui)[index].fire('input'); };
-const openDecisions = (ui) => ui.el('settle-list').children.map((label) => label.text);
-
-test('The owner answers some open decisions at once and the brief keeps each with its question', async () => {
+test('A refused correction does not change what Retry asks for', async () => {
   const ui = await page();
-  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?'], 'Where will you use it?')));
+  ui.replies.push((body) => answered(body, result()));
   await ui.start('Fictional idea');
-  assert.equal(ui.el('settle-form').hidden, true, 'The question on the page comes first');
-  assert.match(ui.el('owner').textContent, /Open decisions Who takes orders\?/);
-  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?', 'Is it backed up?', 'Is it backed up?'])));
-  await ui.answer('At work.');
-  assert.deepEqual(openDecisions(ui), ['Who takes orders?', 'Is it backed up?']);
-  assert.doesNotMatch(ui.el('owner').textContent, /Open decisions/, 'They are listed once');
-  await ui.el('settle-form').fire('submit');
-  assert.equal(ui.calls.length, 3, 'Nothing typed, nothing sent');
-  await type(ui, 0, ' Only me. ');
-  await ui.el('download').fire('click');
-  assert.match(ui.el('status').textContent, /saved without what you typed.*save it again/);
-  ui.replies.push((body) => answered(body, withOpen(['Is it backed up?'])));
-  await ui.el('settle-form').fire('submit');
-  assert.deepEqual([ui.sent().answers, ui.sent().answer, ui.sent().provisional], [[{asked: 'Who takes orders?', text: 'Only me.'}], null, true]);
-  assert.deepEqual(openDecisions(ui), ['Is it backed up?']);
-  assert.deepEqual(JSON.parse(ui.el('brief').textContent).owner_messages.at(-1), {question_shown: {text: 'Who takes orders?'}, text: 'Only me.'});
-});
-
-test('Text typed for an open decision stays with it, or is shown when the decision is gone', async () => {
-  const ui = await page();
-  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?', 'Is it backed up?'])));
-  await ui.start('Fictional idea');
-  await type(ui, 0, 'Only me.');
-  await type(ui, 1, 'No.');
   ui.replies.push((body) => failed(body));
   await ui.correct('Members only.');
-  assert.equal(ui.el('settle-form').hidden, true);
-  ui.replies.push((body) => answered(body, withOpen(['Is it backed up?', 'Who pays?'])));
+  ui.replies.push((body) => failed(body));
   await ui.el('retry').fire('click');
-  assert.deepEqual(boxes(ui).map((box) => box.value), ['No.', '']);
-  assert.match(ui.el('settle-draft').textContent, /“Only me\.” \(your answer to: Who takes orders\?\)/);
-  assert.doesNotMatch(ui.el('settle-draft').textContent, /No\./);
-  await ui.el('reset').fire('click');
-  assert.equal(ui.el('settle-draft').hidden, true);
-});
-
-test('Answers to open decisions survive a failure and a lost response, and are never sent twice', async () => {
-  for (const fail of [(body) => failed(body), () => { throw new Error('Fictional lost response.'); }]) {
-    const ui = await page();
-    ui.replies.push((body) => answered(body, withOpen(['Who takes orders?', 'Is it backed up?'])));
-    await ui.start('Fictional idea');
-    await type(ui, 0, 'Only me.');
-    await type(ui, 1, 'No.');
-    ui.replies.push(fail);
-    await ui.el('settle-form').fire('submit');
-    const again = await page(ui.storage);
-    assert.match(again.el('submitted').textContent, /“Only me\.” \(your answer to: Who takes orders\?\).*“No\.” \(your answer to: Is it backed up\?\)/);
-    assert.equal(again.el('download').disabled, true);
-    again.replies.push((body) => answered(body, withOpen([])));
-    await again.el('retry').fire('click');
-    const messages = JSON.parse(again.el('brief').textContent).owner_messages;
-    assert.deepEqual(messages.map((message) => message.text), ['Fictional idea', 'Only me.', 'No.']);
-    assert.equal(again.sent().provisional, true);
-    assert.equal(again.el('settle-form').hidden, true);
-  }
-});
-
-test('Refused answers to open decisions are shown and marked in the brief', async () => {
-  const ui = await page();
-  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?'])));
-  await ui.start('Fictional idea');
-  await type(ui, 0, 'A long answer.');
-  ui.replies.push(tooLong);
-  await ui.el('settle-form').fire('submit');
-  assert.deepEqual(JSON.parse(ui.el('brief').textContent).not_assessed.messages, [{question_shown: {text: 'Who takes orders?'}, text: 'A long answer.'}]);
-  assert.match(ui.el('submitted').textContent, /was not used.*A long answer/);
-});
-
-test('Without a call left, open decisions are listed without boxes', async () => {
-  const ui = await page();
-  ui.replies.push((body) => ({...answered(body, withOpen(['Who takes orders?'])), server_calls_left: 0}));
-  await ui.start('Fictional idea');
-  assert.equal(ui.el('settle-form').hidden, true);
-  assert.match(ui.el('owner').textContent, /Open decisions Who takes orders\?/);
-});
-
-test('Text typed for an open decision is never out of sight, also after a reload or without boxes', async () => {
-  for (const [next, calls] of [[withOpen(['Who takes orders?'], 'Where will you use it?'), 3], [withOpen(['Who takes orders?']), 0]]) {
-    const ui = await page();
-    ui.replies.push((body) => answered(body, withOpen(['Who takes orders?'])));
-    await ui.start('Fictional idea');
-    await type(ui, 0, 'Only me.');
-    assert.equal(boxes(await page(ui.storage))[0].value, 'Only me.', 'A reload keeps it');
-    ui.replies.push((body) => ({...answered(body, next), server_calls_left: calls}));
-    await ui.correct('Members only.');
-    for (const shown of [ui, await page(ui.storage, {server_calls_left: calls})]) {
-      assert.equal(shown.el('settle-form').hidden, true);
-      assert.match(shown.el('settle-draft').textContent, /did not send it.*Only me/);
-      await shown.el('download').fire('click');
-      assert.match(shown.el('status').textContent, /saved without.*still shown on this page/);
-    }
-    assert.doesNotMatch(JSON.stringify(ui.sent()), /Only me/);
-  }
-});
-
-test('A refused correction does not let Retry ask a question while the owner settles', async () => {
-  const ui = await page();
-  ui.replies.push((body) => answered(body, withOpen(['Who takes orders?'])));
-  await ui.start('Fictional idea');
-  await type(ui, 0, 'Only me.');
-  ui.replies.push(failed);
-  await ui.el('settle-form').fire('submit');
+  assert.equal(ui.sent().provisional, false);
+  ui.replies.push((body) => answered(body, result()));
+  await ui.el('retry').fire('click');
+  ui.replies.push((body) => failed(body));
+  await ui.el('provisional').fire('click');
+  await settle();
   ui.replies.push(tooLong);
   await ui.correct('A long entry.');
-  ui.replies.push((body) => answered(body, withOpen([])));
+  ui.replies.push((body) => answered(body, result(null)));
   await ui.el('retry').fire('click');
   assert.equal(ui.sent().provisional, true);
+});
+
+test('The words for a coding agent name only parts that a brief can have', async () => {
+  const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
+  const named = [...html.match(/<pre id="handover-words">([\s\S]*?)<\/pre>/)[1].matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
+  const ui = await page();
+  ui.replies.push((body) => answered(body, result(null)));
+  await ui.start('Fictional idea');
+  ui.replies.push(tooLong);
+  await ui.correct('A long entry.');
+  const brief = JSON.parse(ui.el('brief').textContent);
+  assert.deepEqual(named, ['confirmed', 'owner_messages', 'assumptions', 'not_assessed']);
+  for (const part of named) assert.ok(part in brief || part in brief.developer_view, part);
 });

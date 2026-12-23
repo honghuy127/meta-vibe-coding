@@ -20,8 +20,8 @@ decision made the work unnecessary; it was not accepted.
 ## Next phase: a brief that a coding agent can build from
 
 Level 0 was accepted with known limits on 2026-12-23, and Level 1 approved
-([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)). T048 measures the saved briefs first,
-and its frozen rule picks the next step. The [scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from)
+([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)). T048 measured the saved briefs, T049 and T050
+tried a step for open decisions and dropped it, and T051 added words for the handover. The [scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from)
 lists the options.
 
 ## Finished phase: choose one interface, then close Level 0
@@ -107,8 +107,9 @@ authorize live calls, a release, spending or access to personal data.
 | T046 | Run C05 again and four full simulated owner sessions on new ideas | done | Claude Code; at most 42 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v11](../artifacts/l0-acceptance-cases-v11.json), [template v5](../artifacts/l0-session-template-v5.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [case results](../artifacts/2026-12-22-acceptance-cases-v11.json), [sessions](../artifacts/2026-12-22-simulated-owner-sessions-v5.json), [reviews](../artifacts/2026-12-23-ai-review-t046.json), this board | Ran once: 29 product calls, none failed. C05, V02 and the advice on four new ideas pass with both reviewers. Claude says ready, Codex not ready, so not ready stands. Next: check the fixes, then the owner's decision. See [note](#t046-c05-again-and-full-owner-sessions). |
 | T047 | Check the last code fixes, then close Level 0 | done | Claude Code; one Claude and one Codex reviewer, no product calls, authorized by repository owner on 2026-12-23 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, README, [reviews](../artifacts/2026-12-23-ai-review-t047.json), this board | Three checks. Claude: no blocking defect. Codex: blocking defects, all when the app is updated while an older development page or idea is in the browser. Fixed, last fixes checked by their author only. Accepted by the owner with this limit (D031). See [note](#t047-last-code-fixes). |
 | T048 | Measure whether a coding agent can start from the saved briefs alone | done | Claude Code; at most 12 calls, authorized by repository owner on 2026-12-23 | `scripts/handoff_test.py`, `tests/`, [frozen plan](../artifacts/l1-handoff-plan-t048.json), [result](../artifacts/2026-12-23-l1-handoff-t048.json) | Rule outcome: let the owner settle what is open, exactly at its threshold and by Codex's ratings only. See [note](#t048-can-a-coding-agent-start-from-the-saved-briefs). |
-| T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | review | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Reviewed once by Claude and Codex, both found blocking defects; [reviews](../artifacts/2026-12-23-ai-review-t049.json). Fixed, the fixes checked by their author only. Stays only if T050 says so. See [note](#t049-answer-the-open-decisions). |
-| T050 | Compare the briefs from before and after the owner answers the open decisions | active | Claude Code; at most 28 product calls, 24 planner and reviewer calls, and simulated owners, authorized by repository owner on 2026-12-23 | `scripts/`, [idea cards](../artifacts/l1-session-template-v6.json), [frozen plan](../artifacts/l1-handoff-plan-t050.json) | One run. See [note](#t049-answer-the-open-decisions). |
+| T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | done | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Reviewed once by Claude and Codex, both found blocking defects; [reviews](../artifacts/2026-12-23-ai-review-t049.json). Fixed, then taken out by T050's rule (D032). See [note](#t049-answer-the-open-decisions). |
+| T050 | Compare the briefs from before and after the owner answers the open decisions | done | Claude Code; at most 28 product calls, 24 planner and reviewer calls, and simulated owners, authorized by repository owner on 2026-12-23 | `scripts/`, [idea cards](../artifacts/l1-session-template-v6.json), [frozen plan](../artifacts/l1-handoff-plan-t050.json), [result](../artifacts/2026-12-23-l1-handoff-t050.json) | Rule outcome: take the step out. See [note](#t050-comparison-with-and-without-the-step). |
+| T051 | Give the owner the words for handing the brief to a coding agent | review | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Not tried with a live agent. See [note](#t051-words-for-the-handover). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1015,9 +1016,48 @@ T049, loses nothing, and the page says that the other tab holds the saved versio
 Checks: 234 Python and 50 page tests pass. The first version was tried in Chrome with a fake agent; the fixes
 were not, and only their author has checked them.
 
-**T050, the comparison.** Four new idea cards (M to P) were written after the page was built. Each simulated
-owner uses the page as before; the brief is copied, the owner answers the open decisions once, and the brief is
-copied again. A fresh planner gets each brief, and one Claude and one Codex reviewer check each plan without
-knowing that there are two versions. The rule is in the [frozen plan](../artifacts/l1-handoff-plan-t050.json): keep
-the step if no reviewer has more worse than better ideas and one reviewer has at least two more better than
-worse. Otherwise the step is taken out.
+### T050: Comparison with and without the step
+
+Four new idea cards (M to P) were written after the step was built. Each simulated owner used the page without
+it; the brief was copied, the owner answered the open decisions once, and the brief was copied again. A fresh
+planner got each brief, and one Claude and one Codex reviewer checked each plan without knowing that there were
+two versions. The rule was in the [frozen plan](../artifacts/l1-handoff-plan-t050.json): keep the step if no
+reviewer has more worse than better ideas and one reviewer has at least two more better than worse.
+
+One run on 2026-12-23: 23 product calls ($1.93) and 24 planner and reviewer calls ($0.74 for Claude; Codex
+reports no cost), none failed. The simulated owners' own calls are not in these costs.
+[Result](../artifacts/2026-12-23-l1-handoff-t050.json); sessions
+[M](../artifacts/2026-12-23-l1-sessions-t050-1.json), [N](../artifacts/2026-12-23-l1-sessions-t050-2.json),
+[O](../artifacts/2026-12-23-l1-sessions-t050-3.json) and [P](../artifacts/2026-12-23-l1-sessions-t050-4.json).
+
+| Idea | Decisions answered | Claude | Codex |
+| --- | --- | --- | --- |
+| M, village hall | 4 of 5 | better | unchanged |
+| N, medicines | 4 of 7 | unchanged | unchanged |
+| O, market stall | 2 of 6 | unchanged | worse |
+| P, film club | 1 of 6 | unchanged | better |
+
+**Outcome: take the step out** ([D032](decisions.md#d032-keep-the-page-without-a-step-for-open-decisions)).
+
+- The step itself worked: every answer reached the brief, and what was left empty stayed open.
+- Little was left to improve. Without the step, Claude rated two of four plans “can start”, and so did Codex.
+- Two of the changes look like chance or have little to do with the answers. For P the only answer was “I
+  don't know”. For O the counted error is about a fallback that the planner added.
+- Codex twice counted that former committee members keep copies of private records. The plans say so because the
+  product asks for that warning. It is a fact to state, but a plan should also say how to limit such copies.
+
+After the run the page, server and scripts went back to `f7b12bb`, except for one fix from the T049 review: a refused correction
+no longer changes what Retry asks for. An idea saved by the page between `06f4b41` and `4043bca` may
+not continue; that version was never pushed.
+
+### T051: Words for the handover
+
+Below the download, a folded section gives the owner words to paste for a coding agent together with the file.
+They tell the agent what the owner said and what is only proposed, to ask the open questions first, and to wait for
+a yes before it builds, buys, publishes, moves or deletes anything.
+
+Checks: 208 Python and 45 page tests pass, one of them that the words name only parts a brief can have, and the
+section was opened in Chrome. No coding agent has been given these words yet.
+
+Next action, for the owner to authorize: give the words and two saved briefs to a live coding agent in an empty
+folder, and check that it asks first and builds nothing without a yes.

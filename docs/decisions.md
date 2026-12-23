@@ -710,6 +710,18 @@ no model-quality result or actual live UI flow.
   people, and Ctrl+C on a real server not tried. This approves no push, release, deployment or further
   live calls.
 
+## D032: Keep the page without a step for open decisions
+
+- Date: 2026-12-23; status: accepted by a rule fixed before the results, in a comparison that the repository
+  owner authorized.
+- Context: T048 pointed, just at its threshold, to a step in which the owner answers the open decisions of a
+  result. T049 built it, and T050 compared briefs from before and after it on four new ideas.
+- Choice: take the step out. Each reviewer saw one idea of four improve, and Codex saw one get worse. The rule
+  asked for at least two more better than worse from one reviewer. Instead, the page gives the owner the words
+  for handing the brief to a coding agent, which tell the agent to ask about what is still open.
+- Consequences: the page, the reply and the brief stay as they were at Level 0. The step's code is in Git history at
+  `4043bca`. Four ideas cannot show a small benefit, so evidence from real use would be a reason to revisit this.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |

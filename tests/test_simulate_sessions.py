@@ -42,7 +42,7 @@ class ScriptedParticipant:
         assert 'available_actions' not in payload and 'download' not in payload['tasks'], 'Tasks never name controls'
         done = [h['action'] for h in previous]
         assert payload['idea_card']['if_asked_and_you_do_not_know'] == 'Say you do not know.', 'The card says what to do when unsure'
-        assert len(payload['idea_card']['what_you_know']) == 8, 'The card gives facts to answer from'
+        assert len(payload['idea_card']['what_you_know']) == 4, 'The card gives facts to answer from'
         if 'answer' not in done:
             assert payload['idea_card']['change_of_mind'] == 'Nothing yet.', 'The change of mind must not shape the first answer'
         last = previous[-1] if previous else {}
@@ -67,7 +67,7 @@ class ScriptedParticipant:
 
 @pytest.mark.parametrize('fail', [False, True])
 def test_both_ideas_complete_the_five_tasks_through_the_real_page(fail, monkeypatch):
-    monkeypatch.setitem(sim.ORDERS, 1, ['M', 'N'])
+    monkeypatch.setitem(sim.ORDERS, 1, ['I', 'J'])
     participant = ScriptedParticipant()
     record = sim.run_participant(1, participant, lambda: create_app(ProductDouble(fail_correction=fail)))
     assert [c['card'] for c in record['conditions']] == sim.ORDERS[1]
@@ -223,7 +223,7 @@ def test_an_interrupted_run_keeps_the_finished_session_and_the_started_one(tmp_p
             if self.teach_backs == 1:
                 raise ValueError('Fictional unusable reply.')
             return super().teach_back(payload)
-    monkeypatch.setitem(sim.ORDERS, 1, ['M', 'N'])
+    monkeypatch.setitem(sim.ORDERS, 1, ['I', 'J'])
     monkeypatch.setattr(sim, 'ModelParticipant', Stops)
     monkeypatch.setattr(sim.agents, 'CodingAgent', ProductDouble)
     for name in ('MVC_AGENT', 'MVC_ENABLE_AGENT', 'MVC_AGENT_MODEL', 'MVC_AGENT_MAX_CALLS', 'MVC_AGENT_ENV'):
@@ -243,9 +243,9 @@ def test_one_idea_card_can_be_run_alone(monkeypatch, tmp_path):
     for name in ('MVC_AGENT', 'MVC_ENABLE_AGENT', 'MVC_AGENT_MODEL', 'MVC_AGENT_MAX_CALLS', 'MVC_AGENT_ENV'):
         monkeypatch.setenv(name, '')  # main() sets these; restore them afterwards.
     monkeypatch.delenv('MVC_REQUEST_TIMEOUT_SECONDS', raising=False)
-    assert sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1', '--card', 'N']) == 0
+    assert sim.main(['run', '--output', str(tmp_path / 'out.json'), '--participants', '1', '--card', 'J']) == 0
     record = json.loads((tmp_path / 'out.json').read_text())
-    assert [c['card'] for c in record['participants'][0]['conditions']] == ['N'] and 'stopped' not in record
+    assert [c['card'] for c in record['participants'][0]['conditions']] == ['J'] and 'stopped' not in record
 
 
 def test_a_brief_saved_before_the_last_correction_does_not_count():
@@ -265,66 +265,7 @@ def test_answers_given_before_a_stop_in_the_teach_back_are_kept():
             return super().teach_back(payload)
     record = {}
     with pytest.raises(TimeoutError):
-        sim.run_condition(StopsWithThePage(), sim.CARDS['M'], create_app(ProductDouble()), record)
+        sim.run_condition(StopsWithThePage(), sim.CARDS['I'], create_app(ProductDouble()), record)
     assert [row['first_answer_page_hidden'] for row in record['teach_back']] == ['Scripted.'] * 5
     assert [row['answer_page_shown'] for row in record['teach_back']] == [None] * 5
     assert record['tasks']['save_brief'] and record['final_page']
-
-
-class Settles(ScriptedParticipant):
-    def __init__(self, *replies):
-        super().__init__()
-        self.replies = list(replies)
-
-    def settle(self, payload):
-        assert '1. Where it is used. [Text box]' in payload['page'] and len(payload['idea_card']['what_you_know']) == 8
-        reply = self.replies.pop(0)
-        if isinstance(reply, Exception):
-            raise reply
-        return sim.Settled(answers=[{'number': n, 'text': t} for n, t in reply])
-
-
-HERE = [(1, ' At the hall. ')]
-
-
-class FailsWhenSettling(ProductDouble):
-    def __init__(self, times):
-        super().__init__()
-        self.times = times
-
-    async def chat(self, conversation_input, started_at):
-        if self.times and 'At the hall.' in conversation_input:
-            self.times -= 1
-            raise FlowError('timeout', 'Scripted timeout.')
-        return await super().chat(conversation_input, started_at)
-
-
-@pytest.mark.parametrize('replies, failures, outcome', [
-    ([HERE], 0, 'assessed'), ([[(7, 'x')], HERE], 0, 'assessed'), ([RuntimeError('Scripted.'), HERE], 0, 'assessed'), ([HERE], 1, 'assessed'),
-    ([[]], 0, 'nothing answered'), ([[(1, '  ')]], 0, 'nothing answered'), ([[(7, 'x')], [(1, 'x'), (1, 'y')]], 0, 'unusable reply'), ([HERE], 2, 'failed')])
-def test_the_open_decisions_are_answered_once_between_two_briefs(replies, failures, outcome):
-    participant = Settles(*replies)
-    record = sim.run_condition(participant, sim.CARDS['M'], create_app(FailsWhenSettling(failures)), settle=True)
-    step = record['settle']
-    assert step['outcome'] == outcome and record['tasks']['save_brief'] and 'teach_back' not in record
-    assert step['brief_before'] == [e['downloaded'] for e in record['events'] if e.get('downloaded')][-1]
-    before = json.loads(step['brief_before'])['owner_messages']
-    assert [m['text'] for m in before] == [m['text'] for m in step['said_before']]
-    assert any('### Open decisions\n- Where it is used.' in page for page in participant.pages)
-    assert not any('Text box]\n[Button: Update the plan' in page or 'Answer what you can' in page for page in participant.pages), 'No boxes before the step'
-    if outcome == 'assessed':
-        assert json.loads(step['brief_after'])['owner_messages'] == [*before, {'question_shown': {'text': 'Where it is used.'}, 'text': 'At the hall.'}]
-        assert step['said_after'] == [*step['said_before'], {'asked': 'Where it is used.', 'text': 'At the hall.'}]
-    else:
-        assert step['brief_after'] is None
-
-
-def test_a_result_that_can_no_longer_be_saved_is_an_outcome_of_the_step():
-    class Blocks(ProductDouble):
-        async def chat(self, conversation_input, started_at):
-            answer, usage = await super().chat(conversation_input, started_at)
-            if 'At the hall.' in conversation_input:
-                answer.developer_view.disposition = 'needs_answer'
-            return answer, usage
-    record = sim.run_condition(Settles(HERE), sim.CARDS['M'], create_app(Blocks()), settle=True)
-    assert record['settle']['outcome'] == 'no brief' and record['settle']['brief_after'] is None

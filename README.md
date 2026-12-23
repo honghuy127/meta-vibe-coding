@@ -11,7 +11,7 @@ model APIs directly. A local model is an option only through a configured coding
 OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
-time, corrects anything, answers what is still open, and saves a JSON brief for a developer. Agent execution is disabled by
+time, corrects anything, and saves a JSON brief for a developer. The page also gives the words for handing that brief to a coding agent. Agent execution is disabled by
 default. The repository owner accepted Level 0 on 2026-12-23 with known limits
 ([D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)): no real person has tested
 it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions) on whether simulated
@@ -193,8 +193,8 @@ responses. They cannot judge recommendation quality or owner understanding.
 Three scripts under `scripts/` use live agents and are evaluation tools, not product.
 `acceptance_cases.py` runs one [acceptance case](artifacts/l0-acceptance-cases-v11.json) through the real page controller.
 `simulate_sessions.py` lets simulated non-experts use the real page controller on the idea cards of
-the [session template](artifacts/l1-session-template-v6.json). `handoff_test.py` compares how well a coding agent can
-start from the briefs saved before and after the owner answers the open decisions (T050).
+the [session template](artifacts/l0-session-template-v5.json). `handoff_test.py` checks whether a coding agent can start from a saved brief (T048).
+The scripts of the later comparison (T050) are in Git history at `4043bca`.
 Run them only when those calls are authorized. The
 wrapper-against-chat harness was removed with the wrapper. What each past run showed, with its
 limits, is in the [work board](docs/work-board.md) and its [archive](docs/work-board-archive.md).

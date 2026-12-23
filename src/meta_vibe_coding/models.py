@@ -9,8 +9,7 @@ Text = Annotated[str, Field(min_length=1, max_length=8000)]
 # Agent requests, questions and messages one idea may use. The server keeps its own call allowance.
 IDEA_ASSESSMENTS = 7
 IDEA_QUESTIONS = 5
-OPEN_ANSWERS = 100
-CHAT_TURNS = 800
+CHAT_TURNS = 40
 
 
 class Model(BaseModel):
@@ -20,8 +19,6 @@ class Model(BaseModel):
 class ChatTurn(Model):
     role: Literal["owner", "assistant"]
     text: Annotated[str, Field(min_length=1, max_length=30_000)]
-    # The open decision this owner message answers, kept apart because these are not the owner's words.
-    asked: Text | None = None
 
 
 class ChatSession(Model):
@@ -42,16 +39,10 @@ class ChatSession(Model):
         return self
 
 
-class OpenAnswer(Model):
-    asked: Text
-    text: Text
-
-
 class ChatRequest(Model):
     session: ChatSession
     request_id: Text
     answer: Text | None = None
-    answers: list[OpenAnswer] = Field(default=[], max_length=OPEN_ANSWERS)  # To open decisions of the result.
     provisional: bool = False
 
 

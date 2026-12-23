@@ -74,11 +74,9 @@ def chat_input(session: ChatSession, provisional: bool, server_calls_left: int |
     calls_left = IDEA_ASSESSMENTS - session.calls_used
     if server_calls_left is not None:
         calls_left = min(calls_left, server_calls_left)
-    left_empty = still_open(session)
-    return json.dumps({"conversation": [turn.model_dump(exclude_none=True) for turn in session.conversation],
+    return json.dumps({"conversation": [turn.model_dump() for turn in session.conversation],
         "request_provisional": provisional, "remaining_questions": IDEA_QUESTIONS - session.questions_used,
-        "remaining_calls_including_this_one": calls_left,
-        **({"still_open_unless_these_answers_settle_them": left_empty} if left_empty else {})}, ensure_ascii=False)
+        "remaining_calls_including_this_one": calls_left}, ensure_ascii=False)
 
 
 # English only, as the button sends it; the same words in another language are left to the agent.
@@ -94,20 +92,6 @@ def _plain(text: str) -> str:
 
 def only_unknown(text: str) -> bool:
     return bool(ONLY_UNKNOWN.fullmatch(_plain(text)))
-
-
-def still_open(session: ChatSession) -> list[str]:
-    """Decisions the owner was shown but left empty or did not know, while answering others."""
-    last = max((i for i, turn in enumerate(session.conversation) if turn.role == "assistant"), default=None)
-    answered = [turn for turn in session.conversation[last + 1:] if turn.asked] if last is not None else []
-    if not answered:
-        return []
-    try:
-        listed = ChatReply.model_validate_json(session.conversation[last].text).developer_view.open_questions
-    except ValidationError:
-        return []
-    settled = {_plain(turn.asked) for turn in answered if not only_unknown(turn.text)}
-    return [text for text in dict.fromkeys(listed) if _plain(text) not in settled]
 
 
 def said_by_owner(quote: str, owner_messages: list[str]) -> bool:
@@ -131,16 +115,11 @@ UNCONFIRMED = " (Not confirmed: the app could not find this in your own words.)"
 def left_open(session: ChatSession) -> str | None:
     """The last question, when the owner has not answered it or said only that they do not know.
 
-    Replies without a question can follow it, for example after two provisional requests. An answer to
-    an open decision settles only the question it was given for.
+    Replies without a question can follow it, for example after two provisional requests.
     """
-    settled = set()
     for turn in reversed(session.conversation):
         if turn.role == "owner":
-            if turn.asked:
-                if not only_unknown(turn.text):
-                    settled.add(_plain(turn.asked))
-            elif not only_unknown(turn.text):
+            if not only_unknown(turn.text):
                 return None  # Whether other words answer it is for the agent to judge.
             continue
         try:
@@ -148,7 +127,7 @@ def left_open(session: ChatSession) -> str | None:
         except ValidationError:  # The browser holds the session, so this text may not be a reply.
             continue
         if question:
-            return None if _plain(question.text) in settled else question.text
+            return question.text
     return None
 
 

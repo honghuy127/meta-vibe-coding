@@ -95,15 +95,12 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     @app.post("/api/chat")
     async def chat(body: ChatRequest):
         session = body.session.model_copy(update={"result": None})
-        added = [ChatTurn(role="owner", text=item.text, asked=item.asked) for item in body.answers]
         if body.answer is not None:
-            added.append(ChatTurn(role="owner", text=body.answer))
-        if added:
-            if not all(turn.text.strip() for turn in added):
+            if not body.answer.strip():
                 return refused(422, "invalid_input", "Enter an answer or correction.")
-            if len(session.conversation) + len(added) >= CHAT_TURNS:  # Leave room for the reply.
+            if len(session.conversation) >= CHAT_TURNS - 1:  # Leave room for the reply.
                 return refused(422, "limit", "This conversation has reached its length limit.")
-            session.conversation = [*session.conversation, *added]
+            session.conversation = [*session.conversation, ChatTurn(role="owner", text=body.answer)]
 
         def respond(session: ChatSession, usage=None, error: FlowError | None = None) -> dict:
             calls_left = getattr(adapter, "calls_left", None)
@@ -126,7 +123,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                 raise blocked
             answer, usage = await adapter.chat(chat_input(session, provisional, calls_left), session.started_at)
         except FlowError as exc:
-            if not added or exc.code == "too_long":
+            if body.answer is None or exc.code == "too_long":
                 session = body.session  # Nothing was added, so a result that can be saved stays current.
             return respond(session.model_copy(update={"calls_used": session.calls_used + exc.charged()}), error=exc)
         answer = check_reply(answer, session, provisional)
@@ -137,7 +134,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
                 "conversation": [*session.model_dump()["conversation"], {"role": "assistant", "text": answer.model_dump_json()}]})
         except ValidationError as exc:
             log.warning("Chat reply does not fit the session: %s", failure_detail(exc))
-            kept = charged.model_copy(update={"result": None if added else body.session.result})
+            kept = charged.model_copy(update={"result": body.session.result if body.answer is None else None})
             return respond(kept, usage, FlowError("invalid_output", "The agent's reply was too long to keep. Your answers are retained."))
         return respond(session, usage)
 

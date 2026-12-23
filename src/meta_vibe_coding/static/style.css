@@ -132,13 +132,6 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible {
   border-top:1px solid var(--line);
   padding-top:20px;
 }
-#settle-list label {
-  font-weight:400;
-}
-#settle-list textarea {
-  margin-top:4px;
-  padding:8px 12px;
-}
 h3 {
   font-size:1rem;
   margin:22px 0 6px;
