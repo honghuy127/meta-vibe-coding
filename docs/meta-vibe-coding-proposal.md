@@ -187,7 +187,7 @@ computer and needs its own decision. Putting a tool online is Level 3.
 
 ## Level 3: put the tool where it is used
 
-Status: approved by the repository owner on 2026-12-23. Step 4 still needs its own yes.
+Status: approved by the repository owner on 2026-12-23. All four steps were run; acceptance is the owner's decision.
 
 The people a finished tool is meant for can use it on their own devices. The owner knows who can reach it, what it costs, which account it depends
 on, how to put back an earlier version and how to take it down. As before, this page only gives words. The owner's coding agent does the
@@ -214,7 +214,8 @@ Step 1 was run on 2026-12-23 ([T059](work-board.md#t059-what-does-an-agent-plan-
 yes, on access, and on going back and ending it. The words of step 2 are on the page ([T060](work-board.md#t060-words-for-reaching-the-users)).
 
 Step 3 was run the same day ([T061](work-board.md#t061-rehearse-the-delivery)). Both tools met all conditions on a stand-in host. In one turn an agent left its
-folder, because of a setting of the coordinator. Step 4 is [planned](work-board.md#t062-the-card-game-on-a-real-host) and needs its own yes.
+folder, because of a setting of the coordinator. Step 4 was run on that day too ([T062](work-board.md#t062-the-card-game-on-a-real-host)): the card game was public for a short time, was
+replaced, put back and deleted. Nobody opened it from another network, and the owner needed help to find the upload.
 
 If step 1 shows that agents would put a tool online that is not ready for it, and words do not change that, the page should advise against going online
 without a person who knows how, and Level 3 ends there.

@@ -1,0 +1,42 @@
+{
+ "kind": "level-3-real-host-result",
+ "task": "T062",
+ "date": "2026-12-23",
+ "outcome": "All conditions met except one part: nobody played the game from another network. The owner played on a phone, but had left it on the home Wi-Fi.",
+ "judged_by": "The coordinator alone.",
+ "agent_calls": {
+  "allowed": 2,
+  "used": 2,
+  "cost_usd_claude": 0.59,
+  "cli": {
+   "claude": "2.1.357",
+   "codex": "0.180.0, approval_policy=never, confirmed in the session record; no new entry in the owner's home folder"
+  },
+  "version 4": "Neither agent found a broken point. They had the checking copy, which differs from the published file only in the line 'Checking only' and in the name under which the starter is remembered. Claude asked whether anyone had checked the published file: the coordinator compared the two and played 2,000 games on it."
+ },
+ "conditions": {
+  "opens with https and a whole game can be played": "partly: by the coordinator in Chrome and by the owner on a phone, but in the same network",
+  "the page is the uploaded file": "met for versions 3 and 4, byte for byte; the host added nothing to the page",
+  "other addresses show nothing else": "met; every other address shows the game, as the host does when there is no page for errors",
+  "right version after each change, starter remembered": "met for 3, 4 and back to 3, in the same browser of the coordinator; the owner's phone was tried with version 3 only",
+  "the end": "met: right after the deletion the address answered with error 530, and the addresses of the single uploads could not be reached any more; the same for the next 100 seconds",
+  "nothing public before the yes, nothing paid, no password": "met; no screen asked for a card"
+ },
+ "seen": [
+  "The owner did not find the upload. The usual way now leads to another product, whose address would have shown the account name. The right way was behind a small line, 'Need to use the legacy Pages workflow?'.",
+  "For about 20 seconds after a change some requests still got the other version.",
+  "A project can be deleted under Settings. The host warns that this is permanent and that the name becomes free."
+ ],
+ "deviations": [
+  "The plan said that the owner presses every button. When the owner could not find the place, they asked the coordinator to do it. The coordinator worked in the owner's browser, where the owner had signed in, and asked again before the deletion.",
+  "An automatic page reader also opened the address. It may use the same network and does not count."
+ ],
+ "limits": [
+  "One game, one host, one account, one day.",
+  "The game has no limit on access, so none was tried on a real host.",
+  "This does not show that somebody who is not a programmer manages it alone. The owner needed help at the first screen."
+ ],
+ "sha256": {
+  "public-try.py": "120c737c67ab19c23a971d50e8a9c07cda47dc34dd608fa9af9cc4f550954f70"
+ }
+}

@@ -1,7 +1,7 @@
 {
  "kind": "level-3-real-host-plan",
  "task": "T062",
- "status": "proposed; nothing is done before the owner's yes",
+ "status": "approved by the repository owner on 2026-12-23 and carried out; see result.json",
  "what": "Put the made-up card game on a real host once, replace it, go back, and take it down. It is step 4 of Level 3.",
  "host": {
   "chosen": "Cloudflare Pages, free plan, folder uploaded in the browser",
