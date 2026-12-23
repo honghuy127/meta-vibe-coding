@@ -105,7 +105,7 @@ earlier version and how to end it.
 
 ## Level 4: look after the tool over time
 
-Status: approved by the repository owner on 2026-12-23 ([D036](decisions.md#d036-approve-the-scope-of-level-4)). Steps 1 and 2 are done; step 3 needs its own yes.
+Status: approved by the repository owner on 2026-12-23 ([D036](decisions.md#d036-approve-the-scope-of-level-4)). All three steps are done. The owner has not yet decided whether to accept the level.
 
 Months later the owner can have a problem found and repaired, get a change, and recover the tool and what was entered, with an agent that has never seen the
 tool. As before, this page only gives words, and the owner decides before anything is changed.
@@ -128,7 +128,11 @@ Add as little as the evidence asks for:
 
 Step 1 was run on 2026-12-23 ([T063](work-board-archive.md#t063-what-does-a-fresh-agent-do-with-an-older-tool)). All four agents made the right repair and lost nothing. But
 none asked before it changed the folder in use, none left a dated record of the repair, and none said how to see that a safety copy works. The words of
-step 2 are on the page ([T065](work-board-archive.md#t065-words-for-looking-after-a-tool)); no agent has tried them yet.
+step 2 are on the page ([T065](work-board-archive.md#t065-words-for-looking-after-a-tool)).
+
+Step 3 was run on the same day ([T066](work-board-archive.md#t066-rehearse-the-words-for-looking-after-a-tool)). In all six conversations the agents waited for the yes,
+nothing entered was lost, also after a change was taken back, and the tool worked again from the safety copy. One gap showed: safety copies left out the
+older versions that a way back needs. The words now name them.
 
 Level 4 is ready to accept when, in step 3:
 

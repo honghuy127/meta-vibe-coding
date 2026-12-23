@@ -5,13 +5,13 @@ What is being worked on now. Finished tasks, with their results and limits, are 
 ## Now
 
 Levels 0 to 3 are accepted with known limits. [Level 4](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time), looking after a tool
-over time, has started ([D036](decisions.md#d036-approve-the-scope-of-level-4)).
+over time, has been rehearsed ([D036](decisions.md#d036-approve-the-scope-of-level-4)) and waits for the owner's decision.
 
 ## Open tasks
 
 | ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
 | --- | --- | --- | --- | --- | --- |
-| T066 | Review the words for looking after a tool and rehearse them | active | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | New plan and result under `artifacts/`, page words | Step 3 of the [Level 4 plan](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time). Two reviews are done and led to clearer words. Then a problem, a change that is taken back and a move to an empty folder for each of the two tools. The plan is frozen and stays out of the repository until the calls are done. SHA-256: `835d560ab3ff571276bbe3b9f3f9e25917ece1cbb813a55a00f9a0a03f1ef97b`. |
+| T067 | Decide whether to accept Level 4 with its known limits | blocked | Repository owner | `docs/decisions.md`, README, proposal | Waits for the owner. The evidence and limits are in the note of [T066](work-board-archive.md#t066-rehearse-the-words-for-looking-after-a-tool). |
 
 ## Task notes
 
