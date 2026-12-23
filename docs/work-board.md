@@ -11,7 +11,7 @@ over time, has started ([D036](decisions.md#d036-approve-the-scope-of-level-4)).
 
 | ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
 | --- | --- | --- | --- | --- | --- |
-| T066 | Review the words for looking after a tool and rehearse them | blocked | Claude Code; waits for the repository owner's yes to at most 20 agent calls | New plan and result under `artifacts/`, page words if needed | Step 3 of the [Level 4 plan](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time). Two reviews of the words, then a problem, a change and a move to an empty folder for each of the two tools: six conversations of at most three calls. On this Mac, with made-up data. |
+| T066 | Review the words for looking after a tool and rehearse them | active | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | New plan and result under `artifacts/`, page words | Step 3 of the [Level 4 plan](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time). Two reviews are done and led to clearer words. Then a problem, a change that is taken back and a move to an empty folder for each of the two tools. The plan is frozen and stays out of the repository until the calls are done. SHA-256: `835d560ab3ff571276bbe3b9f3f9e25917ece1cbb813a55a00f9a0a03f1ef97b`. |
 
 ## Task notes
 

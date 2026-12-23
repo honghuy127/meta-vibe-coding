@@ -777,7 +777,7 @@ test('The words for looking after a tool have one part to fill in, protect the f
   const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
   const words = html.match(/<pre id="care-words">([\s\S]*?)<\/pre>/)[1];
   assert.equal(words.match(/\[[^\]]+\]/g).length, 1);
-  const order = ['Until I have seen your plan and said yes, change nothing', 'Wait for my yes.', 'After my yes, first copy the whole folder', 'changes.md beside agreed.md', 'see that the copy works'].map((part) => words.indexOf(part));
+  const order = ['Until I have seen your plan and said yes, change nothing', 'must not remove what I have entered since', 'Wait for my yes.', 'After my yes, first copy the whole folder', 'changes.md in the tool\'s folder', 'see that the copy works'].map((part) => words.indexOf(part));
   assert.ok(order.every((at, n) => at > (n ? order[n - 1] : -1)), String(order));
 });
 
