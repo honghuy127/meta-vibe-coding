@@ -105,6 +105,7 @@ function view() {
       out.push(`[Button: Download brief${el('download').disabled ? ' (disabled)' : ''}]`);
       add('', 'export-hint');
       out.push('[Folded section: How to give this to a coding agent]');
+      out.push('[Folded section: How to have the result checked]');
     }
     out.push('\n[Text box: "Change or correct anything"] [Button: Reconsider with this change]');
     if (visible('retry')) out.push('[Button: Retry the failed step]');

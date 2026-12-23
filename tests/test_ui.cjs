@@ -757,3 +757,10 @@ test('The words for a coding agent name only parts that a brief can have', async
   assert.deepEqual(named, ['owner_messages', 'confirmed', 'not_assessed']);
   for (const part of named) assert.ok(part in brief || part in brief.developer_view, part);
 });
+
+test('The words for building and for checking use the same file', async () => {
+  const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
+  const words = (id) => html.match(new RegExp(`<pre id="${id}">([\\s\\S]*?)</pre>`))[1];
+  assert.match(words('handover-words'), /write the file agreed\.md/);
+  assert.match(words('checking-words'), /^I am not a programmer\..*The file agreed\.md says what we agreed\./);
+});

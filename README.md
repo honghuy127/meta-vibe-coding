@@ -11,7 +11,7 @@ model APIs directly. A local model is an option only through a configured coding
 OpenCode.
 
 **Current state:** a Level 0 web prototype. The owner describes an idea, answers one question at a
-time, corrects anything, and saves a JSON brief for a developer. The page also gives the words for handing that brief to a coding agent. Agent execution is disabled by
+time, corrects anything, and saves a JSON brief for a developer. The page also gives the words for handing that brief to a coding agent, and for having another agent check what was built. Agent execution is disabled by
 default. The repository owner accepted Level 0 on 2026-12-23 with known limits
 ([D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)): no real person has tested
 it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions) on whether simulated

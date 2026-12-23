@@ -24,7 +24,17 @@
 - First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.
 - Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.
 - Wait for my yes before you build, buy, publish, move or delete anything.
-- If the plan says that nothing needs to be built, help me with that instead.</pre></details></section>
+- After my yes, first write the file agreed.md: a numbered list of everything we agreed, with who can see or change what and every exception. Add to it when we agree on something new.
+- Keep a copy of every version that works before you change it, and tell me how to go back to it.
+- If the plan says that nothing needs to be built, help me with that instead.</pre></details>
+<details id="checking"><summary>How to have the result checked</summary><p>The agent that built something often says that it works. Ask a second agent, in a new conversation and if you can from another maker. Give it a copy of the folder without real data, because it will run the program. Read agreed.md yourself first: what is missing there cannot be checked. Send what it finds to the agent that built the tool, and have the corrected version checked again.</p><pre id="checking-words">I am not a programmer. Somebody built the tool in this folder for me. The file agreed.md says what we agreed. Please check whether the tool does what we agreed.
+- Read agreed.md and the tool's instructions first. Then try the tool out as far as you can, with your own made-up examples too. Reading the code can help, but it does not replace trying.
+- Do not change the tool. Put your own files in a new folder named checking. Do not use the internet and do not work outside this folder. Stop every program that you started.
+- For every numbered point tell me: tried and it holds, tried and it does not hold, or not checked and why. Do not guess, and do not call something wrong that we did not agree on.
+- If a point does not hold, say so even if this is only a first try or the instructions mention it.
+- Where something does not hold, tell me in plain words what I would notice, and how to see it myself. Say whether it is serious: I would get wrong results, somebody sees or changes what they should not, or something gets lost.
+- Then write a short message that I can send to whoever built the tool, about everything that does not hold.
+- End with what I should try myself, because you could not.</pre></details></section>
 <form id="correction-form"><label for="correction">Change or correct anything</label><textarea id="correction" rows="2" maxlength="8000" required placeholder="Tell us what changed. Your earlier words will be retained."></textarea><button id="revise" class="secondary">Reconsider with this change</button></form>
 <button id="retry" hidden class="secondary">Retry the failed step</button><p id="usage" class="muted"></p>
 </section>
