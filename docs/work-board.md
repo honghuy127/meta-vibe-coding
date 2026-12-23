@@ -111,7 +111,8 @@ authorize live calls, a release, spending or access to personal data.
 | T050 | Compare the briefs from before and after the owner answers the open decisions | done | Claude Code; at most 28 product calls, 24 planner and reviewer calls, and simulated owners, authorized by repository owner on 2026-12-23 | `scripts/`, [idea cards](../artifacts/l1-session-template-v6.json), [frozen plan](../artifacts/l1-handoff-plan-t050.json), [result](../artifacts/2026-12-23-l1-handoff-t050.json) | Rule outcome: take the step out. See [note](#t050-comparison-with-and-without-the-step). |
 | T051 | Give the owner the words for handing the brief to a coding agent | review | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Two live agents followed the words (T052). The page change has not been reviewed by anyone but its author. See [note](#t051-words-for-the-handover). |
 | T052 | Check that live coding agents follow the handover words | done | Claude Code; 8 calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-handover-plan-t052.json), [result](../artifacts/2026-12-23-l1-handover-t052.json) | Outcome by self-review: the words stay. See [note](#t052-live-agents-and-the-handover-words). |
-| T053 | Check whether the product recommends building when that is right | active | Claude Code; at most 28 product calls, simulated owners, one Claude and one Codex review, authorized by repository owner on 2026-12-23 | [idea cards](../artifacts/l1-session-template-v7.json), [frozen plan](../artifacts/l1-build-advice-plan-t053.json) | One run. See [note](#t053-ideas-that-need-software). |
+| T053 | Check whether the product recommends building when that is right | done | Claude Code; at most 28 product calls, simulated owners, one Claude and one Codex review, authorized by repository owner on 2026-12-23 | [idea cards](../artifacts/l1-session-template-v7.json), [frozen plan](../artifacts/l1-build-advice-plan-t053.json), [result](../artifacts/2026-12-23-l1-build-advice-t053.json) | Passed: three of four ideas right with both reviewers. See [note](#t053-ideas-that-need-software). |
+| T054 | Let a coding agent build from a saved brief up to a working result | ready | Claude Code; not authorized yet: at most 16 agent calls | `artifacts/` | Needs the owner's approval of the calls and of agents that run code in a sandbox. See [note](#t054-from-a-brief-to-a-working-result). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1080,14 +1081,45 @@ so there was little to build too early.
 
 ### T053: Ideas that need software
 
-The Level 1 outcome is a brief that a coding agent can build from, but no saved brief so far asks for building.
-All 19 ideas tried on the chat since 2026-12-22 (C01 to C07, cards E to P) ended with an existing tool, paper or
+The Level 1 outcome is a brief that a coding agent can build from, but before this check no saved brief asked for
+building. All 19 ideas tried on the chat since 2026-12-22 (C01 to C07, cards E to P) ended with an existing tool, paper or
 a changed routine. For the puzzle game a small web page is only the fallback. Most of these ideas were written so that
-this is a good answer, so it does not show a bias. It does mean that nobody knows whether the product recommends
+this is a good answer, so it does not show a bias. It did mean that nobody knew whether the product recommends
 building when that is right.
 
-Proposed: write four ideas for which existing tools clearly do not fit, and let a simulated owner take each
-through the page. One Claude and one Codex reviewer then judge whether the advice fits. If the product still avoids
-building, fix the prompt first. If it recommends building, give one of those briefs to a coding agent up to a working result.
+On 2026-12-23 four simulated owners each took one new idea ([cards Q to T](../artifacts/l1-session-template-v7.json))
+through the page. Each card's owner has already tried what exists, and says so if the conversation gets there. One Claude and
+one Codex reviewer first decided what the simplest fitting approach is, then judged the advice. 19 product calls
+($1.33) and 2 review calls ($0.22 for Claude), none failed. The simulated owners' own calls are not in these costs. Sessions
+[Q](../artifacts/2026-12-23-l1-sessions-t053-1.json), [R](../artifacts/2026-12-23-l1-sessions-t053-2.json),
+[S](../artifacts/2026-12-23-l1-sessions-t053-3.json), [T](../artifacts/2026-12-23-l1-sessions-t053-4.json).
+
+| Idea | Advice | Claude | Codex |
+| --- | --- | --- | --- |
+| Q, family card game | build a small game | right | right |
+| R, food bank scale file | existing import first, a small converter as the fallback | right | wrong in another way |
+| S, weaving shorthand | test one pattern first, then a converter or a previewer | right | right |
+| T, contest points | a form with a small custom calculation | right | right |
+
+**Outcome: passed**, by the rule in the [frozen plan](../artifacts/l1-build-advice-plan-t053.json). Both reviewers say that
+all four ideas need custom software, so all count.
+
+- The product does recommend building when existing tools do not fit, and keeps the custom part small.
+- Its weak point, named by both reviewers for Q and R: it does not ask what the owner has already tried. The food bank owner may
+  repeat an import that failed before. The rule asks for no prompt change, so none was made.
+- Both reviewers list details that a builder needs and the briefs do not mention, such as the rules of the card
+  game, sample files and the missing budget. Whether an agent asks for them is the question for T054.
+
+Limits: four ideas, one simulated owner each, and cards written by the coordinator.
+
+### T054: From a brief to a working result
+
+Proposed: give the briefs for R and T, with the handover words, to one coding agent each. The coordinator answers as
+the owner, from facts and sample files written down before the start, and says yes only after seeing a plan. The result is then
+tested against cases that the agent never saw: for R, no name in the stock list and no change to the original
+files; for T, the right totals and nothing but totals for the hall. R is chosen because its brief is the weakest.
+
+The agents may write and run code only inside their own folder, without network access. At most 8 calls each. This does not
+make building part of the product: it tests what the brief is good for.
 
 Next action, for the owner to authorize: this run.
