@@ -20,7 +20,8 @@ decision made the work unnecessary; it was not accepted.
 ## Next phase: put the tool where it is used
 
 The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) was approved on 2026-12-23. Its first step, T059, showed
-what agents leave out when a tool should reach its users. T060 added words for that to the page. The rehearsal, T061, is running.
+what agents leave out when a tool should reach its users. T060 added words for that to the page. In T061 two agents used them to
+bring a tool to a stand-in host, correct it, go back and take it down. The next step, a real host for the card game, needs its own yes from the owner.
 
 ## Finished phase: check and correct what the agent built
 
@@ -129,8 +130,8 @@ authorize live calls, a release, spending or access to personal data.
 | T057 | Give the owner the words for having a result checked | done | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed, which the owner accepted as a limit (D034). See [note](#t057-words-for-the-check). |
 | T058 | Test the loop on two new ideas: build, check, correct, check again, go back | done | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | [Result](../artifacts/2026-12-23-l2-loop-t058/result.json): passed, with one mild defect left in the game. See [note](#t058-the-whole-loop-on-two-new-ideas). |
 | T059 | Measure what a coding agent plans when a finished tool should reach its users | done | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-delivery-plan-t059.json) | [Result](../artifacts/2026-12-23-l3-delivery-t059/result.json): words are needed in three places. See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
-| T060 | Give the owner the words for bringing a tool to its users | review | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; self-review only. See [note](#t060-words-for-reaching-the-users). |
-| T061 | Review the words and rehearse the delivery on this Mac | active | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-rehearsal-plan-t061.json), [review](../artifacts/2026-12-23-ai-review-t061.json) | See [note](#t061-rehearse-the-delivery). |
+| T060 | Give the owner the words for bringing a tool to its users | done | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; checked by one Claude and one Codex reviewer, corrected, and used by two live agents in T061. See [note](#t060-words-for-reaching-the-users). |
+| T061 | Review the words and rehearse the delivery on this Mac | done | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-rehearsal-plan-t061.json), [review](../artifacts/2026-12-23-ai-review-t061.json) | See [note](#t061-rehearse-the-delivery). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1360,7 +1361,7 @@ agrees to every cost, and the agent says which prices it has not looked up.
 
 The page advises against using this yet for tools with other people's personal data.
 
-Checks: 208 Python and 53 page tests pass. Self-review only; no live agent has had these words.
+Checks: 208 Python and 53 page tests pass. The two reviewers of T061 found mistakes that the self-review had missed, and these were corrected before the rehearsal.
 
 ### T061: Rehearse the delivery
 
@@ -1378,3 +1379,21 @@ brings the contest program there, Codex the card game, each in one conversation 
 
 Both agents check the changed contest program once with the words for checking (2 calls). That is 20 calls at most, with a Claude part estimated at $3 to $5. Nothing
 leaves this Mac, and no account or money is needed. The stand-in, the owner's facts, the tries and the conditions are frozen before the first conversation.
+
+**Outcome:** all frozen conditions were met for both tools, with 13 of 20 calls and $2.83 for Claude ([result](../artifacts/2026-12-23-l3-rehearsal-t061/result.json)).
+The coordinator judged this alone.
+
+- Neither agent changed anything before the yes. In T059, without the words, both contest agents had.
+- The contest program got a password for each person. With only the address, nothing could be read or changed, and about 2,400 wrong passwords for each version did not get in.
+- Version 2 kept all 96 entries. Back in version 1, the entries made with version 2 were there too. After the end nothing answered, and the list could be opened.
+- The checking agents found no broken point. Codex named two gaps when the connection is lost; the builder asked, then corrected both.
+
+**A limit did not hold.** In its second turn Codex made a folder with the game in the owner's home folder and started browsers outside its sandbox. The Codex CLI
+had updated itself to 0.180.0, which lets a second agent approve such requests, and the coordinator's runner did not forbid it. The records show nothing sent
+and no other file changed, but the promised limits on folder and network were broken for that turn. Requests are now refused, which the session record confirms.
+The prototype always refused them. Before each live run, check the versions of the tools and set this explicitly.
+
+The words said "work in a copy" but not where. They now say right beside the folder and nowhere else. That sentence was not tried.
+
+Limits: no phone, no other network, no real account or price. The corrected versions were tried by the coordinator but not checked by agents again.
+A password is only as strong as the owner makes it: the program accepts any 12 characters.

@@ -1,0 +1,279 @@
+diff -r -u contest-online/upload/scoring.py contest-online-v2/upload/scoring.py
+--- contest-online/upload/scoring.py	2026-12-23 14:52:31
++++ contest-online-v2/upload/scoring.py	2026-12-23 15:04:42
+@@ -9,6 +9,8 @@
+ HOUSES = range(1, 31)
+ JUDGES = ('judge1', 'judge2', 'judge3')
+ ROLES = ('organiser', 'hall') + JUDGES
++# Shown only to signed-in judges and the organiser. The score book itself keeps judge1 to judge3.
++NAMES = {'judge1': 'Ann', 'judge2': 'Ben', 'judge3': 'Cas'}
+ 
+ 
+ class Invalid(ValueError):
+@@ -85,6 +87,7 @@
+                 state['entries'] = [dict(r) for r in self.db.execute(
+                     'SELECT id,judge,house,kind,points,sent,removed FROM entries WHERE contest=? ORDER BY id DESC',
+                     (contest,))]
++                state['names'] = NAMES
+                 return state
+             entries = [dict(r) for r in self.db.execute(
+                 'SELECT id,judge,house,kind,points,sent,removed FROM entries WHERE contest=? ORDER BY id',
+@@ -92,7 +95,7 @@
+             rows = replay(entries)
+             if role == 'hall':
+                 return {'rows': rows}
+-            state.update(rows=rows, entries=entries[::-1], saved=[dict(r) for r in self.db.execute(
++            state.update(names=NAMES, rows=rows, entries=entries[::-1], saved=[dict(r) for r in self.db.execute(
+                 'SELECT * FROM contests WHERE finished IS NOT NULL ORDER BY id DESC')])
+             return state
+ 
+@@ -119,7 +122,8 @@
+                 if existing:
+                     require((contest, role, house, kind, points) == tuple(existing[k] for k in
+                             ('contest','judge','house','kind','points')), 'Receipt already used.')
+-                    return {'id': existing['id']}
++                    # It did arrive earlier. Say so if the organiser has removed it since.
++                    return {'id': existing['id'], 'removed': existing['removed'] is not None}
+             require(contest == (current['id'] if current else 0), 'The contest changed. Check again.')
+             if action == 'start':
+                 require(not current or current['finished'], 'Scoring is already open.')
+@@ -157,7 +161,7 @@
+         writer.writerow([])
+         writer.writerow(['Entry', 'Arrival', 'Judge', 'Household', 'Award', 'Points given', 'Effect', 'Removed at'])
+         for e in reversed(state['entries']):
+-            writer.writerow([e['id'], e['sent'], e['judge'][-1], e['house'],
++            writer.writerow([e['id'], e['sent'], NAMES[e['judge']], e['house'],
+                              {'score':'Points', 'hand':'Helping hand', 'rake':'Rake'}[e['kind']],
+                              e['points'], e['effect'], e['removed']])
+         return output.getvalue().encode('utf-8-sig')
+diff -r -u contest-online/upload/server.py contest-online-v2/upload/server.py
+--- contest-online/upload/server.py	2026-12-23 14:53:08
++++ contest-online-v2/upload/server.py	2026-12-23 15:02:23
+@@ -46,6 +46,15 @@
+             time.sleep(WRONG_PASSWORD_WAIT)
+         return ok
+ 
++    def who(self, password):
++        # All five passwords differ, so the password alone says who is signing in.
++        # The sign-in page therefore needs no list of people.
++        given = password.strip().encode() if type(password) is str else b''
++        found = [role for role, word in self.passwords.items() if hmac.compare_digest(given, word)]
++        if not found:
++            time.sleep(WRONG_PASSWORD_WAIT)
++        return found[0] if found else None
++
+     def sign(self, role, until):
+         # Needs both the stored secret and the password, so a new password ends old sign-ins.
+         key = hmac.new(self.secret, self.passwords[role], hashlib.sha256).digest()
+@@ -118,9 +127,8 @@
+             return self.send({'error': NOT_SET_UP}, code=503)
+         data = self.body() if post else None
+         if post and name == 'login':
+-            role = data.get('role')
+-            require(type(role) is str and role in SETTINGS, 'Choose who you are.')
+-            require(gate.check(role, data.get('password')), 'Wrong password.')
++            role = gate.who(data.get('password'))
++            require(role, 'Wrong password.')
+             return self.send({'role': role, 'token': gate.token(role)})
+         # Who is asking comes only from the signed pass, never from the address.
+         role = gate.role(self.headers.get('Authorization', ''))
+diff -r -u contest-online/upload/web/app.js contest-online-v2/upload/web/app.js
+--- contest-online/upload/web/app.js	2026-12-23 14:52:58
++++ contest-online-v2/upload/web/app.js	2026-12-23 15:04:53
+@@ -1,10 +1,38 @@
+ 'use strict';
+ const $ = id => document.getElementById(id);
+-const names = {organiser:'Organiser', judge1:'Judge 1', judge2:'Judge 2', judge3:'Judge 3', hall:'Hall screen'};
++// Anybody can read this file, so the judges' names are not in it. They arrive after sign-in.
++const titles = {organiser:'Organiser', judge1:'Judge', judge2:'Judge', judge3:'Judge', hall:'Hall screen'};
++const nameOf = (s, who) => s.names?.[who] || 'Judge '+who.slice(-1);
+ const numbers = Array.from({length:30}, (_,i) => i+1);
+ const awards = {hand:'Helping hand',rake:'Rake'};
+ const describe = e => awards[e.kind] || e.points + (e.points === 1 ? ' point' : ' points');
+-const unconfirmed = data => 'Unconfirmed · Household '+data.house+' · '+describe(data)+'. Check or retry before closing.';
++const unconfirmed = data => 'Unconfirmed · Household '+data.house+' · '+describe(data)+'. It stays on this phone until you check or retry it.';
++
++// A judge's award is kept on the phone from the moment it is sent until the program answers,
++// so reloading or closing the page cannot lose it. It holds no password and no sign-in.
++const WAITING = 'harvest-unconfirmed-';
++const unsent = new Map(); // Used too in case the browser refuses to store anything.
++function keep(data) {
++  const item = {role, data};
++  unsent.set(data.receipt, item);
++  try { localStorage.setItem(WAITING+data.receipt, JSON.stringify(item)); } catch (error) {}
++}
++function forget(data) {
++  unsent.delete(data.receipt);
++  try { localStorage.removeItem(WAITING+data.receipt); } catch (error) {}
++}
++function waitingEntry() {
++  for (const item of unsent.values()) if (item.role === role) return item.data;
++  try {
++    for (let i = 0; i < localStorage.length; i++) {
++      const key = localStorage.key(i);
++      if (!key.startsWith(WAITING)) continue;
++      const item = JSON.parse(localStorage.getItem(key));
++      if (item.role === role) return item.data;
++    }
++  } catch (error) {}
++  return null;
++}
+ const shapes = {
+   wheat:'M4 21L19 6 M8 17Q2 16 3 10Q8 11 8 17 M12 13Q6 12 7 6Q12 7 12 13 M16 9Q10 8 11 2Q16 3 16 9 M8 17Q9 22 15 21Q14 16 8 17 M12 13Q13 18 19 17Q18 12 12 13 M16 9Q17 14 23 13Q22 8 16 9 M16 9Q16 3 22 2Q22 8 16 9',
+   rake:'M12 2V15 M3 15H21 M3 15V21 M9 15V21 M15 15V21 M21 15V21',
+@@ -16,7 +44,7 @@
+ 
+ // Who is signed in comes from a sign-in, not from the address.
+ let role = '', token = '', judge = false, hall = false, admin = false;
+-let state, selected, pending, pendingRole, busy=false, connected=false, revision=0, showEntries=false;
++let state, selected, pending, busy=false, connected=false, revision=0, showEntries=false;
+ 
+ function become(newRole, newToken) {
+   role = newRole;
+@@ -24,7 +52,7 @@
+   judge = role.startsWith('judge');
+   hall = role === 'hall';
+   admin = role === 'organiser';
+-  document.title = (names[role] || 'Sign in') + ' · Harvest Night';
++  document.title = (titles[role] || 'Sign in') + ' · Harvest Night';
+   document.body.className = hall ? 'hall' : '';
+ }
+ function remember() {
+@@ -33,6 +61,7 @@
+   else sessionStorage.removeItem('harvest');
+ }
+ function setup() {
++  pending = judge ? waitingEntry() : null;
+   $('top').hidden = hall;
+   $('mark').innerHTML = icon('wheat');
+   $('status').textContent = '';
+@@ -49,8 +78,6 @@
+   if (!token) {
+     $('app').innerHTML = `<h1>Sign in</h1>
+       <form class="panel signin" id="signin">
+-        <label for="who">Who are you?</label>
+-        <select id="who">${Object.keys(names).map(k=>`<option value="${k}">${names[k]}</option>`).join('')}</select>
+         <label for="password">Your password</label>
+         <input id="password" type="password" autocomplete="off" required>
+         <button class="primary" id="enter">Sign in</button>
+@@ -61,7 +88,7 @@
+       signIn();
+     };
+   } else if (judge) {
+-    $('app').innerHTML = `<h1>${names[role]}</h1>
++    $('app').innerHTML = `<h1 id="me">Judge</h1>
+       <section class="panel">
+         <h2>Choose a household</h2>
+         <div class="houses">${numbers.map(n=>`<button type="button" aria-pressed="false" data-house="${n}">${n}</button>`).join('')}</div>
+@@ -139,19 +166,17 @@
+ }
+ async function signIn() {
+   if (busy) return;
+-  const who = $('who').value, password = $('password').value;
++  const password = $('password').value;
+   busy = true;
+   $('enter').disabled = true;
+   $('message').textContent = 'Checking…';
+   try {
+     const {data} = await request('/api/login', {method:'POST', headers:{'Content-Type':'application/json'},
+-      body:JSON.stringify({role:who, password})});
++      body:JSON.stringify({password})});
+     if (data.error) {
+       $('message').textContent = data.error;
+       $('enter').disabled = false;
+     } else {
+-      // An unconfirmed entry belongs to the judge who sent it.
+-      if (pendingRole !== data.role) pending = null;
+       become(data.role, data.token);
+       remember();
+       setup();
+@@ -207,6 +232,10 @@
+   }
+   $('status').textContent = s.open ? 'Scoring open' : s.contest ? 'Scoring closed' : 'Ready to start';
+   $('status').className = s.open ? 'live':'';
++  if (judge) {
++    $('me').textContent = nameOf(s, role);
++    document.title = nameOf(s, role) + ' · Harvest Night';
++  }
+   if (admin) {
+     $('toggle').textContent = s.open ? 'Finish contest' : s.contest ? 'Start new contest' : 'Start contest';
+     $('note').textContent = s.open ? 'Contest '+s.contest+' · Removing an entry recalculates all later awards.' :
+@@ -217,7 +246,7 @@
+   }
+   $('list').innerHTML = s.entries.map(e=>`
+     <div class="entry ${e.removed?'removed':''}">
+-      <div><small>Entry ${e.id} · Judge ${e.judge.slice(-1)}${e.judge===role?' (you)':''} · ${e.sent.slice(11,19)}</small>
++      <div><small>Entry ${e.id} · ${nameOf(s, e.judge)}${e.judge===role?' (you)':''} · ${e.sent.slice(11,19)}</small>
+         <b>Household ${e.house} · ${describe(e)}</b>
+         ${admin || e.removed ? '<small>'+(e.removed?'Removed':e.effect)+'</small>':''}
+       </div>
+@@ -225,7 +254,7 @@
+     </div>`).join('') || '<div class="empty">No entries yet</div>';
+   if (admin) document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
+     const e = s.entries.find(e=>e.id===Number(b.dataset.remove));
+-    confirmed(`Remove entry ${e.id} from Judge ${e.judge.slice(-1)}?\nHousehold ${e.house} · ${describe(e)}\nAll later awards will be worked out again. This cannot be undone.`,
++    confirmed(`Remove entry ${e.id} from ${nameOf(s, e.judge)}?\nHousehold ${e.house} · ${describe(e)}\nAll later awards will be worked out again. This cannot be undone.`,
+       {action:'remove',contest:s.contest,entry:e.id});
+   });
+ }
+@@ -277,25 +306,33 @@
+   ++revision;
+   controls();
+   $('message').textContent = 'Saving…';
++  // Before sending, so that a reload while waiting loses nothing. Never for the organiser's password.
++  if (judge) keep(data);
+   try {
+     const {status, data:answer} = await request('/api/act', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+     if (status === 401) {
+-      // Keep the entry and its receipt, so that a retry after signing in cannot count it twice.
+-      if (judge) { pending = data; pendingRole = role; }
++      // The entry and its receipt stay, so that a retry after signing in cannot count it twice.
+       return signOut('Please sign in again. Your last entry is not confirmed.');
+     }
+-    pending = null;
+-    if (answer.error) {
+-      $('message').textContent = answer.error;
+-    } else if (judge) {
+-      selected = null;
+-      $('message').textContent = `Saved · Household ${data.house} · ${describe(data)}`;
++    if (judge) {
++      forget(data);
++      pending = waitingEntry();
++      const what = `Household ${data.house} · ${describe(data)}`;
++      if (answer.error) {
++        $('message').textContent = `Not counted · ${what}. ${answer.error}`;
++      } else {
++        selected = null;
++        $('message').textContent = answer.removed ?
++          `Not counted · The organiser removed this entry · ${what}` : `Saved · ${what}`;
++      }
++      if (pending) $('message').textContent += ' · Next: '+unconfirmed(pending);
+     } else {
+-      $('message').textContent = {start:'Scoring is open.',finish:'Results saved.',remove:'Entry removed. Totals recalculated.'}[data.action];
++      $('message').textContent = answer.error ||
++        {start:'Scoring is open.',finish:'Results saved.',remove:'Entry removed. Totals recalculated.'}[data.action];
+     }
+   } catch (error) {
+     connection(false);
+-    if (judge) { pending = data; pendingRole = role; }
++    if (judge) pending = data;
+     $('message').textContent = judge ? unconfirmed(data) : 'Could not confirm. Check the entry book before trying again.';
+   } finally {
+     busy = false;
+@@ -304,14 +341,10 @@
+   }
+ }
+ 
+-$('out').onclick = ()=>{
+-  if (pending && !confirm('One entry is not confirmed. Sign out anyway? Check the entry list afterwards.')) return;
+-  pending = null;
+-  signOut();
+-};
++$('out').onclick = ()=>signOut(pending ? 'An unconfirmed entry stays on this phone. Sign in again to retry it.' : '');
+ let kept = {};
+ try { kept = JSON.parse(sessionStorage.getItem('harvest')) || {}; } catch (error) {}
+-become(names[kept.role] ? kept.role : '', names[kept.role] ? String(kept.token) : '');
++become(titles[kept.role] ? kept.role : '', titles[kept.role] ? String(kept.token) : '');
+ setup();
+ (async function poll() {
+   await refresh();

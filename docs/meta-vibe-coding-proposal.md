@@ -211,8 +211,10 @@ Add as little as the evidence asks for:
    a device in another network. This needs a separate yes, because it is public.
 
 Step 1 was run on 2026-12-23 ([T059](work-board.md#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users)). Plans fell short on waiting for a
-yes, on access, and on going back and ending it. The words of step 2 are on the page ([T060](work-board.md#t060-words-for-reaching-the-users)); no live agent
-has had them yet.
+yes, on access, and on going back and ending it. The words of step 2 are on the page ([T060](work-board.md#t060-words-for-reaching-the-users)).
+
+Step 3 was run the same day ([T061](work-board.md#t061-rehearse-the-delivery)). Both tools met all conditions on a stand-in host. In one turn an agent left its
+folder, because of a setting of the coordinator. Step 4 has not started and needs its own yes.
 
 If step 1 shows that agents would put a tool online that is not ready for it, and words do not change that, the page should advise against going online
 without a person who knows how, and Level 3 ends there.
