@@ -87,7 +87,7 @@ function serialize(node) {
 function view() {
   const out = [];
   const add = (label, id) => { if (visible(id) && el(id).textContent.trim()) out.push(`${label}${el(id).textContent}`); };
-  out.push(`META VIBE CODING · LEVEL 0 — Start with what you need.\n${tagline}`);
+  out.push(`META VIBE CODING — Start with what you need.\n${tagline}`);
   add('Notice: ', 'agent'); add('', 'data-notice'); add('', 'allowance-notice');
   out.push(storageNotice);
   if (visible('entry')) out.push('[Text box: "What would you like to accomplish?"] [Button: Explore my idea]');

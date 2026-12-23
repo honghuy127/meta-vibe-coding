@@ -26,7 +26,7 @@ Setup is in the [README](README.md#try-it). The tests call no model. They do sta
 | `src/meta_vibe_coding/core.py`, `models.py`, `contracts.py` | Rules and formats for conversations and replies |
 | `src/meta_vibe_coding/static/` | The page, including the words that owners copy |
 | `scripts/` | Evaluation tools that call live agents. Not part of the product |
-| `artifacts/` | Recorded evidence. Never edit an old record |
+| `artifacts/` | Recorded evidence, with the scripts that belong to one test. Never edit an old record |
 | `docs/work-board.md`, `docs/decisions.md` | What is being done, and what was decided |
 
 ## Before you change something

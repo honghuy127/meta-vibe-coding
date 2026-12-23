@@ -14,10 +14,12 @@ flowchart LR
     brief --> build[An agent builds]
     build --> check[A second agent checks]
     check --> use[The tool reaches its users]
+    use --> care[It is looked after]
 ```
 
-The page does the first part itself. For building, checking, delivery, later care and handing over a task that comes back it gives you words to copy into your coding agent.
-It never builds, publishes or buys anything, and it runs no AI model of its own.
+The page does the first part itself. For everything after the saved plan it gives you words to copy into your coding agent: building, checking,
+delivery, repairs and changes, and handing over a task that comes back. It never builds, publishes or buys anything, and it runs no AI model of
+its own.
 
 ## What works today
 

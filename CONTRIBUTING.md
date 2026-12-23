@@ -71,7 +71,7 @@ Follow the style of the file you are in.
 
 - New documents and folders: lower case with hyphens, such as `writing-guide.md`. Standard names such as `README.md` stay as they are.
 - Name a file after its subject, not its author, tool or version. Start with a date (`YYYY-MM-DD-`) only for a record of something that happened.
-- Documents go to `docs/`, records of tests to `artifacts/`, evaluation tools to `scripts/`.
+- Documents go to `docs/`, records of tests to `artifacts/`, evaluation tools that are used again to `scripts/`. A script for one test stays beside its record.
 - Extend a document that fits before you add one. Do not create empty folders or one folder for each person or agent.
 - When you move or rename something, correct the links in the same change.
 

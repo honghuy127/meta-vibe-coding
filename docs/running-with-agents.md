@@ -97,8 +97,8 @@ as `OPENCODE_CONFIG`, and make a new one when the workspace changes. Do not copy
 
 ## Versions that were tried
 
-OpenCode 2.0.12, 2.2.0 and 2.2.1; Claude Code 2.1.312, 2.1.316, 2.1.317 and 2.1.355; Codex 0.165.0 and 0.166.0. For some of them only the
-options were compared, without a live call. The app checks the options of the installed version before the first call and stops if one is
+OpenCode 2.0.12, 2.2.0 and 2.2.1; Claude Code 2.1.312, 2.1.316, 2.1.317, 2.1.355 and 2.1.357; Codex 0.165.0, 0.166.0 and 0.180.0. For some of
+them, among them the newest Claude Code and Codex, only the options were compared, without a live call from the app. The app checks the options of the installed version before the first call and stops if one is
 missing.
 
 An update of an agent can change how it behaves. On 2026-12-23 a new Codex version

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "meta-vibe-coding"
 version = "0.1.0"
-description = "Technical stewardship for non-expert software ideas"
+description = "Helps people who are not programmers work out what to ask a coding agent for"
 requires-python = ">=3.12"
 dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2.10,<3"]
 
