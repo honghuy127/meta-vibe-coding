@@ -150,7 +150,7 @@ had stated. The sample is small.
 
 ## Level 2: check and correct what the agent built
 
-Status: proposed on 2026-12-23; the repository owner has not approved the scope.
+Status: approved by the repository owner on 2026-12-23.
 
 After a coding agent has built something, the owner learns in plain words which of their requirements were tried and hold, which do not,
 and which nobody could check. They can have a mistake corrected without losing what worked before.

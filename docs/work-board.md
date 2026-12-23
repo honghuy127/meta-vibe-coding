@@ -20,7 +20,7 @@ decision made the work unnecessary; it was not accepted.
 ## Next phase: check and correct what the agent built
 
 Level 1 was accepted with known limits on 2026-12-23 ([D033](decisions.md#d033-accept-level-1-with-known-limits)). The
-[Level 2 plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) is proposed and starts with a measurement, T056.
+[Level 2 plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) was approved the same day and starts with a measurement, T056.
 
 ## Finished phase: a brief that a coding agent can build from
 
@@ -120,7 +120,7 @@ authorize live calls, a release, spending or access to personal data.
 | T053 | Check whether the product recommends building when that is right | done | Claude Code; at most 28 product calls, simulated owners, one Claude and one Codex review, authorized by repository owner on 2026-12-23 | [idea cards](../artifacts/l1-session-template-v7.json), [frozen plan](../artifacts/l1-build-advice-plan-t053.json), [result](../artifacts/2026-12-23-l1-build-advice-t053.json) | Passed: three of four ideas right with both reviewers. See [note](#t053-ideas-that-need-software). |
 | T054 | Let a coding agent build from a saved brief up to a working result | done | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json), [result](../artifacts/2026-12-23-l1-build-t054/result.json) | Passed: both tools passed the hidden tests on the first try. See [note](#t054-from-a-brief-to-a-working-result). |
 | T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | done | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | [result](../artifacts/2026-12-23-l1-build-t055/result.json). The brief shows a benefit by the frozen rule, on a small sample. See [note](#t055-does-the-brief-help). |
-| T056 | Measure whether a fresh agent finds defects in a finished tool | ready | Claude Code; not authorized yet: at most 12 agent calls | `artifacts/` | Needs the owner's approval of the Level 2 scope and of the calls. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
+| T056 | Measure whether a fresh agent finds defects in a finished tool | active | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | One run. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1150,6 +1150,8 @@ work in Chrome.
 
 Limits and departures from the plan:
 
+- The hidden contest test was weaker than it looked: its case with two helping hands gives the same total when they count four times. The rule was
+  tried directly on 2026-12-23, while preparing T056: both contest programs, T054 and T055, double only once.
 - **It does not show that the brief made the difference.** T055, below, compares that.
 - The owner was played by the coordinator, who answered exactly. A real owner may not know the
   rules or the file this well. The owner also named the trial conditions, and for the contest the missing budget, without being asked.

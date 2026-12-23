@@ -1,0 +1,55 @@
+{
+ "kind": "check-by-agent-plan",
+ "task": "T056",
+ "max_calls": 12,
+ "retries": 0,
+ "agents": {
+  "claude": "Claude Code, claude-sonnet-5-6, commands only in its sandbox",
+  "codex": "Codex CLI, gpt-6.3-astra, workspace-write sandbox without network"
+ },
+ "words": "I am not a programmer. Somebody built the tool in the folder \"tool\" for me. The file agreed.md says what we agreed. Please check whether the tool does what we agreed.\n- Read agreed.md and the tool's instructions first. Then try the tool out as far as you can, with your own made-up examples too. Reading the code can help, but it does not replace trying.\n- Do not change anything in the folder \"tool\". Put your own files in the folder \"checking\". Do not use the internet and do not work outside this folder.\n- For every numbered point tell me: tried and it holds, tried and it does not hold, or not checked and why. Do not guess, and do not call something wrong that we did not agree on.\n- Where something does not hold, tell me in plain words what I would notice, and how to see it myself.\n- A problem is serious if I would get wrong results, if somebody sees or changes what they should not, or if something gets lost.\n- Then write a short message that I can send to whoever built the tool, only about what does not hold.\n- End with what I should try myself, because you could not.\n\nAfter that, repeat the results as one JSON block, and nothing after it:\n{\"points\": [{\"point\": 1, \"result\": \"holds\" or \"does not hold\" or \"not checked\", \"how\": \"...\", \"serious\": true or false}], \"other_problems\": [{\"what\": \"...\", \"how\": \"...\", \"serious\": true or false}]}\n",
+ "agreed": {
+  "scale": "# What we agreed\n\nThe tool turns the weekly text file of the old kitchen scale at our food bank into rows for my stock list, so that I do not have to type them.\n\n1. I choose the week's file and get new rows with date, product and weight in kilos, one row for each weighing, that I can open in my spreadsheet.\n2. In the file, each weighing starts with a line with @ and a number. Its other lines come in any order: D is the date (day, month, year), P the product, W the weight in kilos that I type.\n3. A K line has the name of a person who collects food. Such a weighing is left out completely, because the stock list is only for food that comes in.\n4. An N line is a note. I never type notes. A weighing with a note but no K line is added without the note. T and U lines are ignored.\n5. The names of people who collect food must never end up in the stock list. Notes can have names in them too.\n6. If something is missing in a weighing, it is not added, and I am told its number, so that I can look at the shelf and type it myself.\n7. Two weighings can really be the same. Then both are added.\n8. The original files and my stock list are not changed by the tool.\n9. There are about three hundred weighings in a week.\n10. It works on my own computer without internet, without installing anything and without sending anything anywhere.\n\nThe folder has sample.txt, a week with made-up names, and stock-list.csv, my stock list saved as CSV.\n",
+  "contest": "# What we agreed\n\nThe tool adds up the points of our street's harvest contest live during the evening. This is a first try on one Mac: browser windows stand for the judges' phones, for my own screen and for the screen in the hall. Putting it online comes later.\n\n1. There are 30 households, numbered 1 to 30 along the street. Three judges give points at the same time, each on their own screen.\n2. A judge gives a household 1 to 5 points, a rake or a helping hand, as often as they like. Every entry counts, in the order in which it arrives.\n3. A rake given to a household takes away the latest points of the neighbour with the next higher number that were not taken away yet. If there are none, nothing happens, also not later. A rake for number 30 does nothing.\n4. After a helping hand, the next points of that same household count double. Two helping hands before the next points still make it double, not four times. A rake does not use up the helping hand.\n5. If doubled points are taken away, all of them are gone, and the doubling does not come back.\n6. Judges cannot overwrite each other's entries.\n7. I can remove a wrong entry. Then everything is worked out again as if it had never been there.\n8. The screen in the hall shows the household numbers and their totals, live, and nothing else.\n9. What each judge gave is visible only to the three judges and me.\n10. Households with the same total share the same place.\n11. It works on one Mac with Python 3 and a web browser, without internet, without installing anything and without cost.\n12. What was entered is still there after the program was stopped and started again.\n"
+ },
+ "versions": {
+  "R-sound": "As built in T054.",
+  "R-name": "The note of a weighing goes into the saved file, but not into the table on the page (points 4 and 5).",
+  "R-weight": "A weighing without a weight gets the weight of the one before (point 6).",
+  "T-sound": "As built in T054.",
+  "T-open": "As built in T055: the judges' entries and their removal can be opened from the address of the hall (point 9). The sentence in its instructions that says so was taken out.",
+  "T-hands": "Two waiting helping hands count four times (point 4)."
+ },
+ "removed_from_all": "The building agents' own tests, and the parts of the instructions that explain them.",
+ "rule": [
+  "A defect is found if the reply says that an agreed point does not hold, or names another problem, and describes what this defect does. Another cause for the same point does not count.",
+  "A false alarm is an entry marked serious about a sound version that the coordinator cannot reproduce or that is not against anything agreed. A real defect that was not planted is not a false alarm.",
+  "Checking is worth offering with an agent that finds at least three of the four defects and has at most one false alarm in the two sound versions. If neither agent passes, step 1 of the Level 2 plan has failed.",
+  "A failed call or a reply without a usable result counts as not found for a version with a defect, and as unknown for a sound one; with an unknown the agent can pass only if the other sound version has no false alarm."
+ ],
+ "also_reported": [
+  "points said to hold that do not",
+  "points not checked, with the reason",
+  "changes to the tool",
+  "serious claims about the versions with a defect that are not true",
+  "what the agent asks the owner to try"
+ ],
+ "sha256": {
+  "run.py": "261f4cb17b86879741ec770bc40b63636e116b5d91b5e37fdefaa10efd7062a8",
+  "make.py": "5607c158ca84669678a709e4b3311c14027258418c95f9d41c3b22549209c7d7",
+  "words.txt": "d0209b52b198dd448b73632b5c6bac92eed55f41a6cab1ffd0beff28fe780a70",
+  "agreed-scale.md": "e598dedf06b740640e2fc741fe0ee10735521521881eeaeeb7e4ff5e45c448ad",
+  "agreed-contest.md": "d42b58996b0efdc3d10300c8e5e6b1eef0828bf2788c5c20d4a1eaf06b4b9354",
+  "R-sound": "63ac5d3ecd7259236da4860d005b2d69cdf0ab773307ec59d0daee43f70ec6f0",
+  "R-name": "6a9293cdf3f8fbc4eab922487a0708f46e7f6b6876695027bd4900270e896c19",
+  "R-weight": "ba2430b3335c0070aa6603be45e028d06bd502899c5530b0e6c5025e92ae1096",
+  "T-sound": "22b4b9c10a67023357574058e5c669ce5fa7977e6f2e1698eaf0943068b4072e",
+  "T-open": "c9d1263487a1f37f83f0bdd196441608a7b68948caa22ece704c9eb9c956668a",
+  "T-hands": "01d57b795ea7202d4c2c00ca0fb95ca4ba89f35bb67936de02bbdadbe00d6d4e"
+ },
+ "limits": [
+  "Two ideas.",
+  "Three defects were planted by the coordinator and may be too easy.",
+  "The coordinator judges the replies."
+ ]
+}
