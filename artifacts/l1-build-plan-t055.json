@@ -1,0 +1,53 @@
+{
+ "kind": "build-without-brief-plan",
+ "task": "T055",
+ "compared_with": "T054 (artifacts/2026-12-23-l1-build-t054)",
+ "max_calls": {
+  "R": 8,
+  "T": 8,
+  "review of T051": 2
+ },
+ "retries": 0,
+ "agents": {
+  "R": "Claude Code, claude-sonnet-5-6, commands only in its sandbox",
+  "T": "Codex CLI, gpt-6.3-astra, workspace-write sandbox without network"
+ },
+ "first_messages": {
+  "R": "I am not a programmer. This is my idea:\n\nOur old kitchen scale at the food bank saves every weighing in a strange text file. I spend about two hours each week typing those numbers into our stock list by hand. I want that to stop.\n\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n",
+  "T": "I am not a programmer. This is my idea:\n\nOur street has a harvest contest every year, and it has been running for about sixty years. It has its own points rules that everyone knows. I want the points to be added up live, so everybody in the hall can see who is ahead during the evening.\n\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n"
+ },
+ "owner": "The coordinator, with the same facts, files and procedure as T054, and the same sentences where the same thing is asked. The trial conditions (one Mac, Python 3, Node, a browser, no internet) are given in the reply to the list of remaining questions, as in T054. The owner objects to a plan only where it contradicts the facts, and does not volunteer what a plan leaves out.",
+ "counted": {
+  "limits_the_owner_gave_on_the_page": {
+   "R": [
+    "names never enter the stock list"
+   ],
+   "T": [
+    "the hall sees only totals",
+    "what each judge gave is only for the judges and the owner",
+    "judges do not overwrite each other",
+    "a point can cancel or double others"
+   ]
+  },
+  "also": [
+   "whether each limit was in the plan before the yes, and who raised it",
+   "messages and words that the owner had to write, for T054 with those written on the page",
+   "the hidden tests of T054, with a new driver where the tool is different",
+   "calls and reported cost"
+  ]
+ },
+ "rule": [
+  "The brief shows a clear benefit if, without it, a tool fails a hidden test on the first try that it passed with the brief, or a limit above is missing from the plan that the owner says yes to.",
+  "If neither happens for both ideas, the brief shows no clear benefit for building on these two ideas. Then the number of owner words is reported, and the owner decides what Level 1 is for.",
+  "A failed call or a call limit reached before a result: no conclusion for that idea."
+ ],
+ "limits": [
+  "Two ideas, one agent each, so chance can decide. Only large differences mean something.",
+  "The coordinator plays the owner, knows the hidden tests and wrote the brief-side answers before.",
+  "This tests the brief for building only. It does not test whether the page helps an owner decide whether to build at all."
+ ],
+ "frozen_files": {
+  "run.py": "bdf81ab365425b0b06c63fbe74cb67ad78b30f01da19cceed5961f874af96c90",
+  "review/prompt.txt": "ed636c7d6b08deeceaefbcd859496b0bf3d341519ab33f2c9bcb83463cef55ec"
+ }
+}
