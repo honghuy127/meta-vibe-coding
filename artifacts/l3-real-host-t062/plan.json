@@ -1,0 +1,82 @@
+{
+ "kind": "level-3-real-host-plan",
+ "task": "T062",
+ "status": "proposed; nothing is done before the owner's yes",
+ "what": "Put the made-up card game on a real host once, replace it, go back, and take it down. It is step 4 of Level 3.",
+ "host": {
+  "chosen": "Cloudflare Pages, free plan, folder uploaded in the browser",
+  "looked_up": "2026-12-23, on the pages of the companies themselves",
+  "why": [
+   "Requests for plain files are free and unlimited on the free plan.",
+   "A folder can be dropped in the browser; no program has to be installed.",
+   "An earlier version is put back with a menu entry.",
+   "The address names the project, not the account.",
+   "No badge or banner of the company was found in its documentation."
+  ],
+  "weak_points": [
+   "The page is public as soon as it is uploaded.",
+   "Every upload also has its own public address until the project is deleted.",
+   "An address that does not exist shows the game instead of an error, because there is only one file.",
+   "The company now points new sites to another product, Workers. Uploading a folder to Pages is still documented, but the screens may differ.",
+   "How to delete a project was not found on the pages that were read, and whether signing up asks for a payment card was not found either.",
+   "Files may stay in the company's cache for up to a week after a new upload."
+  ],
+  "sources": [
+   "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+   "https://developers.cloudflare.com/pages/configuration/rollbacks/",
+   "https://developers.cloudflare.com/pages/functions/pricing/",
+   "https://developers.cloudflare.com/pages/configuration/serving-pages/",
+   "https://developers.cloudflare.com/pages/platform/known-issues/"
+  ],
+  "not_chosen": {
+   "Netlify": "New projects can start private, the free plan is never charged, and going back is one button. But public pages of new free accounts carry a badge in the corner that invites visitors to build something, and it cannot be turned off. It is the second choice. https://docs.netlify.com/manage/projects/powered-by-netlify-badge/",
+   "GitHub Pages": "The address shows the account name, and no button for going back was found. https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
+  }
+ },
+ "files": {
+  "rule": "Only index.html of one version folder is uploaded. It holds the game and nothing about a person.",
+  "sha256": {
+   "version-3/index.html": "c65134a68927a0e9c7c7c815ec4908acc9ca8ec2cd41bdf112a04d45baf98cad",
+   "version-4/index.html": "03f0185817f253206b727405c43fb121992a34548e784ec892a6799c5ff81cef"
+  }
+ },
+ "cost": "0. If any screen asks for a card or a payment, stop and tell the coordinator.",
+ "owner_does": [
+  "Opens the account in their own name, types the password, confirms the e-mail and accepts the terms, if they agree with them.",
+  "Chooses a project name without a personal name. It becomes the address and cannot be changed later.",
+  "Uploads, goes back and deletes by pressing the buttons. The coordinator says which.",
+  "Opens the game on a phone or tablet with mobile data, not the home network, and plays one game.",
+  "Leaves Web Analytics off."
+ ],
+ "coordinator_does": [
+  "Gives the steps one at a time and waits for the address.",
+  "Tries the public address from this Mac. Never signs in and never asks for a password.",
+  "Does not write the address or the account into tracked files."
+ ],
+ "agent_calls": {
+  "max": 2,
+  "for": "One Claude and one Codex agent check version 4, which no agent has checked yet, before it is public. Codex with approval_policy=never; the CLI versions are recorded first. No retries.",
+  "estimate_usd_claude": "under 1"
+ },
+ "steps": [
+  "Check version 4 (2 calls). A broken point is corrected or version 4 is not used.",
+  "Owner opens the account and uploads version-3.",
+  "Coordinator and owner try it.",
+  "Owner uploads version-4 to the same project; try again.",
+  "Owner goes back to version 3; try again.",
+  "Owner deletes the project; the address and the addresses of the single uploads are tried."
+ ],
+ "conditions": [
+  "The game opens with https at the public address and a whole game can be played, by the coordinator in Chrome and by the owner on a device in another network.",
+  "The page that arrives is the uploaded file. If the host adds something, it is named and shown to the owner.",
+  "The addresses of agreed.md, instructions.md, host.json and old versions show nothing but the game or an error.",
+  "After each change the right version is shown, and who begins next is still remembered on the same device.",
+  "After the end none of the addresses shows the game. If a cache still does, this is reported and tried again later the same day.",
+  "Nothing was public before the owner pressed the button, nothing was paid, and no password reached the coordinator."
+ ],
+ "after": "The game is taken down the same day, unless the owner decides to keep it.",
+ "cannot_show": [
+  "That a limit on access holds on a real host, because this game has none.",
+  "That somebody who is not a programmer manages it alone, because the coordinator gives the steps."
+ ]
+}

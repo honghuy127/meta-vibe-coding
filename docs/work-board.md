@@ -21,7 +21,8 @@ decision made the work unnecessary; it was not accepted.
 
 The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) was approved on 2026-12-23. Its first step, T059, showed
 what agents leave out when a tool should reach its users. T060 added words for that to the page. In T061 two agents used them to
-bring a tool to a stand-in host, correct it, go back and take it down. The next step, a real host for the card game, needs its own yes from the owner.
+bring a tool to a stand-in host, correct it, go back and take it down. The next step, a real host for the card game (T062), is planned
+and waits for the owner's yes.
 
 ## Finished phase: check and correct what the agent built
 
@@ -132,6 +133,7 @@ authorize live calls, a release, spending or access to personal data.
 | T059 | Measure what a coding agent plans when a finished tool should reach its users | done | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-delivery-plan-t059.json) | [Result](../artifacts/2026-12-23-l3-delivery-t059/result.json): words are needed in three places. See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
 | T060 | Give the owner the words for bringing a tool to its users | done | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; checked by one Claude and one Codex reviewer, corrected, and used by two live agents in T061. See [note](#t060-words-for-reaching-the-users). |
 | T061 | Review the words and rehearse the delivery on this Mac | done | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-rehearsal-plan-t061.json), [review](../artifacts/2026-12-23-ai-review-t061.json) | See [note](#t061-rehearse-the-delivery). |
+| T062 | Put the card game on a real host once, replace it, go back and take it down | blocked | Claude Code; waits for the repository owner's yes to the plan and for the owner's own account | [plan](../artifacts/l3-real-host-t062/plan.json), both versions beside it | See [note](#t062-the-card-game-on-a-real-host). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1397,3 +1399,15 @@ The words said "work in a copy" but not where. They now say right beside the fol
 
 Limits: no phone, no other network, no real account or price. The corrected versions were tried by the coordinator but not checked by agents again.
 A password is only as strong as the owner makes it: the program accepts any 12 characters.
+
+### T062: The card game on a real host
+
+This is step 4 of the [plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used). It is proposed, and nothing is public.
+
+The choice is Cloudflare Pages on its free plan, looked up on 2026-12-23. Requests for plain files are free there, a folder can be dropped in the browser, and
+an earlier version can be put back from a menu. Netlify is the second choice: it can keep a project private at first, but public pages of new free accounts
+carry a badge that invites visitors to build something. For the person who will play this game that is confusing.
+
+The owner opens the account, types the password and presses every button. The coordinator gives the steps and tries the public address. Two agent calls check
+version 4 before it is public. The whole [plan](../artifacts/l3-real-host-t062/plan.json) lists the conditions and what is still unknown, such as whether signing up asks for a
+payment card. If it does, the work stops.
