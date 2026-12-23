@@ -11,7 +11,7 @@ What was decided, when, by whom and why. New entries go at the end, before the o
 | The page | One chat that ends in a plan. The earlier wrapper with its own fact state is gone. | [D030](#d030-make-the-chat-the-level-0-product), [D032](#d032-keep-the-page-without-a-step-for-open-decisions) |
 | Storage and limits | The idea stays in the browser. Only calls that really started count. | [D023](#d023-keep-the-session-in-the-browser-and-count-only-started-calls) |
 | Review | AI agents review and audit. The owner decides on scope, risk, spending, live calls and publication. | [D029](#d029-review-and-audit-with-ai-only), [D025](#d025-meet-t011-with-simulated-owners-audited-by-the-repository-owner) |
-| Levels | 0 to 3 are accepted with known limits. The scope of 4 is approved. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4) |
+| Levels | 0 to 4 are accepted with known limits. | [D031](#d031-accept-level-0-with-known-limits-and-start-level-1), [D033](#d033-accept-level-1-with-known-limits), [D034](#d034-accept-level-2-with-known-limits), [D035](#d035-accept-level-3-with-known-limits), [D036](#d036-approve-the-scope-of-level-4), [D037](#d037-accept-level-4-with-known-limits) |
 
 The other entries are history: they explain the removed wrapper, its tests and the first weeks. Three choices are still [open](#open-choices).
 
@@ -781,6 +781,17 @@ no model-quality result or actual live UI flow.
   14 agent calls. The same request asks for documents and guides that are easier to read and up to date (T064).
 - Consequences: words are added to the page only where the measurement shows a gap. This approves no push, release, deployment, spending beyond those
   calls, or live calls for later steps.
+
+## D037: Accept Level 4 with known limits
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: fresh agents repaired older tools but did not wait for a yes and left no record (T063). With the words for it (T065), six rehearsed conversations changed
+  nothing before the yes and lost nothing that was entered (T066).
+- Choice: accept Level 4. Merge the branch into `main` and push `main` to the public repository.
+- Consequences: the behavior of Levels 0 to 4 stays required. The accepted limits: one conversation for each case, with made-up data and the coordinator as owner; the new
+  computer was another folder on the same Mac; no tool was opened in a real browser; the last change to the words was tried with one agent. The rule of the plan
+  is fulfilled only by a judgement of the coordinator about one rating of the way back; the stricter reading gives four of six where five were needed. This approves
+  no release, deployment, spending or further live calls. A plan for Level 5 needs its own yes.
 
 ## Open choices
 

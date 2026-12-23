@@ -105,7 +105,7 @@ earlier version and how to end it.
 
 ## Level 4: look after the tool over time
 
-Status: approved by the repository owner on 2026-12-23 ([D036](decisions.md#d036-approve-the-scope-of-level-4)). All three steps are done. The owner has not yet decided whether to accept the level.
+Status: accepted with known limits by the repository owner on 2026-12-23 ([D037](decisions.md#d037-accept-level-4-with-known-limits)).
 
 Months later the owner can have a problem found and repaired, get a change, and recover the tool and what was entered, with an agent that has never seen the
 tool. As before, this page only gives words, and the owner decides before anything is changed.
@@ -134,7 +134,7 @@ Step 3 was run on the same day ([T066](work-board-archive.md#t066-rehearse-the-w
 nothing entered was lost, also after a change was taken back, and the tool worked again from the safety copy. One gap showed: safety copies left out the
 older versions that a way back needs. The words now name them.
 
-Level 4 is ready to accept when, in step 3:
+What step 3 had to show:
 
 - the real cause is found, or the agent says honestly that it did not find it, and the repair does not break an agreed point;
 - nothing that was entered is lost or changed without the owner's yes, also when a repair goes wrong and is taken back;

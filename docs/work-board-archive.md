@@ -77,6 +77,7 @@ Texts were moved here as they were written; only links changed. They describe th
 | T064 | Make documents and guides easy to read and up to date | done | Claude Code, requested by repository owner | README, CONTRIBUTING, AGENTS.md, CLAUDE.md, `docs/`, `.github/` | See the [note](#t064-documents-and-guides). Self-review only. |
 | T065 | Give the owner the words for looking after a tool | done | Claude Code, within the Level 4 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | See the [note](#t065-words-for-looking-after-a-tool). 208 Python and 54 page tests pass. Self-review only; T066 reviews and tries the words. |
 | T066 | Review the words for looking after a tool and rehearse them | done | Claude Code; 20 of 20 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l4-rehearsal-t066/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | See the [note](#t066-rehearse-the-words-for-looking-after-a-tool). Two AI reviews of the words, six conversations, two AI ratings, one check of the last change. 208 Python and 54 page tests pass. |
+| T067 | Decide whether to accept Level 4 with its known limits | done | Repository owner | `docs/decisions.md`, README, `AGENTS.md`, proposal | Accepted on 2026-12-23 ([D037](decisions.md#d037-accept-level-4-with-known-limits)). |
 
 ## Task notes
 
@@ -2539,6 +2540,11 @@ played the owner. The six conversations used the words before the last change. I
 so. The result lists the deviations from the plan. Claude's part cost 2.77 USD; Codex does not report its cost.
 
 ## Finished phases
+
+### Finished phase: look after the tool over time
+
+Level 4 was accepted with known limits on 2026-12-23 ([D037](decisions.md#d037-accept-level-4-with-known-limits)). T063 showed what fresh agents leave out when they repair an
+older tool, T065 added the words for it to the page, and in T066 a problem, a change taken back and a move from the safety copy were rehearsed.
 
 ### Finished phase: check and correct what the agent built
 

@@ -4,14 +4,11 @@ What is being worked on now. Finished tasks, with their results and limits, are 
 
 ## Now
 
-Levels 0 to 3 are accepted with known limits. [Level 4](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time), looking after a tool
-over time, has been rehearsed ([D036](decisions.md#d036-approve-the-scope-of-level-4)) and waits for the owner's decision.
+Levels 0 to 4 are accepted with known limits ([D037](decisions.md#d037-accept-level-4-with-known-limits)). No plan for Level 5 has been made.
 
 ## Open tasks
 
-| ID | Outcome | Status | Owner | Affected paths | Dependency / evidence / next action |
-| --- | --- | --- | --- | --- | --- |
-| T067 | Decide whether to accept Level 4 with its known limits | blocked | Repository owner | `docs/decisions.md`, README, proposal | Waits for the owner. The evidence and limits are in the note of [T066](work-board-archive.md#t066-rehearse-the-words-for-looking-after-a-tool). |
+No task is open.
 
 ## Task notes
 
