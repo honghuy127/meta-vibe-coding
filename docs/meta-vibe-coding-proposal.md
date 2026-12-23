@@ -7,8 +7,8 @@ We can reuse good ideas, existing products, and open-source components wherever
 that gives the owner a better result. The scope is general vibe coding across
 websites, applications, games, utilities, and automations.
 
-This is an internal product proposal, updated on 2026-12-23. The Level 0 prototype
-is accepted with known limits; no real person has tested it. The
+This is an internal product proposal, updated on 2026-12-23. Levels 0 and 1
+are accepted with known limits; no real person has tested them. The
 [README](../README.md) records current capabilities and the [Level 0 scope](level-0.md)
 defines the first milestone's acceptance criteria. Later lifecycle capabilities
 remain conditional on what we learn from real use.
@@ -124,7 +124,8 @@ The detailed contract belongs in [Level 0 scope](level-0.md#required-behavior).
 ## Level 1: a brief that a coding agent can build from
 
 Status: approved by the repository owner on 2026-12-23
-([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)), together with accepting Level 0.
+([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)), and accepted with known limits on the same day
+([D033](decisions.md#d033-accept-level-1-with-known-limits)).
 
 The owner takes the saved brief to a coding agent, and the agent can start without
 inventing a decision that matters to the owner. This product still does not write
@@ -145,7 +146,39 @@ step 3. The new step showed no clear benefit in [T050](work-board.md#t050-compar
 ([D032](decisions.md#d032-keep-the-page-without-a-step-for-open-decisions)). Step 4 is built: the page gives the words for
 handing over the brief (T051). In [T054](work-board.md#t054-from-a-brief-to-a-working-result) two coding agents built working tools
 from saved briefs. Without the brief ([T055](work-board.md#t055-does-the-brief-help)) they also did, but one tool lacked a limit on access that the brief
-had stated. The sample is small. Level 1 has not been accepted yet; the owner decides.
+had stated. The sample is small.
+
+## Level 2: check and correct what the agent built
+
+Status: proposed on 2026-12-23; the repository owner has not approved the scope.
+
+After a coding agent has built something, the owner learns in plain words which of their requirements were tried and hold, which do not,
+and which nobody could check. They can have a mistake corrected without losing what worked before.
+
+Three observations from T054 and T055 shape this:
+
+- Every agent reported success. The missing limit on access came to light only when somebody else tried the program.
+- Much of what the owner agreed to is only in the conversation with the building agent: which weighings are not stock, how a point is cancelled. The brief does not have
+  it, so nobody can check against it later.
+- No agent could try its pages in a real browser, and all of them said so. An owner needs to know what to try themselves.
+
+Add as little as the evidence asks for:
+
+1. Measure first (T056). Give a fresh agent the agreed requirements and a finished tool, some of them with a known defect. Does it find the
+   defects, and does it leave sound tools alone?
+2. If it does, add two things to the words on the page. The building agent writes down what was agreed before it builds and keeps a
+   copy of the last working version. A second set of words asks another agent to check the result against that file and to write, in
+   plain words, what the owner can send back.
+3. Test the whole loop on two new ideas: build, check, correct, check again, and go back to the earlier version once.
+4. Only if owners get lost between the two agents, let the page keep the requirements and the results of the checks.
+
+If step 1 fails, a check by an agent is not worth offering. Then give the owner a short list of things to try themselves, and test that instead.
+
+Level 2 is ready to accept when, in step 3, every requirement the owner agreed to has a result or a stated reason why it could not be checked, a
+planted serious defect is found and corrected in both ideas, nothing that worked before breaks, and the earlier version can be restored.
+
+Not part of Level 2: the page does not build or run programs itself. That would let it run unknown code on the owner's
+computer and needs its own decision. Putting a tool online is Level 3.
 
 ## Examples that guide development
 
@@ -221,7 +254,7 @@ unconfirmed.
 | Implement Level 0 | Working flow, explicit state, two views, exported brief | Acceptance cases pass and changed or missing answers behave correctly. |
 | Validate owner use | Recorded scenario review and authorized adult usability checks | Important failures addressed; owner can explain the recommendation and next step. |
 | Introduce Level 1 planning | Specification usable by a selected coding agent | A developer or coding agent can act on it without inventing consequential decisions. |
-| Add Level 2 supervision | Build, review, and correction loop | Requirement coverage and recoverable corrections demonstrated on bounded tasks. |
+| Add [Level 2](#level-2-check-and-correct-what-the-agent-built) supervision | Build, review, and correction loop | Requirement coverage and recoverable corrections demonstrated on bounded tasks. |
 | Add Level 3 delivery | Product in its intended environment and owner handover | Reachability, access, cost, and deployment/rollback responsibilities verified. |
 | Add Level 4 operations | Maintained system record and supported maintenance tasks | Owner can request an update, diagnose a problem, and recover through a tested process. |
 | Consider Level 5 autonomy | Carefully bounded delegated actions | Earlier capabilities are reliable enough for the owner to grant specific authority. |

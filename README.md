@@ -16,7 +16,8 @@ default. The repository owner accepted Level 0 on 2026-12-23 with known limits
 ([D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)): no real person has tested
 it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions) on whether simulated
 owners understood enough, and only their author has checked the last code fixes. All acceptance cases with a
-simulated operator pass with both AI reviewers. Work on Level 1, a brief that a coding agent can build from, has started.
+simulated operator pass with both AI reviewers. Level 1, a brief that a coding agent can build from, was accepted on the same day
+([D033](docs/decisions.md#d033-accept-level-1-with-known-limits)). Level 2, checking and correcting what an agent built, is a proposal.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
 removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the

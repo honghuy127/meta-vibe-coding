@@ -722,6 +722,19 @@ no model-quality result or actual live UI flow.
 - Consequences: the page, the reply and the brief stay as they were at Level 0. The step's code is in Git history at
   `4043bca`. Four ideas cannot show a small benefit, so evidence from real use would be a reason to revisit this.
 
+## D033: Accept Level 1 with known limits
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: two coding agents built working tools from saved briefs (T054). Without the brief they did so too, but one tool lacked
+  a limit on access that the brief had stated, and one plan was right only after the owner objected (T055).
+- Choice: accept Level 1 and write a plan for
+  [Level 2](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built). The plan is a proposal; its scope and its first run need
+  the owner's approval.
+- Consequences: Level 0 and Level 1 behavior stays required. The accepted limits: every owner was simulated, and in T054 and T055
+  played by the coordinator; only two ideas were built, with one agent each; the tools ran on one Mac, not on a phone or online; the
+  corrected handover words were not reviewed again or given to a live agent. This approves no push, release,
+  deployment or further live calls.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |
