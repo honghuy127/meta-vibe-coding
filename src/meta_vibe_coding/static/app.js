@@ -160,10 +160,6 @@ function showExportHint() {
 }
 const ideaOver = () => session.calls_used >= ideaLimit || failure?.code === 'limit';  // Nothing can be sent for it again.
 const answeredTo = () => session.conversation.findLastIndex((turn) => turn.role === 'assistant') + 1;
-const latestInput = () => {  // What the newest result answers.
-  const turns = session.conversation.slice(0, -1);
-  return turns.slice(turns.findLastIndex((turn) => turn.role === 'assistant') + 1).map((turn) => turn.text);
-};
 const quoted = (texts) => texts.map((text) => `“${text}”`).join(' ');
 const LOST = 'The agent may still be running. Press Retry to send your input again.';
 const END_IT = 'An agent process may still be running. Whoever runs this app should end the one named in its log.';
@@ -258,7 +254,6 @@ async function send(answer = null, provisional = false, resend = false) {
   if (!session || pending || (!resend && !canSend())) return;
   const requestId = crypto.randomUUID();
   currentRequest = requestId;
-  const waitingProvisional = lastProvisional;
   lastProvisional = provisional;
   if (session.result) previous = session.result;
   unsent = {answer, provisional};
@@ -280,12 +275,9 @@ async function send(answer = null, provisional = false, resend = false) {
     unsent = null;
     failure = result.error;
     if (result.server_calls_left !== undefined) serverCallsLeft = result.server_calls_left;
-    if (failure?.code === 'too_long' && answer !== null) lastProvisional = waitingProvisional;  // Retry goes on with what was waiting before.
+    // Refused words that are sent again and taken into the conversation are no longer left out.
+    if (answer !== null && failure?.code !== 'too_long') leftOut = leftOut.filter((text) => text !== answer);
     dropUnusable(failure?.code === 'too_long' ? answer : null);
-    if (!failure) {  // The same words sent again are covered now.
-      const covered = latestInput();
-      leftOut = leftOut.filter((text) => !covered.includes(text));
-    }
     setPending(false);
     if (!failure) status('Finished. Check the interpretation and any open decisions.', 'done');
     showFailure();
@@ -295,7 +287,7 @@ async function send(answer = null, provisional = false, resend = false) {
     failure = error.failure || {message: error.message, next_action: LOST, retry: true};
     if (failure.code === 'old_page' && answer === null) {  // Nothing was typed, so nothing has to be sent again.
       failure = {...failure, next_action: 'Then press Retry.', retry: true}; unsent = null;
-    } else if (failure.retry === false) { unsent = null; lastProvisional = waitingProvisional; dropUnusable(answer); }
+    } else if (failure.retry === false) { unsent = null; dropUnusable(answer); }
     setPending(false);
     showFailure();
   }

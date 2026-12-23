@@ -18,9 +18,9 @@
 <section id="result" hidden><div class="toolbar"><h2>What this means for you</h2><span id="disposition" class="badge"></span></div><div id="owner" class="prose"></div>
 <details><summary>Developer View · JSON brief</summary><p>Preview includes your messages. Check the contents before saving or sharing.</p><pre id="brief"></pre></details><p class="muted">The brief is this plan as a file. Keep it if you may come back to the idea or ask someone, or a coding agent, for help.</p><button id="download" disabled>Download brief</button><p id="export-hint" class="muted" hidden></p>
 <details id="handover"><summary>How to give this to a coding agent</summary><p>Give the agent the downloaded file together with these words. The file contains your messages, so check it before sharing.</p><pre id="handover-words">I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.
-- "confirmed" and "owner_messages" hold what I said. Where the plan and my latest words differ, my words count.
-- Everything marked "Proposed:" and everything under "assumptions" is a suggestion that I have not agreed to.
-- If there is a "not_assessed" part, I said that too, but the plan does not cover it yet.
+- Only the texts in "owner_messages" are my own words. Where they differ, my latest words count.
+- An assistant wrote everything else, also "confirmed" and the recommendation. Where it says more than my words or something different, I have not agreed to it, so ask me.
+- If there is a "not_assessed" part, I typed that too, but the plan does not use it and I may have changed it since. Ask me whether it still counts.
 - First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.
 - Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.
 - Wait for my yes before you build, buy, publish, move or delete anything.

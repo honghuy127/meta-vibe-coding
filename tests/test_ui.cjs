@@ -723,25 +723,26 @@ test('Every input that waits for a result is shown', async () => {
   assert.equal(ui.el('submitted').textContent, 'Your latest inputs are kept and will be used on the next attempt: “Members only.” “Add photos.”');
 });
 
-test('A refused correction does not change what Retry asks for', async () => {
+test('A refused correction that repeats earlier waiting words stays marked as not used', async () => {
   const ui = await page();
-  ui.replies.push((body) => answered(body, result()));
+  ui.replies.push((body) => answered(body, result()), failed, failed, () => response({code: 'old_page', error: 'M.',
+    failure: {code: 'old_page', message: 'The app was updated.', next_action: 'Then send it again.', retry: false, stopped: true, ran: false}}, false));
   await ui.start('Fictional idea');
-  ui.replies.push((body) => failed(body));
-  await ui.correct('Members only.');
-  ui.replies.push((body) => failed(body));
-  await ui.el('retry').fire('click');
-  assert.equal(ui.sent().provisional, false);
-  ui.replies.push((body) => answered(body, result()));
-  await ui.el('retry').fire('click');
-  ui.replies.push((body) => failed(body));
-  await ui.el('provisional').fire('click');
-  await settle();
-  ui.replies.push(tooLong);
-  await ui.correct('A long entry.');
-  ui.replies.push((body) => answered(body, result(null)));
-  await ui.el('retry').fire('click');
-  assert.equal(ui.sent().provisional, true);
+  await ui.correct('Staff only.');
+  await ui.correct('Include volunteers.');
+  await ui.correct('Staff only.');  // Back to the first wish, but refused.
+  const later = await page(ui.storage);
+  assert.equal(later.el('retry').hidden, false);
+  later.replies.push((body) => answered(body, result(null, 'ready')));
+  await later.el('retry').fire('click');
+  assert.deepEqual(JSON.parse(later.el('brief').textContent).not_assessed.texts, ['Staff only.']);
+  assert.match(later.el('submitted').textContent, /^This input was not used.*“Staff only\.”/);
+  // Sent again, it counts, also when the first attempt fails and Retry finishes it.
+  later.replies.push(failed, (body) => answered(body, result(null, 'ready')));
+  await later.correct('Staff only.');
+  assert.equal(later.el('retry').hidden, false);
+  await later.el('retry').fire('click');
+  assert.equal(JSON.parse(later.el('brief').textContent).not_assessed, undefined);
 });
 
 test('The words for a coding agent name only parts that a brief can have', async () => {
@@ -753,6 +754,6 @@ test('The words for a coding agent name only parts that a brief can have', async
   ui.replies.push(tooLong);
   await ui.correct('A long entry.');
   const brief = JSON.parse(ui.el('brief').textContent);
-  assert.deepEqual(named, ['confirmed', 'owner_messages', 'assumptions', 'not_assessed']);
+  assert.deepEqual(named, ['owner_messages', 'confirmed', 'not_assessed']);
   for (const part of named) assert.ok(part in brief || part in brief.developer_view, part);
 });
