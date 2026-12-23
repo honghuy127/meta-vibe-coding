@@ -773,6 +773,14 @@ test('The words for reaching other people have one part to fill in and wait for 
   assert.ok(words.indexOf('before I have seen your whole plan and said yes') < words.indexOf('After my yes'));
 });
 
+test('The words for looking after a tool have one part to fill in, protect the folder first and leave a record', async () => {
+  const html = readFileSync(join(staticDir, 'index.html'), 'utf8');
+  const words = html.match(/<pre id="care-words">([\s\S]*?)<\/pre>/)[1];
+  assert.equal(words.match(/\[[^\]]+\]/g).length, 1);
+  const order = ['Until I have seen your plan and said yes, change nothing', 'Wait for my yes.', 'After my yes, first copy the whole folder', 'changes.md beside agreed.md', 'see that the copy works'].map((part) => words.indexOf(part));
+  assert.ok(order.every((at, n) => at > (n ? order[n - 1] : -1)), String(order));
+});
+
 const refusedByUpdate = () => response({code: 'old_page', error: 'M.',
   failure: {code: 'old_page', message: 'The app was updated.', next_action: 'Then send it again.', retry: false, stopped: true, ran: false}}, false);
 

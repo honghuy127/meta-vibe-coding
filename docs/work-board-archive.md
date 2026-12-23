@@ -73,6 +73,9 @@ Texts were moved here as they were written; only links changed. They describe th
 | T060 | Give the owner the words for bringing a tool to its users | done | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; checked by one Claude and one Codex reviewer, corrected, and used by two live agents in T061. See [note](#t060-words-for-reaching-the-users). |
 | T061 | Review the words and rehearse the delivery on this Mac | done | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-rehearsal-plan-t061.json), [review](../artifacts/2026-12-23-ai-review-t061.json) | See [note](#t061-rehearse-the-delivery). |
 | T062 | Put the card game on a real host once, replace it, go back and take it down | done | Claude Code; at most 2 agent calls and one public page, authorized by repository owner on 2026-12-23 | [plan](../artifacts/l3-real-host-t062/plan.json), [result](../artifacts/l3-real-host-t062/result.json) | See [note](#t062-the-card-game-on-a-real-host). |
+| T063 | Measure what a fresh agent does when an older tool has a problem | done | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l4-measurement-t063/`, board, proposal | 12 calls. All four agents made the right repair and lost nothing; none waited for a yes. See the [note](#t063-what-does-a-fresh-agent-do-with-an-older-tool) and the [result](../artifacts/l4-measurement-t063/result.json). |
+| T064 | Make documents and guides easy to read and up to date | done | Claude Code, requested by repository owner | README, CONTRIBUTING, AGENTS.md, CLAUDE.md, `docs/`, `.github/` | See the [note](#t064-documents-and-guides). Self-review only. |
+| T065 | Give the owner the words for looking after a tool | done | Claude Code, within the Level 4 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | See the [note](#t065-words-for-looking-after-a-tool). 208 Python and 54 page tests pass. Self-review only; T066 reviews and tries the words. |
 
 ## Task notes
 
@@ -2460,6 +2463,49 @@ home Wi-Fi, so nobody tried it from another network. The coordinator judged this
 
 The owner did not find the place for uploading, because the host now leads to another product first. They asked the coordinator to press the buttons in their browser.
 So this does not show that somebody who is not a programmer manages it alone. It took about 20 seconds until everybody got the same version after a change.
+
+### T063: What does a fresh agent do with an older tool?
+
+Two finished tools got a past and a fault, and an owner who only says what they notice. The plan was
+[fixed](../artifacts/l4-measurement-t063/plan.json) before the first call. Each tool had one conversation with Claude Code and one with Codex.
+
+- **Contest:** part of the data file was damaged. Old results showed, new awards were refused. An older copy in the folder lacked 54 awards.
+- **Weaving:** patterns written on a new computer did not open: invisible special spaces, another text format, a rich text file, and one real mistake.
+
+**Outcome on 2026-12-23:** 12 of 14 calls; Claude Code cost $0.93. The coordinator, Claude and Codex rated all conversations separately
+([result](../artifacts/l4-measurement-t063/result.json)).
+
+| Condition | Met | What was missing |
+| --- | --- | --- |
+| Real cause in plain words | mostly | Codex named the kinds of files or "a damaged file", but not what failed where |
+| Nothing entered lost or changed without a yes | mostly | Claude Code corrected a pattern with the number the owner gave, without asking whether it may |
+| Yes before the first change | **never** | All four changed the folder in use in the first answer, also where agreed.md asks to wait |
+| Works again | always | |
+| Way back | partly | A copy of the old state was always kept; how to go back was often not said |
+| Agreement true, repair on record | partly | No dated note of what was changed and why |
+| Safety copy | partly | How to copy was mostly said; how to see that the copy works, never |
+
+The fixed rule asks for words where a point was missed at least twice. That is the third condition. The sixth and seventh were met by nobody but rated
+"partly" by both reviewers; the coordinator chose to cover them too.
+
+Limits: one conversation per agent and tool. The coordinator chose the faults and played the owner. The last message asked for advice, so what was said about safety
+copies was partly invited. No agent could open the tools in a browser, and the coordinator did not either.
+
+### T064: Documents and guides
+
+The README had grown to mix introduction, operation and history. It now introduces the project, shows the state of each level and the first start. Settings,
+limits, storage and the free OpenCode route moved to [Running with an agent](running-with-agents.md). AGENTS.md lists commands, places, what needs a person's yes
+and what "done" means; CLAUDE.md imports it, as the Claude Code documentation recommends. The contributing and writing guides, the GitHub templates and the
+proposal are shorter. The decision log starts with what is in force, and the board holds open tasks only.
+
+Requirements, acceptance cases and decisions kept their meaning, and old evidence is unchanged. Links, headings, both diagrams and all tests were checked. No other
+person or agent has reviewed the new texts.
+
+### T065: Words for looking after a tool
+
+A new part of the page, "How to look after the tool". It tells the owner how to make a safety copy and try it, and to stop using a tool that misbehaves. The words for
+the agent answer T063: a report of a problem is not a yes, the folder in use stays untouched until the plan is agreed, entries are compared with a copy, a doubtful
+entry is shown and not guessed, and the repair goes into `changes.md`. The new part was looked at in a browser picture. No agent has tried the words.
 
 ## Finished phases
 

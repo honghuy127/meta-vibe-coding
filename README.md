@@ -16,7 +16,7 @@ flowchart LR
     check --> use[The tool reaches its users]
 ```
 
-The page does the first part itself. For building, checking and delivery it gives you words to copy into your coding agent.
+The page does the first part itself. For building, checking, delivery and later care it gives you words to copy into your coding agent.
 It never builds, publishes or buys anything, and it runs no AI model of its own.
 
 ## What works today
@@ -29,7 +29,7 @@ This is a prototype. The project grows in levels, and the repository owner accep
 | 1 | A plan that a coding agent can build from | Accepted ([D033](docs/decisions.md#d033-accept-level-1-with-known-limits)) |
 | 2 | Checking and correcting what was built | Accepted ([D034](docs/decisions.md#d034-accept-level-2-with-known-limits)) |
 | 3 | Bringing the tool to its users | Accepted ([D035](docs/decisions.md#d035-accept-level-3-with-known-limits)) |
-| 4 | Looking after the tool over time | Started ([D036](docs/decisions.md#d036-approve-the-scope-of-level-4)) |
+| 4 | Looking after the tool over time | Started: the words are on the page, not yet tried by agents ([D036](docs/decisions.md#d036-approve-the-scope-of-level-4)) |
 
 **Know the limits.** Almost all evidence comes from AI agents playing the owner and reviewing the results. No study with real
 people has been done, so nobody knows yet how well non-programmers manage alone. Do not use it for tools that hold other people's

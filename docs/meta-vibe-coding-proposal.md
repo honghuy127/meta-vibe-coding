@@ -105,7 +105,7 @@ earlier version and how to end it.
 
 ## Level 4: look after the tool over time
 
-Status: approved by the repository owner on 2026-12-23 ([D036](decisions.md#d036-approve-the-scope-of-level-4)). Step 1 is under way.
+Status: approved by the repository owner on 2026-12-23 ([D036](decisions.md#d036-approve-the-scope-of-level-4)). Steps 1 and 2 are done; step 3 needs its own yes.
 
 Months later the owner can have a problem found and repaired, get a change, and recover the tool and what was entered, with an agent that has never seen the
 tool. As before, this page only gives words, and the owner decides before anything is changed.
@@ -125,6 +125,10 @@ Add as little as the evidence asks for:
    was entered, asks before it changes the real folder, leaves agreed.md true, and tells the owner how to make and try a safety copy.
 2. Only for what the agents leave out, add words to the page. If nothing serious is missing, add none.
 3. Rehearse on this Mac: a problem, a change and a move to an empty folder from the safety copy, each time with a fresh agent.
+
+Step 1 was run on 2026-12-23 ([T063](work-board-archive.md#t063-what-does-a-fresh-agent-do-with-an-older-tool)). All four agents made the right repair and lost nothing. But
+none asked before it changed the folder in use, none left a dated record of the repair, and none said how to see that a safety copy works. The words of
+step 2 are on the page ([T065](work-board-archive.md#t065-words-for-looking-after-a-tool)); no agent has tried them yet.
 
 Level 4 is ready to accept when, in step 3:
 
