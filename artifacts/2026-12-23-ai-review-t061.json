@@ -1,0 +1,119 @@
+{
+ "kind": "ai-review",
+ "task": "T061",
+ "what": "The words of T060 for bringing a tool to its users, as committed in e562221. Reviewers saw the words, the two sections before, the plan of Level 3 and the outcome of T059.",
+ "calls": 2,
+ "cost_usd_claude": 0.14,
+ "reviews": [
+  {
+   "agent": "claude",
+   "review": {
+    "rating": "changes needed",
+    "findings": [
+     {
+      "severity": "blocking",
+      "where": "Words to copy, last bullet (\"After my yes, leave this folder as it is ... make a new, separate folder for checking\"), against the page bullet \"have the new version checked before others use it\"",
+      "problem": "Only the owner is told that a changed version must be checked before others use it. The agent is never told to stop. Its one yes covers the whole plan, including publishing or sending.",
+      "scenario": "The small server program with entries from several phones needs an access limit before it goes online. The owner says yes to the plan. The agent adds the limit in the copy, makes the folder for checking and, still under the same yes, puts the program online. If the new limit has a mistake, strangers can see or change entries before the second agent has looked.",
+      "smallest_change": "Add at the end of the last bullet: \"Then stop. Publish or send it only after I tell you that it was checked.\""
+     },
+     {
+      "severity": "blocking",
+      "where": "Words to copy, access bullet and last bullet (\"work in a copy\")",
+      "problem": "Nothing says which files leave the computer. The agent works in a copy of the whole folder, which can contain agreed.md, trial entries and other files. The access bullet asks about parts of the program, not about files that are published along with it.",
+      "scenario": "For the one web page for a relative, the agent uploads the copied folder to a web host. agreed.md, which now says who the relative is and where they are, can be opened by anyone with the address. For the server program, trial entries can go online the same way. An agent that follows the words to the letter has no reason to tell the owner.",
+      "smallest_change": "Add to the plan bullet: \"List every file that will leave this computer. Send or publish only what the users need, never agreed.md or my entries from the trial.\""
+     },
+     {
+      "severity": "minor",
+      "where": "Words to copy, bullet \"Tell me how a corrected version gets to everybody ...\"",
+      "problem": "\"Without losing what was entered\" belongs only to putting an earlier version back. It does not cover replacing the version with a corrected one, and saving is not tied to ending.",
+      "scenario": "People have already sent entries from their phones. The agent explains that a corrected version is uploaded over the old one. On a host that clears its files with each upload, the entries are gone. The agent answered every point it was asked, but did not have to mention this.",
+      "smallest_change": "Write: \"Tell me how a corrected version gets to everybody and how I put an earlier version back, both without losing what was entered, how I save the entries before I end it, and how I end it.\""
+     },
+     {
+      "severity": "minor",
+      "where": "Words to copy, last bullet: \"with made-up data only\"",
+      "problem": "The first section also asks for \"no passwords and no connection to my real data\" in the folder for checking. This agent is in a new conversation and does not know that rule. The checking agent is told not to run the program if it finds passwords.",
+      "scenario": "The agent adds access codes for the people who send entries and copies them into the folder for checking. The checking agent finds them, stops and checks nothing. Or the copied program still points to the real entries.",
+      "smallest_change": "Use the wording of the first section: \"with made-up data only, no passwords and no connection to my real data.\""
+     },
+     {
+      "severity": "minor",
+      "where": "Page bullet \"Give it the folder of the tool and the words\", and the last bullet of the words",
+      "problem": "By now the owner has a tool folder, a folder for checking and perhaps old versions, and the agent adds a copy. The page does not say which one to hand over, and the agent is not asked to say which one counts afterwards.",
+      "scenario": "The owner hands over the folder for checking, which they used last. Or, weeks later, they ask the first agent for a correction. It corrects the original folder, which lacks the access limit that was added in the copy.",
+      "smallest_change": "Page: \"Give it the folder of the finished tool, not the one for checking, and the words.\" Words, after \"work in a copy\": \"Tell me which folder counts from now on.\""
+     },
+     {
+      "severity": "minor",
+      "where": "Page paragraph \"Do not do this yet with a tool that holds other people's personal data\"",
+      "problem": "An owner without technical knowledge may not recognise ordinary entries as personal data. The warning also comes after the steps.",
+      "scenario": "Several people send entries with their names from their phones. The owner thinks of personal data as medical or bank details and goes ahead.",
+      "smallest_change": "Write \"other people's personal data, such as names or phone numbers\" and move the paragraph above the list."
+     }
+    ],
+    "can_be_cut": "On the page: \"We have not tested whether these words are enough to protect it.\" The warning and \"Ask a person who knows how\" are enough for the owner. In the words: \"What we agreed for a trial is not a yes to this\", because the sentence before it already requires a yes to the whole plan. \"In the words below, replace the part in square brackets\" can be joined to the bullet about starting a new conversation. These cuts roughly make room for the two blocking additions."
+   }
+  },
+  {
+   "agent": "codex",
+   "review": {
+    "rating": "changes needed",
+    "findings": [
+     {
+      "severity": "blocking",
+      "where": "“After my yes” and “have the new version checked before others use it”",
+      "problem": "The agent can publish the changed version before the owner gets a chance to have it checked.",
+      "scenario": "The owner approves a plan to add passwords and put the contest online. The agent does both in one turn. The new access rules have never been checked.",
+      "smallest_change": "Add “If you change the tool, stop before sending it or making it reachable. Wait for my yes after the new check.”"
+     },
+     {
+      "severity": "blocking",
+      "where": "“work in a copy”",
+      "problem": "Nothing limits which files the agent sends or publishes.",
+      "scenario": "The agent puts the whole folder online for a relative to open one web page. It includes agreed.md, saved entries or old versions.",
+      "smallest_change": "Add “Show me which files you will send or publish. Include only what people need to use the tool.”"
+     },
+     {
+      "severity": "blocking",
+      "where": "“Give it the folder of the tool” and “I type every password”",
+      "problem": "The owner can give the agent an existing password before it even reads the instructions. The new checking folder also lacks the original safeguards.",
+      "scenario": "A server password is saved beside the program. The owner shares that folder, or the agent copies the password into the folder for the second agent.",
+      "smallest_change": "Tell the owner “Give it a copy of the finished program, its instructions and agreed.md, without passwords or real data.” Restore “no passwords and no connection to my real data” for the checking folder."
+     },
+     {
+      "severity": "blocking",
+      "where": "“Look in the program” and “If that is more than agreed.md allows”",
+      "problem": "The trial agreement can explicitly allow access that is wrong for the new setting. The program alone cannot establish what the host or a public screen exposes.",
+      "scenario": "Anyone could choose the organiser role during the trial. That still matches agreed.md when visitors can reach the program from their phones. Visitors can also read what is visible on the organiser's screen.",
+      "smallest_change": "Replace the last sentence with “Include what people nearby can see and what the way we share it allows. Ask me which trial permissions should still apply. Before others use it, try that someone without permission is refused.”"
+     },
+     {
+      "severity": "blocking",
+      "where": "“how I put an earlier version back without losing what was entered”",
+      "problem": "Only going back explicitly protects entries. Replacing or ending the tool can still erase them.",
+      "scenario": "The server keeps entries in its program folder. Installing a correction replaces that folder, or closing the account removes the only copy.",
+      "smallest_change": "Add “Keep entries apart from the program. Before replacing, putting back or ending a version, save the entries and check that they can be read back.”"
+     },
+     {
+      "severity": "minor",
+      "where": "“Write what is new into the agreed.md of the copy” and the instructions for checking",
+      "problem": "The owner is never told which copy is now current or who should receive the checker's message. Adding new points can leave conflicting trial rules in place.",
+      "scenario": "The owner sends the findings to the original builder, who corrects the trial version. The second agent checks against both the old and new access rules.",
+      "smallest_change": "Use “Replace changed points in the numbered agreed.md, show it to me and ask whether it is right. Tell me which folder is current and which is for checking.” Tell the owner to return the findings to the agent that made this version."
+     },
+     {
+      "severity": "minor",
+      "where": "“Say which facts and prices you have not looked up”",
+      "problem": "The plan need not state the cost, its source and date, or what the owner must look after.",
+      "scenario": "The agent calls a hosting plan free without saying when it checked or what the owner must do to keep it running.",
+      "smallest_change": "Replace with “Tell me what it costs, where and when you checked or that you do not know, and what I have to look after.”"
+     }
+    ],
+    "can_be_cut": "Drop “in one message” in both places. Replace “First ask me in one message what you need to know, for example where these people will be” with “Ask what is still unclear”. The owner has already supplied the location. Keep the prompts about devices, connection and people nearby."
+   }
+  }
+ ],
+ "done": "Both blocking findings that both reviewers made, and the blocking ones of Codex about passwords, trial permissions and keeping entries, led to changes of the words. Not taken over: a request that the agent prove a refusal before others use the tool, because the words for checking ask for tries; and leaving out \"in one message\" for the plan, because the owner has to decide on the whole. The corrected words were not reviewed again before the rehearsal."
+}

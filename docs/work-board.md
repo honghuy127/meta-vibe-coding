@@ -20,7 +20,7 @@ decision made the work unnecessary; it was not accepted.
 ## Next phase: put the tool where it is used
 
 The [Level 3 plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used) was approved on 2026-12-23. Its first step, T059, showed
-what agents leave out when a tool should reach its users. T060 added words for that to the page. The rehearsal, T061, waits for the owner's approval of the calls.
+what agents leave out when a tool should reach its users. T060 added words for that to the page. The rehearsal, T061, is running.
 
 ## Finished phase: check and correct what the agent built
 
@@ -130,7 +130,7 @@ authorize live calls, a release, spending or access to personal data.
 | T058 | Test the loop on two new ideas: build, check, correct, check again, go back | done | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | [Result](../artifacts/2026-12-23-l2-loop-t058/result.json): passed, with one mild defect left in the game. See [note](#t058-the-whole-loop-on-two-new-ideas). |
 | T059 | Measure what a coding agent plans when a finished tool should reach its users | done | Claude Code; at most 14 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-delivery-plan-t059.json) | [Result](../artifacts/2026-12-23-l3-delivery-t059/result.json): words are needed in three places. See [note](#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users). |
 | T060 | Give the owner the words for bringing a tool to its users | review | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; self-review only. See [note](#t060-words-for-reaching-the-users). |
-| T061 | Review the words and rehearse the delivery on this Mac | blocked | Needs the owner's approval of at most 20 agent calls | `artifacts/`, `docs/work-board.md` | Proposed. See [note](#t061-rehearse-the-delivery). |
+| T061 | Review the words and rehearse the delivery on this Mac | active | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-rehearsal-plan-t061.json), [review](../artifacts/2026-12-23-ai-review-t061.json) | See [note](#t061-rehearse-the-delivery). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1364,7 +1364,7 @@ Checks: 208 Python and 53 page tests pass. Self-review only; no live agent has h
 
 ### T061: Rehearse the delivery
 
-Proposed. This is step 3 of the [plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used).
+This is step 3 of the [plan](meta-vibe-coding-proposal.md#level-3-put-the-tool-where-it-is-used).
 
 First one Claude and one Codex reviewer check the words of T060, and findings are fixed (2 calls). Then a small program on this Mac stands in for the
 host. It has a sign-in that only the owner uses, serves what is put there under a local address, and can remove it. Claude Code
