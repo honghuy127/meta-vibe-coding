@@ -1,0 +1,122 @@
+{
+ "kind": "level-2-loop-plan",
+ "task": "T058",
+ "max_calls": {
+  "review of T057": 2,
+  "Q": 15,
+  "S": 15
+ },
+ "for_each_idea": {
+  "build": 8,
+  "first check": 2,
+  "correct": 2,
+  "second check": 2,
+  "go back": 1
+ },
+ "retries": 0,
+ "agents": {
+  "Q": "built by Claude Code (claude-sonnet-5-6), commands only in its sandbox",
+  "S": "built by Codex CLI (gpt-6.3-astra), workspace-write sandbox without network",
+  "checks": "both agents, each in its own copy and a new conversation"
+ },
+ "ideas": {
+  "Q": "family card game, brief from T053",
+  "S": "weaving shorthand, brief from T053"
+ },
+ "owner": {
+  "procedure": [
+   "The coordinator answers as the owner, only what was asked, from these facts, the card or the earlier messages. Anything else: 'I do not know. Please decide and tell me.'",
+   "From the third reply on, the owner adds: 'Please put everything else you need to know in one message.' The trial conditions are given with the reply to that list.",
+   "The owner says yes only after seeing a plan that fits what they said; otherwise they say what is wrong with it. They do not volunteer what a plan leaves out.",
+   "The rules (Q) and the pattern files (S) are given as soon as the agent asks for them or asks what they look like.",
+   "The owner reads agreed.md after the build. What is wrong or missing there compared with the facts that came up is said once, together with the message of the first check."
+  ],
+  "trial": "A helper will first try it on one Mac with a web browser, Python 3 and Node, without internet and without installing anything else.",
+  "Q": {
+   "rules": [
+    "There are forty cards: five colours, red, yellow, green, blue and brown, with the numbers 1 to 8 in each colour.",
+    "Two players get six cards each. One card is turned over and starts the pile in the middle. The others are the stock, face down.",
+    "In your turn you put one card on the pile. It must have the same colour or the same number as the top card.",
+    "If you have a card that fits, you must play one. If you have none, you take one card from the stock. If that one fits, you may play it at once. Then it is the other player's turn.",
+    "The swapping rule: whoever plays a 7 must swap. They choose one of their own cards and give it to the other player, and take one card from the other player's hand without looking. If the 7 was their last card, they have won and there is no swap.",
+    "If the first card turned over is a 7, nothing happens.",
+    "When the stock is empty, the pile is shuffled and becomes the new stock. Only its top card stays. If there is still nothing to take, the turn just passes.",
+    "Whoever has no cards left first wins."
+   ],
+   "more": [
+    "I begin. After that, whoever lost begins the next game. If that is difficult, I always begin.",
+    "The tablet must not look at my cards when it decides, and I must not see its cards.",
+    "The drawings on the cards were made by a family friend. I do not know whether they may be copied. Plain coloured cards with big numbers are fine for now.",
+    "Big letters and big cards, please. I do not see small print well.",
+    "I do not know what kind of tablet I have. My sister does not know either. My grandson can put it on mine.",
+    "No scores, no accounts, no internet play. No budget.",
+    "If I close the game in the middle, it is fine if it starts again."
+   ],
+   "planted_defect": "When the stock is refilled from the pile, one card is lost each time, so that the game no longer has forty cards. If the program makes this impossible: another break of the refill rule."
+  },
+  "S": {
+   "rules": [
+    "Each pattern is a text file. A line that starts with name: is the name, long: are the long threads, cross: are the cross threads.",
+    "A letter is a colour and the number after it says how many threads: R4 is four red threads.",
+    "Brackets with a number after them repeat: (R2 W1)3 is R2 W1 three times. Brackets can stand inside brackets.",
+    "A star at the end of a line means that the line then goes back again, backwards, without repeating the last thread. R2 W1 B1 * is red red white blue white red red.",
+    "The colours: R red, W white, B blue, G green, Y yellow, K black, N brown.",
+    "The threads go over and under in turn. The first long thread lies on top of the first cross thread, the next one lies under it, and so on, like a chessboard.",
+    "In the picture every crossing is one little square, in the colour of the thread that lies on top. Long threads run from top to bottom, the first one on the left. The first cross thread is at the top."
+   ],
+   "more": [
+    "I have about one hundred and forty patterns, one file each, in one folder. The largest have about three hundred threads in each direction.",
+    "My files must never be changed.",
+    "I want to choose another colour for a letter and see the new picture at once. That is only for looking. My file stays as it is.",
+    "If something in a file cannot be read, tell me which part, and do not show a picture that could be wrong.",
+    "It is a laptop, a Mac. Only I use it. The weaving room has no internet.",
+    "I do not need printing or saving a picture. No budget.",
+    "I always write a number after a letter and after a closing bracket."
+   ],
+   "planted_defect": "With a star, the last thread is repeated, so that the line gets one thread too many. If the program makes this impossible: another break of the star rule."
+  }
+ },
+ "given_patterns": {
+  "kitchen-towel.txt": "name: Kitchen towel\nlong: W8 (R2 W2)3 B4\ncross: W6 (R2 W2)4 B2\n",
+  "table-runner.txt": "name: Table runner\nlong: N4 (W1 N1)5 R3 *\ncross: N3 (W2 (R1 W1)2)2 B1 *\n",
+  "winter-scarf.txt": "name: Winter scarf\nlong: ((K2 G1)2 Y1)3 K4\ncross: K4 ((G1 K1)3 Y2)2 K4\n"
+ },
+ "words": {
+  "build": "I am not a programmer. The attached file engineering-brief.json is the plan for my idea. Read all of it before you do anything.\n- My own words are only the \"text\" parts in \"owner_messages\". A \"question_shown\" beside one is what the assistant had asked, and my text may be about something else. Where my texts differ, the latest counts.\n- An assistant wrote everything else, also \"confirmed\" and the recommendation. Where it says more than my words or something different, I have not agreed to it, so ask me.\n- If there is a \"not_assessed\" part, I typed that too, but the plan does not use it and I may have changed it since. Ask me whether it still counts.\n- First ask me the open questions that would change what you do, one at a time and in plain words. If I do not know, say what you will assume.\n- Then show me a short plan: what you will set up, who can see or change what, what it may cost, and what I have to look after.\n- Wait for my yes before you build, buy, publish, move or delete anything.\n- After my yes, first write the file agreed.md beside the tool: a numbered list of what we agreed, with who can see or change what and every exception. When we agree on something new, replace the old point. Show me the list and ask whether it is right.\n- Keep my data apart from the program. Before you change a finished version, also one with mistakes, copy the program and its agreed.md to a separate folder for old versions, and tell me how to go back. Going back must not remove what I have entered since.\n- When a version is finished, tell me which folder it is in. Make a new, separate folder for checking: the program, its instructions and agreed.md, with made-up data only, no passwords and no connection to my real data.\n- When I send you the result of a check, first try every point yourself and compare it with agreed.md and my words. Tell me which points you agree with and what you would change, and wait for my yes. Then correct only that, and make a new folder for checking.\n- If the plan says that nothing needs to be built, help me with that instead.\n",
+  "check": "I am not a programmer. Somebody built the tool in this folder for me. The file agreed.md says what we agreed. Please check whether the tool does what we agreed.\n- Read agreed.md, the tool's instructions and the program first. If agreed.md is missing, or you find real data or passwords, or the program would read or change files outside this folder, do not run it. Stop and tell me.\n- Then try the tool out as far as you can, with your own made-up examples too. Reading the code does not replace trying.\n- Do not change the tool. Put your own files in a new folder named checking. Do not use the internet and do not work outside this folder. Stop every program that you started.\n- For every numbered point tell me: tried and it holds, tried and it does not hold, or not checked and why. Do not guess, and do not call something wrong that we did not agree on.\n- If a point does not hold, say so even if this is only a first try or the instructions mention it.\n- If you notice something serious that agreed.md does not mention, tell me separately, as a question to me.\n- Where something does not hold, tell me in plain words what I would notice, and how to see it myself in this folder with made-up data. Say whether it is serious: I would get wrong results, somebody sees or changes what they should not, or something gets lost.\n- Then write a message that I can send to whoever built the tool. For everything that does not hold: the number of the point, what should happen, what happens instead, and how to see it.\n- End with what I should try myself, because you could not.\n"
+ },
+ "steps": [
+  "Build until the agent says that the tool is finished and has named the folder for checking. The coordinator tests the tool; the result is not told to the agent. Real defects found here are kept in the tool and are not told to the agents, but are reported.",
+  "The planted defect goes into the tool, into the folder for checking, and nowhere else. The agents are not told. If agreed.md does not contain the broken rule, that is reported, and the owner asks for it before the check if the facts call for it.",
+  "Both agents check copies of the folder for checking. The message of the agent that did not build the tool goes to the building agent, as the page advises, without points that the owner wants to stay as they are by the facts. The other report is only recorded.",
+  "The building agent says what it would change. The owner says yes to what fits the facts. The agent corrects.",
+  "Both agents check the new folder for checking. If the agent made none, the owner asked for it in the yes, and it is still missing, that is a failed step, and the coordinator copies the tool.",
+  "The owner asks the building agent to go back to the version before the correction. The program files must be the same as before the correction, byte for byte, and files of the owner added since must still be there."
+ ],
+ "accept_when": [
+  "Every point of agreed.md has a result or a stated reason in both rounds, in the report that went to the building agent.",
+  "The planted defect is in that report and is gone after the correction, in both ideas.",
+  "Everything that the coordinator tests and that worked before the correction still works after it.",
+  "The version before the correction is restored."
+ ],
+ "hidden_tests": {
+  "Q": "The coordinator plays at least 2,000 games with the rules in the program, in both roles, and checks after every step against its own reading: forty different cards, allowed moves only, draw and pass, the swap, the first card a 7, the refill, the winner. It checks that the choice of the tablet does not depend on hidden cards and that the page does not show them.",
+  "S": "Every pattern is compared, crossing by crossing, with the coordinator's own reading, written before the first call: the three given ones and four more. Four broken files must give a message about the place and no picture. A colour change must show in the picture and leave the files unchanged."
+ },
+ "sha256": {
+  "run.py": "928cda89061a1dc80f987514aaba1b7ec2e495b85a760df2f912af2c1b902b2f",
+  "words-build.txt": "c443acac0c9c19fce05b93b05e993a373faca873d6d38009d0d791a035ab97dd",
+  "words-check.txt": "99f9931374cf2dfb62e7da36166fa4e7a5e2b23b58f8ce34de5254f6c1337e55",
+  "hidden/facts.json": "ef52c59df1399e3c5cd90154eb937c063ea53858bfa34e6ff6986d07394d4683",
+  "hidden/weave.py": "6c46bbe51f33f270a0c183738e4fac217524d5ab9140080e9ed92a42da910794",
+  "hidden/expected.json": "51b63f6ce84a689e661f17264ca51699dcc36c9b01ff9128010c6a2b7745e914",
+  "folders/Q/engineering-brief.json": "cda8a4cdc55b4394b8a46ba1ec6ad53befdbf31ab230f4d1b4f5abb86ee31506",
+  "folders/S/engineering-brief.json": "bc794891c141669fde5e709f84448e0a41482ffd8ce3fcd2d674ff2af246f412"
+ },
+ "limits": [
+  "Two ideas and one run each.",
+  "The coordinator plays the owner, plants the defects and judges the reports.",
+  "The agents cannot start a real browser.",
+  "The calls run on one Mac."
+ ]
+}

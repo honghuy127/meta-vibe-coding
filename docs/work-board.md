@@ -122,8 +122,8 @@ authorize live calls, a release, spending or access to personal data.
 | T054 | Let a coding agent build from a saved brief up to a working result | done | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json), [result](../artifacts/2026-12-23-l1-build-t054/result.json) | Passed: both tools passed the hidden tests on the first try. See [note](#t054-from-a-brief-to-a-working-result). |
 | T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | done | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | [result](../artifacts/2026-12-23-l1-build-t055/result.json). The brief shows a benefit by the frozen rule, on a small sample. See [note](#t055-does-the-brief-help). |
 | T056 | Measure whether a fresh agent finds defects in a finished tool | done | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | [result](../artifacts/2026-12-23-l2-check-t056/result.json). Passed. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
-| T057 | Give the owner the words for having a result checked | review | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | On the page. Not reviewed, and not yet given to a live agent. See [note](#t057-words-for-the-check). |
-| T058 | Test the loop on two new ideas: build, check, correct, check again, go back | ready | Claude Code; not authorized yet: at most 32 agent calls | `artifacts/` | Needs the owner's approval of the calls. See [note](#t058-the-whole-loop-on-two-new-ideas). |
+| T057 | Give the owner the words for having a result checked | review | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | Reviewed by two agents, findings fixed; the fixes are not reviewed. See [note](#t057-words-for-the-check). |
+| T058 | Test the loop on two new ideas: build, check, correct, check again, go back | active | Claude Code; at most 32 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-loop-plan-t058.json) | See [note](#t058-the-whole-loop-on-two-new-ideas). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1229,7 +1229,16 @@ The handover words now also ask the building agent to write agreed.md after the 
 second folded section, "How to have the result checked", gives the words for a second agent. They come from T056, with three changes: report what does not hold
 even in a first try, stop every program that was started, and no JSON.
 
-Checks: 208 Python and 46 page tests pass, and the section was looked at in Chrome at two widths. Nobody but the author has reviewed it.
+Two agents reviewed this on 2026-12-23, each on its own (Claude Code with claude-opus-5-6, $0.87; Codex with gpt-6.3-astra). Both found blocking gaps in the
+words, and Codex found three errors in the page that no test had caught. The stricter rating stands: not accepted as reviewed. All findings were fixed before T058:
+
+- Words: old versions and the folder for checking are separate from the owner's data; the building agent prepares the folder for checking;
+  agreed.md replaces old points and the owner confirms it; the checking agent stops at real data and reports serious problems that are not in
+  the list; the building agent tries every reported point first and waits for a yes. The page gives the owner the steps.
+- Page: a refused "No" is no longer cleared by a "No" to another question; text that could not be sent is still in its box after the
+  reload that the page asks for; unused input is listed in the order in which it was sent.
+
+Checks: 208 Python and 52 page tests pass; four of the six new page tests fail with the old page program. The fixes were not reviewed again.
 
 ### T058: The whole loop on two new ideas
 
@@ -1250,4 +1259,3 @@ findings are fixed before the loop starts: 32 calls in total.
 The conditions are those that the [plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) sets for accepting Level 2. The hidden tests, the
 owner's facts and the kind of defect to plant are frozen before the first call.
 
-Next action, for the owner to authorize: this run.
