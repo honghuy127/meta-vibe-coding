@@ -1,0 +1,3 @@
+const fs=require('fs'),vm=require('vm');const h=fs.readFileSync(process.argv[2],'utf8');const c={};vm.createContext(c);vm.runInContext(h.split('<script id="logic">')[1].split('</script>')[0],c);
+const w=(n,p,k)=>`@${n}\nD 011226\nP ${p}\nW 001,000\n`+(k?`K ${k}\n`:'');const show=(l,t)=>{const r=c.readScaleFile(t);console.log(l,'| added',r.added.map(x=>x.number+x.food).join(),'| ask',r.askFood.map(x=>x.food).join(),'| held',r.held.map(x=>x.number+' '+x.reason).join(' ; '),'| left out',r.collections)};
+show('Oats/CAFÉ/OATS',w(1,'Oats')+w(2,'CAFÉ')+w(3,'OATS'));show('HAM alone',w(1,'HAM'));show('HAM + Graham',w(1,'HAM')+w(2,'RICE','Tom Graham'));show('same number twice',w(1,'RICE')+w(1,'RICE'));show('number shared with a collection',w(1,'RICE')+w(1,'RICE','Tom Example'));

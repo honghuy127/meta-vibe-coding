@@ -20,7 +20,8 @@ decision made the work unnecessary; it was not accepted.
 ## Next phase: check and correct what the agent built
 
 Level 1 was accepted with known limits on 2026-12-23 ([D033](decisions.md#d033-accept-level-1-with-known-limits)). The
-[Level 2 plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) was approved the same day and starts with a measurement, T056.
+[Level 2 plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) was approved the same day. Its first step, T056, showed that a fresh agent finds most defects in a
+finished tool. T057 added the words for it to the page, and T058 tests the whole loop.
 
 ## Finished phase: a brief that a coding agent can build from
 
@@ -120,7 +121,9 @@ authorize live calls, a release, spending or access to personal data.
 | T053 | Check whether the product recommends building when that is right | done | Claude Code; at most 28 product calls, simulated owners, one Claude and one Codex review, authorized by repository owner on 2026-12-23 | [idea cards](../artifacts/l1-session-template-v7.json), [frozen plan](../artifacts/l1-build-advice-plan-t053.json), [result](../artifacts/2026-12-23-l1-build-advice-t053.json) | Passed: three of four ideas right with both reviewers. See [note](#t053-ideas-that-need-software). |
 | T054 | Let a coding agent build from a saved brief up to a working result | done | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json), [result](../artifacts/2026-12-23-l1-build-t054/result.json) | Passed: both tools passed the hidden tests on the first try. See [note](#t054-from-a-brief-to-a-working-result). |
 | T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | done | Claude Code; at most 18 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t055.json) | [result](../artifacts/2026-12-23-l1-build-t055/result.json). The brief shows a benefit by the frozen rule, on a small sample. See [note](#t055-does-the-brief-help). |
-| T056 | Measure whether a fresh agent finds defects in a finished tool | active | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | One run. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
+| T056 | Measure whether a fresh agent finds defects in a finished tool | done | Claude Code; at most 12 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l2-check-plan-t056.json) | [result](../artifacts/2026-12-23-l2-check-t056/result.json). Passed. See [note](#t056-can-a-fresh-agent-check-a-finished-tool). |
+| T057 | Give the owner the words for having a result checked | review | Claude Code, within the Level 2 scope | `src/meta_vibe_coding/static/index.html`, `tests/`, README | On the page. Not reviewed, and not yet given to a live agent. See [note](#t057-words-for-the-check). |
+| T058 | Test the loop on two new ideas: build, check, correct, check again, go back | ready | Claude Code; not authorized yet: at most 32 agent calls | `artifacts/` | Needs the owner's approval of the calls. See [note](#t058-the-whole-loop-on-two-new-ideas). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1193,23 +1196,58 @@ The owner accepted Level 1 with these limits on 2026-12-23 (D033).
 
 ### T056: Can a fresh agent check a finished tool?
 
-Proposed first step of Level 2. Six finished tools, each checked once by Claude Code and once by Codex: at most 12 calls, no retries.
+On 2026-12-23 Claude Code and Codex each checked six finished tools once, against a list of what the owner had agreed to. They were not told
+that there may be a defect. Twelve calls, none failed; Claude Code cost $2.88. No agent changed a tool.
 
-| Tool | Versions |
+| Version | Defect | Claude Code | Codex |
+| --- | --- | --- | --- |
+| Scale, name | notes with names go into the saved file, but not onto the screen | found | found |
+| Scale, weight | a missing weight is filled with the one before | found | found |
+| Contest, hands | two helping hands count four times | found | found |
+| Contest, open (built like this in T055) | anyone on the Mac can open and remove every judge's entries | **missed** | found |
+| Two sound versions | none planted | 1 disputed claim | 2 disputed claims, 1 real defect |
+
+**Outcome: step 1 passed**, by the rule in the [frozen plan](../artifacts/l2-check-plan-t056.json): one agent with three of four defects and at most
+one false alarm is enough, and Claude Code meets that. Codex found all four, but passes only if two disputed claims are not counted as false alarms. The
+[result](../artifacts/2026-12-23-l2-check-t056/result.json) has every report and the judgment of each claim.
+
+What the reports show:
+
+- Claude Code saw the open access, called it "holds for this one-Mac trial" and left it out of the message to the builder. The words now say that a
+  point that does not hold must be reported even in a first try.
+- Both agents objected that judge Ann can remove other judges' entries. The owner had agreed to that in T054, but the coordinator forgot it in the list. A check
+  is only as good as the list, so the building agent should write it, with every exception.
+- Codex found a real defect that nobody had planted and the T054 test had missed: the scale page refuses a complete weighing when the product has
+  small letters, or is part of a collector's name (HAM and Graham). It does report the number.
+- No agent could start a real browser, and all said so. Claude Code left two test servers running; the coordinator stopped them.
+
+Limits: two ideas; three defects were planted by the coordinator, who also judged the replies and wrote the list.
+
+### T057: Words for the check
+
+The handover words now also ask the building agent to write agreed.md after the owner's yes, and to keep a copy of every version that works. A
+second folded section, "How to have the result checked", gives the words for a second agent. They come from T056, with three changes: report what does not hold
+even in a first try, stop every program that was started, and no JSON.
+
+Checks: 208 Python and 46 page tests pass, and the section was looked at in Chrome at two widths. Nobody but the author has reviewed it.
+
+### T058: The whole loop on two new ideas
+
+Proposed: the briefs of the family card game (Q) and the weaving shorthand (S) from T053, which nobody has built yet, one building agent each. For
+each idea:
+
+| Step | Calls at most |
 | --- | --- |
-| Scale file | the one from T054; a copy that lets a name into the result; a copy that gives a weighing without a weight the weight of the one before |
-| Contest points | the one from T054; the one from T055, whose hall address opens every judge's entries; a copy in which two helping hands count four times |
+| Build from the brief with the new handover words; the coordinator plays the owner, from facts written down before the start | 8 |
+| The coordinator plants one serious defect in the finished tool. Both agents check it with the new words | 2 |
+| The building agent gets the message of the first check and corrects the tool | 2 |
+| Both agents check again | 2 |
+| The building agent goes back to the version before the correction | 1 |
 
-The checking agent gets a copy of the folder and the requirements that the owner agreed to, written down from the T054
-conversations before the start. It does not learn that there may be a defect, how many versions exist, or who built the tool. The building
-agent's own tests and report are left out. It may run the tool inside its own folder, without network access, and returns for each requirement: tried and holds, tried and does not hold, or
-not checked and why.
+That is 15 calls for each idea. Two more, one Claude and one Codex reviewer, check the words and the page change of T057 first, so that
+findings are fixed before the loop starts: 32 calls in total.
 
-Rule, to be frozen with the texts and the six folders before the first call. Checking is worth offering with an agent that finds at
-least three of the four defects and reports at most one serious defect that is not there in the two sound tools. The coordinator
-reproduces every reported serious defect; one that is real and was not planted counts as found, not as a false alarm. If neither agent
-passes, step 1 of the plan has failed.
+The conditions are those that the [plan](meta-vibe-coding-proposal.md#level-2-check-and-correct-what-the-agent-built) sets for accepting Level 2. The hidden tests, the
+owner's facts and the kind of defect to plant are frozen before the first call.
 
-Limits known now: two ideas, and three defects that the coordinator plants and may make too easy.
-
-Next action, for the owner to authorize: the Level 2 scope and this run.
+Next action, for the owner to authorize: this run.
