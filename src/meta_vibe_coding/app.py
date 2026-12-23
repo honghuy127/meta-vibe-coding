@@ -95,7 +95,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     @app.post("/api/chat")
     async def chat(body: ChatRequest):
         session = body.session.model_copy(update={"result": None})
-        added = [ChatTurn(role="owner", text=item.text, asked=item.question) for item in body.answers]
+        added = [ChatTurn(role="owner", text=item.text, asked=item.asked) for item in body.answers]
         if body.answer is not None:
             added.append(ChatTurn(role="owner", text=body.answer))
         if added:

@@ -8,7 +8,8 @@ notes (the page hidden), then with the final page. Everything is labelled simula
 supplies no human participant, consent or comprehension evidence.
 
 With --settle, the participant instead answers the open decisions of the final result once, and the
-record keeps the brief from before and after that step (T050).
+record keeps the brief from before and after that step (T050). Before it, and without --settle, the
+participant sees the open decisions as a plain list, because no action exists for their text boxes.
 
     simulate_sessions.py run --output FILE [--participants 1,2,3,4] [--card M] [--settle]
 """
@@ -179,12 +180,20 @@ def product_call(path: str, status: int, body, server_log: list[str]) -> dict:
     return entry
 
 
+def owner_input(request: dict) -> list[dict]:
+    """Every owner message of one request, with the open decision it answers, if any."""
+    turns = [*(t for t in request['session']['conversation'] if t['role'] == 'owner'), *request['answers'],
+             *([{'text': request['answer']}] if request['answer'] is not None else [])]
+    return [{**({'asked': t['asked']} if t.get('asked') else {}), 'text': t['text']} for t in turns]
+
+
 class PageDriver:
     """The real page controller in Node; its HTTP requests are answered by the in-process app."""
 
     def __init__(self, app):
         self.client = TestClient(app)
         self.calls = []
+        self.assessed = []  # The owner's messages in the last request that got a result, as the page sent them.
         self.process = subprocess.Popen(['node', str(REPO / 'scripts/page_driver.cjs')], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True, bufsize=1)
 
@@ -210,6 +219,8 @@ class PageDriver:
                     logging.getLogger('meta_vibe_coding').removeHandler(collect)
                 if request['path'] in AGENT_PATHS:
                     self.calls.append(product_call(request['path'], response.status_code, response.json(), collect.lines))
+                    if response.status_code == 200 and not response.json()['error']:
+                        self.assessed = owner_input(json.loads(request['body']))
                 self.process.stdin.write(json.dumps({'fetch_reply': request['id'], 'status': response.status_code,
                                                      'body': response.json()}) + '\n')
                 self.process.stdin.flush()
@@ -292,25 +303,45 @@ def recall(participant, payload: dict) -> list[str | None]:
 
 
 def settle_open(participant, card: dict, driver: PageDriver, record: dict) -> None:
-    """One pass over the open decisions, with one Retry, between two copies of the brief."""
-    def current() -> str | None:
-        shown = driver.send({'cmd': 'brief'})
-        return shown['brief'] if shown['can_save'] else None
-    settled = record['settle'] = {'brief_before': current(), 'answers': [], 'brief_after': None}
-    state = driver.send({'cmd': 'view'})
-    if 'settle' not in state['actions']:
+    """One pass over the open decisions between two copies of the brief. `outcome` says how it ended:
+
+    not offered: the page had no boxes, or no brief before the step; nothing answered: the participant left all empty;
+    assessed: a new brief that covers the answers; no brief: a new result that cannot be saved;
+    unusable reply: twice no valid answer from the simulated participant; failed: no result, also after one Retry.
+    """
+    before = driver.send({'cmd': 'show_boxes'}) and driver.send({'cmd': 'brief'})
+    step = record['settle'] = {'brief_before': before['brief'] if before['can_save'] else None, 'said_before': driver.assessed,
+                               'answers': [], 'brief_after': None, 'outcome': 'not offered'}
+    if not before['can_save'] or 'settle' not in before['actions']:
         return
-    settled['page_seen'] = state['page']
-    try:
-        settled['answers'] = [a.model_dump() for a in participant.settle({'idea_card': card, 'task': SETTLE_TASK, 'page': state['page']}).answers]
-    except (ValidationError, ValueError) as exc:
-        settled['participant_format_error'] = type(exc).__name__
-    if not settled['answers']:
+    step['page_seen'], questions = before['page'], before['open_decisions']
+    step['outcome'] = 'unusable reply'
+    for _ in range(2):
+        try:
+            answers = participant.settle({'idea_card': card, 'task': SETTLE_TASK, 'page': before['page']}).answers
+        except Exception as exc:  # Also a failed process: the finished session must stay usable.
+            step.setdefault('participant_errors', []).append(type(exc).__name__)
+            continue
+        answers = [a for a in answers if a.text.strip()]
+        numbers = [a.number for a in answers]
+        if len(set(numbers)) == len(numbers) and all(1 <= n <= len(questions) for n in numbers):
+            step['outcome'] = 'nothing answered'
+            break
+        step.setdefault('participant_errors', []).append('numbers that are not on the page or repeated')
+    if step['outcome'] == 'unusable reply' or not answers:
         return
-    state = driver.send({'cmd': 'act', 'action': 'settle', 'text': '', 'answers': settled['answers']})
-    if 'retry' in state['actions']:
+    answers.sort(key=lambda a: a.number)  # The page sends them in the order of its boxes.
+    step['answers'] = [{'asked': questions[a.number - 1], 'text': a.text.strip()} for a in answers]
+    state = driver.send({'cmd': 'act', 'action': 'settle', 'text': '', 'answers': [a.model_dump() for a in answers]})
+    if status_after(state['page']) != 'finished' and 'retry' in state['actions']:
+        step['retried'] = True
         state = driver.send({'cmd': 'act', 'action': 'retry', 'text': ''})
-    settled.update(final_page=state['page'], brief_after=current())
+    after = driver.send({'cmd': 'brief'})
+    step.update(final_page=state['page'], said_after=driver.assessed)
+    if status_after(state['page']) != 'finished' or driver.assessed != step['said_before'] + step['answers']:
+        step['outcome'] = 'failed'
+    else:
+        step.update(outcome='assessed' if after['can_save'] else 'no brief', brief_after=after['brief'] if after['can_save'] else None)
 
 
 def run_condition(participant, card: dict, app, record: dict | None = None, settle: bool = False) -> dict:

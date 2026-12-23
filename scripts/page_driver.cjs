@@ -79,6 +79,16 @@ vm.runInNewContext(script, context, {filename: 'app.js'});
 const el = (id) => elements.get(id);
 const visible = (id) => el(id) && !el(id).hidden;
 const settleList = () => el('settle-list').children;
+// Until a caller asks for the boxes, open decisions are a plain list, as on the page before T049: a participant
+// without an action for the boxes must not be invited to use them.
+let boxesShown = false;
+function ownerPart() {
+  const text = serialize(el('owner'));
+  if (boxesShown || !visible('settle-form')) return text;
+  const list = `\n### Open decisions\n${settleList().map((label) => `- ${label.text}`).join('\n')}`;
+  const next = '\n### What a solution should satisfy';
+  return text.includes(next) ? text.replace(next, () => `${list}\n${next}`) : `${text}\n${list}`;
+}
 function serialize(node) {
   if (node.hidden) return '';
   if (node.tag === 'h3') return `\n### ${node.textContent}`;
@@ -101,8 +111,8 @@ function view() {
     if (visible('provisional')) out.push('[Button: Show a provisional result]');
     if (visible('result')) {
       out.push(`\n## What this means for you   [${el('disposition').textContent}]`);
-      out.push(serialize(el('owner')));
-      if (visible('settle-form')) out.push(`\n### Open decisions\n${settleHint}\n${settleList().map((label, index) => `${index + 1}. ${label.text} [Text box]`).join('\n')}\n[Button: Update the plan with these answers]`);
+      out.push(ownerPart());
+      if (boxesShown && visible('settle-form')) out.push(`\n### Open decisions\n${settleHint}\n${settleList().map((label, index) => `${index + 1}. ${label.text} [Text box]`).join('\n')}\n[Button: Update the plan with these answers]`);
       add('', 'settle-draft');
       out.push(developerViewOpen.value ? `\nDeveloper View · JSON brief (opened):\n${briefCaution}\n${el('brief').textContent}` : '\n[Folded section: Developer View · JSON brief]');
       out.push(briefPurpose);
@@ -126,7 +136,7 @@ function actions() {
     if (visible('provisional') && !el('provisional').disabled) list.push('provisional');
     list.push('correct');
     if (visible('retry')) list.push('retry');
-    if (visible('result') && visible('settle-form') && !el('settle').disabled) list.push('settle');
+    if (visible('result') && visible('settle-form') && boxesShown && !el('settle').disabled) list.push('settle');
     if (visible('result')) { list.push('open_developer_view'); if (!el('download').disabled) list.push('download'); }
   }
   return list;
@@ -146,7 +156,11 @@ async function act(command) {
   if (action === 'provisional') await el('provisional').fire('click');
   if (action === 'correct') { el('correction').value = text; await el('correction-form').fire('submit'); }
   if (action === 'settle') {
-    for (const {number, text: typed} of command.answers) if (settleList()[number - 1]) settleList()[number - 1].children[0].value = typed;
+    for (const {number, text: typed} of command.answers) {
+      const box = settleList()[number - 1].children[0];
+      box.value = typed;
+      await box.fire('input');
+    }
     await el('settle-form').fire('submit');
   }
   if (action === 'retry') await el('retry').fire('click');
@@ -168,8 +182,10 @@ async function act(command) {
     const command = commands.shift();
     if (command.cmd === 'quit') break;
     await quiesce();  // The config request, answered once Python reads its first line, settles first.
+    if (command.cmd === 'show_boxes') boxesShown = true;
     const extra = command.cmd === 'act' ? await act(command)
-      : command.cmd === 'brief' ? {brief: el('brief').textContent, can_save: !el('download').disabled} : {};
+      : command.cmd === 'brief' ? {brief: el('brief').textContent, can_save: !el('download').disabled,
+        open_decisions: visible('settle-form') ? settleList().map((label) => label.text) : []} : {};
     await quiesce();
     emit({result: {...extra, page: view(), actions: actions()}});
   }

@@ -9,8 +9,8 @@ Text = Annotated[str, Field(min_length=1, max_length=8000)]
 # Agent requests, questions and messages one idea may use. The server keeps its own call allowance.
 IDEA_ASSESSMENTS = 7
 IDEA_QUESTIONS = 5
-OPEN_ANSWERS = 20
-CHAT_TURNS = 160
+OPEN_ANSWERS = 100
+CHAT_TURNS = 800
 
 
 class Model(BaseModel):
@@ -43,7 +43,7 @@ class ChatSession(Model):
 
 
 class OpenAnswer(Model):
-    question: Text
+    asked: Text
     text: Text
 
 

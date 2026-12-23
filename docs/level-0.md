@@ -75,7 +75,10 @@ The app enforces these rules on every reply:
 - After a provisional request, the fifth question or on the last available call, no further
   question is shown.
 - An answer to an open decision is one owner message, sent with the decision's text beside it. That text is
-  not the owner's words and confirms nothing.
+  not the owner's words and confirms nothing. The answer settles only the decision it was given for, so
+  the latest question stays listed if a reworded copy of it was answered instead.
+- When the owner answers some open decisions, the agent is told which ones were left empty or unknown.
+  Whether the other answers settle them is left to the agent.
 
 The rest is instruction to the agent and needs review: that a quote supports its statement, that a
 correction replaced the old statement, that proposals are labelled, and that both views agree.

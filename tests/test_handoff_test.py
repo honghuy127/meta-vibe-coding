@@ -39,16 +39,16 @@ def plan(tmp_path):
 
 @pytest.fixture
 def files(tmp_path):
-    def write(silent='', **change):
+    def write(outcomes=(), sent='Members only.', **change):
         paths = []
         for card in handoff.sim.CARDS:
             idea = {'question_shown': None, 'text': f'Idea {card}'}
             answer = {'question_shown': {'text': 'Who sees it?'}, 'text': 'Members only.'}
-            step = {'brief_before': json.dumps({'owner_messages': [idea]}), 'answers': [], 'brief_after': None}
-            if card not in silent:
-                step.update(answers=[{'number': 1, 'text': 'Members only.'}], brief_after=json.dumps({'owner_messages': [idea, answer]}))
+            said = [{'text': f'Idea {card}'}, {'asked': 'Who sees it?', 'text': sent}]
+            step = {'outcome': dict(outcomes).get(card, 'assessed'), 'brief_before': json.dumps({'owner_messages': [idea]}), 'said_before': said[:1],
+                    'brief_after': json.dumps({'owner_messages': [idea, answer]}), 'said_after': said}
             paths.append(tmp_path / f'{card}.json')
-            paths[-1].write_text(json.dumps({'settle': True, 'input_hashes': handoff.sim.input_hashes(), 'finished_at_utc': 'now',
+            paths[-1].write_text(json.dumps({'settle': True, 'git_dirty': False, 'input_hashes': handoff.sim.input_hashes(), 'finished_at_utc': 'now',
                                              'participants': [{'conditions': [{'card': card, 'settle': step}]}], **change}))
         return paths
     return write
@@ -60,7 +60,7 @@ def test_both_briefs_of_every_idea_are_planned_and_reviewed_blind(plan, files, t
     assert record['calls'] == len(caller.seen) == 24
     for role, payload in caller.seen:
         assert set(payload) == ({'brief'} if role == 'planner' else {'owner_said', 'owner_also_knows', 'plan'})
-    assert record['rows'][0]['after']['owner_said'][1] == {'question_on_page': 'Who sees it?', 'owner': 'Members only.'}
+    assert record['rows'][0]['after']['owner_said'][1] == {'answers_question': 'Who sees it?', 'owner': 'Members only.'}
     with pytest.raises(FileExistsError):
         handoff.run(plan, files(), tmp_path / 'out.json', caller)
     assert len(caller.seen) == 24
@@ -70,16 +70,47 @@ def asks(role, card, later):
     return 'must ask first' if role == 'codex' and card in 'MN' and not later else 'can start'
 
 
-@pytest.mark.parametrize('caller, silent, conclusion', [
-    (agent(asks), '', 'keep the step'),
-    (agent(asks), 'M', 'take the step out'),
-    (agent(), '', 'take the step out'),
-    (agent(asks, lambda role, card, later: [error()] if role == 'claude' and card == 'P' and later else []), '', 'take the step out'),
-    (agent(asks, lambda role, card, later: [error('unsupported claim'), error(consequential=False)] if later else []), '', 'keep the step'),
-    (agent(asks, fail=lambda role, card, later: role == 'claude' and card == 'P'), '', 'none: a brief, plan or review is missing'),
-    (agent(asks), 'MNOP', 'none: a brief, plan or review is missing')])
-def test_the_rule_decides(plan, files, tmp_path, caller, silent, conclusion):
-    assert handoff.run(plan, files(silent), tmp_path / 'out.json', caller)['summary']['conclusion'] == conclusion
+MISSING = 'none: a step, plan or review is missing'
+
+
+@pytest.mark.parametrize('caller, outcomes, conclusion, calls', [
+    (agent(asks), {}, 'keep the step', 24),
+    (agent(asks), {'M': 'nothing answered'}, 'take the step out', 18),
+    (agent(), {}, 'take the step out', 24),
+    (agent(asks, lambda role, card, later: [error()] if role == 'claude' and card == 'P' and later else []), {}, 'take the step out', 24),
+    (agent(asks, lambda role, card, later: [error('unsupported claim'), error(consequential=False)] if later else []), {}, 'keep the step', 24),
+    (agent(asks, fail=lambda role, card, later: role == 'claude' and card == 'P'), {}, MISSING, 24),
+    (agent(asks), dict.fromkeys('MNOP', 'not offered'), 'take the step out', 0),
+    (agent(asks), {'P': 'no brief'}, 'take the step out', 18),
+    (agent(asks), {'P': 'failed'}, MISSING, 0),
+    (agent(asks), {'P': 'unusable reply'}, MISSING, 0)])
+def test_the_rule_decides_and_no_call_is_made_that_cannot_change_it(plan, files, tmp_path, caller, outcomes, conclusion, calls):
+    record = handoff.run(plan, files(outcomes), tmp_path / 'out.json', caller)
+    assert (record['summary']['conclusion'], record['calls'], len(caller.seen)) == (conclusion, calls, calls)
+    caller.seen.clear()
+
+
+def test_a_missing_plan_ends_the_run_before_any_review(plan, files, tmp_path):
+    seen = []
+
+    def caller(role, *_):
+        seen.append(role)
+        return {'role': role, 'failure': 'Scripted.'}
+    assert handoff.run(plan, files(), tmp_path / 'out.json', caller)['summary']['conclusion'] == MISSING
+    assert seen == ['planner'] * 8
+
+
+@pytest.mark.parametrize('events, usable', [
+    ([], True), ([{'type': 'item.completed', 'item': {'type': 'command_execution'}}], False), ([{'type': 'turn.failed'}], False)])
+def test_a_codex_review_counts_only_from_a_completed_turn_without_tools(monkeypatch, events, usable):
+    text = json.dumps({'errors': [], 'readiness': 'can start', 'reason': 'Scripted.'})
+    lines = [{'type': 'item.completed', 'item': {'type': 'agent_message', 'text': text}}, {'type': 'turn.completed', 'usage': {}}]
+    lines = [*lines, *events] if events and events[0]['type'] == 'turn.failed' else [*events, *lines]
+
+    async def run_cli(*_, **__):
+        return '\n'.join(map(json.dumps, lines))
+    monkeypatch.setattr(handoff.agents, 'run_cli', run_cli)
+    assert ('result' in handoff.call('codex', 'P', handoff.Review, {})) is usable
 
 
 def test_only_errors_with_a_real_quote_count():
@@ -90,7 +121,7 @@ def test_only_errors_with_a_real_quote_count():
     assert not handoff.checked(error('lost requirement', 'Publish the list', ''), PLAN, said)
 
 
-@pytest.mark.parametrize('change', [{'input_hashes': {}}, {'settle': False}, 'plan', 'missing card'])
+@pytest.mark.parametrize('change', [{'input_hashes': {}}, {'settle': False}, {'git_dirty': True}, {'sent': 'Anyone.'}, 'plan', 'missing card'])
 def test_other_inputs_than_the_frozen_ones_are_refused_before_any_call(plan, files, tmp_path, change):
     paths = files(**(change if isinstance(change, dict) else {}))
     if change == 'plan':

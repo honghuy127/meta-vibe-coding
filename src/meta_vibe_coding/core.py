@@ -74,9 +74,11 @@ def chat_input(session: ChatSession, provisional: bool, server_calls_left: int |
     calls_left = IDEA_ASSESSMENTS - session.calls_used
     if server_calls_left is not None:
         calls_left = min(calls_left, server_calls_left)
+    left_empty = still_open(session)
     return json.dumps({"conversation": [turn.model_dump(exclude_none=True) for turn in session.conversation],
         "request_provisional": provisional, "remaining_questions": IDEA_QUESTIONS - session.questions_used,
-        "remaining_calls_including_this_one": calls_left}, ensure_ascii=False)
+        "remaining_calls_including_this_one": calls_left,
+        **({"still_open_unless_these_answers_settle_them": left_empty} if left_empty else {})}, ensure_ascii=False)
 
 
 # English only, as the button sends it; the same words in another language are left to the agent.
@@ -92,6 +94,20 @@ def _plain(text: str) -> str:
 
 def only_unknown(text: str) -> bool:
     return bool(ONLY_UNKNOWN.fullmatch(_plain(text)))
+
+
+def still_open(session: ChatSession) -> list[str]:
+    """Decisions the owner was shown but left empty or did not know, while answering others."""
+    last = max((i for i, turn in enumerate(session.conversation) if turn.role == "assistant"), default=None)
+    answered = [turn for turn in session.conversation[last + 1:] if turn.asked] if last is not None else []
+    if not answered:
+        return []
+    try:
+        listed = ChatReply.model_validate_json(session.conversation[last].text).developer_view.open_questions
+    except ValidationError:
+        return []
+    settled = {_plain(turn.asked) for turn in answered if not only_unknown(turn.text)}
+    return [text for text in dict.fromkeys(listed) if _plain(text) not in settled]
 
 
 def said_by_owner(quote: str, owner_messages: list[str]) -> bool:

@@ -12,7 +12,7 @@ from meta_vibe_coding import agents as module
 from meta_vibe_coding.app import create_app
 from meta_vibe_coding.contracts import ChatReply, native_schema
 from meta_vibe_coding.core import FlowError, check_reply, failure_detail, said_by_owner
-from meta_vibe_coding.models import ChatSession, ChatTurn, Model, Usage
+from meta_vibe_coding.models import CHAT_TURNS, ChatSession, ChatTurn, Model, Usage
 
 
 def reply(question=True, disposition="needs_answer", confirmed=()):
@@ -169,7 +169,7 @@ def test_a_reply_too_long_to_keep_is_a_charged_failure_with_the_answer_kept():
 def test_a_full_conversation_is_a_limit_not_a_validation_error():
     with TestClient(create_app(ChatDouble())) as client:
         session = start(client)
-        session["conversation"] += [{"role": "owner", "text": "More."}] * 158
+        session["conversation"] += [{"role": "owner", "text": "More."}] * (CHAT_TURNS - 2)
         response = client.post("/api/chat", json={"session": session, "request_id": "r1", "answer": "One more."})
     assert response.status_code == 422 and response.json()["failure"]["code"] == "limit"
 
@@ -372,15 +372,28 @@ def test_answers_to_open_decisions_are_the_owners_words_and_their_questions_are_
     after = reply(question=False, disposition="ready", confirmed=[("Helpers take orders.", "Yes, on Mondays"),
                                                                  ("Helpers use the computer.", "helpers use the computer")])
     double = ChatDouble(reply(question=False, disposition="provisional"), after)
-    answers = [{"question": "Do helpers take orders?", "text": "Yes, on Mondays."}, {"question": "Do helpers use the computer?", "text": "I do not know."}]
+    answers = [{"asked": "Do helpers take orders?", "text": "Yes, on Mondays."}, {"asked": "Do helpers use the computer?", "text": "I do not know."}]
     with TestClient(create_app(double)) as client:
         session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
         body = client.post("/api/chat", json={"session": session, "request_id": "r2", "answers": answers, "provisional": True}).json()
-    assert double.inputs[1]["conversation"][-2:] == [{"role": "owner", "text": a["text"], "asked": a["question"]} for a in answers]
+    assert double.inputs[1]["conversation"][-2:] == [{"role": "owner", "text": a["text"], "asked": a["asked"]} for a in answers]
     view = body["session"]["result"]["developer_view"]
     assert [item["statement"] for item in view["confirmed"]] == ["Helpers take orders."]
     assert any(text.startswith("Helpers use the computer.") for text in view["assumptions"])
     assert body["session"]["calls_used"] == 2
+
+
+def test_the_agent_is_told_which_open_decisions_were_left_empty():
+    listed = reply(question=False, disposition="provisional")
+    listed.developer_view.open_questions[:] = ["Who edits?", "Who pays?", "Allow exports?"]
+    double = ChatDouble(listed, FlowError("timeout", "Scripted timeout."), reply(question=False), reply(question=False))
+    key = "still_open_unless_these_answers_settle_them"
+    with TestClient(create_app(double)) as client:
+        session = client.post("/api/chat", json={"session": start(client), "request_id": "r"}).json()["session"]
+        answers = [{"asked": "Who edits?", "text": "Me."}, {"asked": "Allow exports?", "text": "I don't know."}]
+        for step in ({"answers": answers}, {}, {"answer": "Members only."}):
+            session = client.post("/api/chat", json={"session": session, "request_id": "r", **step}).json()["session"]
+    assert [sent.get(key) for sent in double.inputs] == [None, ["Who pays?", "Allow exports?"], ["Who pays?", "Allow exports?"], None]
 
 
 def test_an_answer_to_another_open_decision_does_not_settle_the_page_question():
@@ -391,9 +404,9 @@ def test_an_answer_to_another_open_decision_does_not_settle_the_page_question():
     with TestClient(create_app(ChatDouble(reply(), quiet(), quiet(), quiet(), quiet()))) as client:
         session = start(client)
         for step, still_open in (({}, True), ({"answer": "I do not know."}, True),
-                                 ({"answers": [{"question": "Who uses it?", "text": "Only me."}]}, True),
-                                 ({"answers": [{"question": "Where will you use it?", "text": "I don't know."}]}, True),
-                                 ({"answers": [{"question": "Where will you use it?", "text": "At my desk."}]}, False)):
+                                 ({"answers": [{"asked": "Who uses it?", "text": "Only me."}]}, True),
+                                 ({"answers": [{"asked": "Where will you use it?", "text": "I don't know."}]}, True),
+                                 ({"answers": [{"asked": "Where will you use it?", "text": "At my desk."}]}, False)):
             session = client.post("/api/chat", json={"session": session, "request_id": "r", **step}).json()["session"]
             assert ("Where will you use it?" in session["result"]["developer_view"]["open_questions"]) is still_open
 
@@ -402,9 +415,9 @@ def test_a_failure_keeps_answers_to_open_decisions_and_blank_ones_are_refused():
     double = ChatDouble(reply(question=False, disposition="provisional"), FlowError("timeout", "Scripted timeout."), reply(question=False))
     with TestClient(create_app(double)) as client:
         session = client.post("/api/chat", json={"session": start(client), "request_id": "r1"}).json()["session"]
-        blank = client.post("/api/chat", json={"session": session, "request_id": "r", "answers": [{"question": "Who?", "text": " "}]})
+        blank = client.post("/api/chat", json={"session": session, "request_id": "r", "answers": [{"asked": "Who?", "text": " "}]})
         assert blank.status_code == 422 and len(double.inputs) == 1
-        kept = client.post("/api/chat", json={"session": session, "request_id": "r2", "answers": [{"question": "Who?", "text": "Me."}]}).json()["session"]
+        kept = client.post("/api/chat", json={"session": session, "request_id": "r2", "answers": [{"asked": "Who?", "text": "Me."}]}).json()["session"]
         assert kept["result"] is None and kept["conversation"][-1] == {"role": "owner", "text": "Me.", "asked": "Who?"}
         assert client.post("/api/chat", json={"session": kept, "request_id": "r3"}).json()["error"] is None
     assert double.inputs[2]["conversation"] == double.inputs[1]["conversation"]
