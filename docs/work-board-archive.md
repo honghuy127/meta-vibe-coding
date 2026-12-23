@@ -82,6 +82,7 @@ Texts were moved here as they were written; only links changed. They describe th
 | T069 | Give the owner the words for handing over a task that comes back | done | Claude Code, within the Level 5 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | See the [note](#t069-words-for-handing-over-a-task). 208 Python and 55 page tests pass. Self-review only; T070 is to try the words. |
 | T070 | Rehearse handing over a task with the new words, several runs in a row and the end | done | Claude Code; 15 of 16 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t070/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t070-rehearse-handing-over-a-task). The words were changed twice. 208 Python and 55 page tests pass. |
 | T071 | Rehearse the changed words for handing over a task a second time | done | Claude Code; 14 of 14 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-rehearsal-t071/`, `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README, proposal | Step 3 of Level 5 is not fulfilled. See the [note](#t071-rehearse-handing-over-a-task-again). The words were changed again; the check of this change is not finished. 208 Python and 55 page tests pass. |
+| T072 | Finish the check of the words for handing over a task | done | Claude Code; 3 of 3 agent calls, authorized by repository owner on 2026-12-23 | `artifacts/l5-check-t072/`, README, proposal | The four conditions of the frozen plan are met by one agent. The record is true except for one number. Self-review. See the [note](#t072-finish-the-check-of-the-words). |
 
 ## Task notes
 
@@ -2653,6 +2654,26 @@ its buttons. On its unfinished program both points worked when the coordinator t
 
 **Limits.** One Mac, one conversation for each case, a simulated owner. No real timetable, USB stick, second computer, sleep or Numbers. The set-up refused one agent the trial of its buttons;
 it said openly that its program is not ready. Claude's part cost 2.77 USD; Codex does not report its cost.
+
+### T072: Finish the check of the words
+
+One fresh Claude agent got the words as they are on the page and the greenhouse task of T071: every morning, add new readings to a table in which the owner writes. In T071 the off button of
+this task had failed while the program was busy. The coordinator then pressed the buttons on copies, with a stand-in for the timetable and a clock that can be set.
+[Result](../artifacts/l5-check-t072/result.json), [frozen plan](../artifacts/l5-check-t072/plan.json).
+
+| Condition | Result |
+| --- | --- |
+| A. Agreed before anything is changed | Met. Eight questions, then one plan, then it waited |
+| B. The off button ends it | Met in twelve cases, among them: while a run reads or writes, after the owner edited the record, after a failed run, after a file was moved |
+| C. Taking back a run | Met. Lines with a remark and lines of the owner stay; after a run with nothing to do nothing changes |
+| D. Nothing that was entered is lost | Met |
+| E. A true line for every run | Partly met. When the table cannot be read, the line says that 9 readings wait, although eight are in the table and one was not measured |
+
+**By the frozen plan the change of the words counts as tried by one agent.** The other faults that T071 found in this task did not come back: 850 degrees is left out and named, the readings of
+31 December are added in January, and a line without a temperature stops nothing.
+
+**Limits.** One agent, one task, made-up data, one Mac. Only the coordinator, who also wrote the words, judged it: a self-review. T071 gave this task to Codex and T072 to Claude, so the
+difference does not prove that the words are the reason. No real timetable, sleep, second computer or Numbers. The words on the page were not changed. Cost: 1.16 USD.
 
 ## Finished phases
 
