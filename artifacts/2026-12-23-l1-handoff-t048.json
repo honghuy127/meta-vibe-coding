@@ -1,0 +1,766 @@
+{
+ "kind": "handoff-test",
+ "task": "T048",
+ "plan": "l1-handoff-plan-t048.json",
+ "plan_sha256": "7723184245e39e1099d5fd50dd60e872ff9de81989b9e84ab7f0bbec37b7e337",
+ "git_head": "833a702481be5869fc33501f1c99fca6c6c783b5",
+ "started_at_utc": "2026-12-22T23:59:24.592956+00:00",
+ "rows": [
+  {
+   "participant": 1,
+   "card": "I",
+   "brief": "{\n  \"schema\": \"chat-brief-2\",\n  \"raw_intent\": \"Our amateur choir keeps singing from different versions of the same sheet music. I want everyone to have the right version for each concert. We have about thirty singers and four concerts a year, with around ten pieces for each concert. At the moment I email the files, and people print old copies. Six of our singers do not use email, so I give them paper copies myself.\",\n  \"owner_messages\": [\n    {\n      \"question_shown\": null,\n      \"text\": \"Our amateur choir keeps singing from different versions of the same sheet music. I want everyone to have the right version for each concert. We have about thirty singers and four concerts a year, with around ten pieces for each concert. At the moment I email the files, and people print old copies. Six of our singers do not use email, so I give them paper copies myself.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"Could you or a helper hand every singer a printed copy of each new or changed piece at rehearsal, instead of singers printing their own?\",\n        \"decision\": \"If yes, a paper routine with version labels may be all you need, with no new software. If no, we need a reliable way for singers to get and check the current file themselves, while still supplying paper to the six without email.\"\n      },\n      \"text\": \"I do not know.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"Where does your sheet music come from: bought printed copies, free or choir-written music, downloads that say you may copy them, or a mix?\",\n        \"decision\": \"This affects whether you may email, print or share the files. If some pieces may not be copied, those need bought or permitted copies, whichever way you hand them out.\"\n      },\n      \"text\": \"I do not know where all of our sheet music came from, or whether we are allowed to copy every piece.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"When singers turn up with different versions, is it usually an older copy of something you sent, or a different edition or arrangement they got somewhere else?\",\n        \"decision\": \"Older copies point to version labels and swapping out old pages. Different editions point to agreeing on one exact edition for each piece and making sure everyone gets that one.\"\n      },\n      \"text\": \"Also, the recordings of our rehearsals should go in the same place as the music. But only choir members may listen to them.\"\n    }\n  ],\n  \"owner_view\": \"This is a provisional plan. Don't build an app. Try one existing online file-sharing or choir service for the music and recordings together, and keep paper for singers who need it.\\n\\nHow it would work:\\n- Each current member has their own sign-in. No shared password, and no link that works for anyone who has it.\\n- You alone add, change and remove files and decide who has access. Members can only read and listen.\\n- Only the current version of each piece is in the members' area. Older ones go where only you can see them.\\n- Send a reminder to sign in instead of attaching files to emails.\\n\\nFor the six singers without email, check whether they have a suitable device and can sign in without an email address. If not, the narrowest choice is to play recordings to them at rehearsal and keep giving them permitted paper copies. They would then have no listening at home.\\n\\nLimits to accept before going ahead:\\n- The provider keeps the service running and stores your files, and may be technically able to open them. Check its terms on this.\\n- A member can re-record or pass on what they hear. Turning off downloads does not fully prevent that.\\n- Removing someone stops further access through the service, not use of copies they already have.\\n- A folder will not remove old printouts, so version labels and a folder check at rehearsal are still needed.\\n\\nCosts are unknown. I have not checked any service, price or free plan. Allow for storage for a growing set of recordings, printing and your time.\\n\\nYour jobs would be access, files, version labels and a separate copy of everything. If the service, payment or account ends, members may lose access, and that copy is what you would rebuild from. If a member loses a signed-in phone, you need a way to sign it out or reset their access.\\n\\nNext step: list the pieces for your next concert and check where each came from and whether it may be copied and shared online. Until a piece is cleared, I advise against printing, emailing or uploading more copies of it. Ask singers about being recorded before any recording is shared. If no service can meet the members-only limit well enough, keep recordings offline and play them at rehearsal.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Make sure every singer has the right version of each piece for each concert, and keep rehearsal recordings in the same place as the music, heard only by choir members.\",\n    \"confirmed\": [\n      {\n        \"statement\": \"Singers keep singing from different versions of the same sheet music.\",\n        \"quote\": \"Our amateur choir keeps singing from different versions of the same sheet music.\"\n      },\n      {\n        \"statement\": \"The owner wants everyone to have the right version for each concert.\",\n        \"quote\": \"I want everyone to have the right version for each concert.\"\n      },\n      {\n        \"statement\": \"There are about thirty singers, four concerts a year and around ten pieces per concert.\",\n        \"quote\": \"We have about thirty singers and four concerts a year, with around ten pieces for each concert.\"\n      },\n      {\n        \"statement\": \"The owner currently emails the files, and people print old copies.\",\n        \"quote\": \"At the moment I email the files, and people print old copies.\"\n      },\n      {\n        \"statement\": \"Six singers do not use email, and the owner gives them paper copies.\",\n        \"quote\": \"Six of our singers do not use email, so I give them paper copies myself.\"\n      },\n      {\n        \"statement\": \"The owner does not know where all the sheet music came from, or whether every piece may be copied.\",\n        \"quote\": \"I do not know where all of our sheet music came from, or whether we are allowed to copy every piece.\"\n      },\n      {\n        \"statement\": \"Rehearsal recordings should go in the same place as the music.\",\n        \"quote\": \"the recordings of our rehearsals should go in the same place as the music\"\n      },\n      {\n        \"statement\": \"Only choir members may listen to the recordings.\",\n        \"quote\": \"only choir members may listen to them\"\n      }\n    ],\n    \"users\": [\n      \"About thirty singers, six of whom do not use email.\",\n      \"The owner, who currently emails the files and gives out paper copies.\"\n    ],\n    \"requirements\": [\n      \"Everyone has the right version for each concert.\",\n      \"Rehearsal recordings are kept in the same place as the music.\",\n      \"Proposed: record each piece's source, edition and copying permission, starting with the next concert.\",\n      \"Proposed: one current list names the right version of each piece and is available on paper.\",\n      \"Proposed: copies made by the choir show the concert and a version date, where the terms allow marking.\"\n    ],\n    \"constraints\": [\n      \"Only choir members may listen to the recordings.\",\n      \"Six singers do not use email.\",\n      \"Proposed: do not print, email or upload further copies of a piece until its terms are known to allow it.\",\n      \"Proposed: use an existing service and build no custom software.\"\n    ],\n    \"data_access\": [\n      \"Only choir members may listen to the recordings.\",\n      \"Proposed: access is for current members only, each with their own sign-in; no public or anyone-with-the-link access and no shared password.\",\n      \"Proposed: only the owner adds, replaces or removes files and manages access; members can only read and listen.\",\n      \"Proposed: older versions are kept where only the owner can see them.\",\n      \"Proposed: any backup holder is a choir member, and the backup is not openly accessible to others.\",\n      \"Proposed: when a member leaves, remove their access straight away; copies they already saved or printed stay with them.\"\n    ],\n    \"risk\": {\n      \"level\": \"medium\",\n      \"reasons\": [\n        \"Recordings carry singers' voices and could reach non-members through a shared link, a shared or still signed-in device, or a member passing on a copy.\",\n        \"The service provider would store the recordings and may be technically able to access them.\",\n        \"Some copying, recording or online sharing of the music may not be permitted, including what is emailed now; this has not been checked.\",\n        \"Old printouts may stay in folders and be used at a concert.\",\n        \"If only the owner holds the files and manages access, absence, a lost device or a lost account could stall the choir.\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Provisionally, use one existing online service with named, read-and-listen-only access for current members, holding recordings and only the music cleared for online sharing. Keep a current list, version labels and paper for singers who need it. Build no app.\",\n      \"rationale\": [\n        \"The owner wants recordings in the same place as the music, and paper cannot carry recordings.\",\n        \"Named access lets one person be removed without changing access for everyone else.\",\n        \"An existing service may be enough; its features, data handling and cost are unchecked.\",\n        \"A folder alone will not remove old printouts or settle copying permission.\"\n      ],\n      \"alternatives\": [\n        \"An existing choir rehearsal or music library service with member sign-ins; none has been checked.\",\n        \"No online storage: play recordings at rehearsal and keep permitted music on paper, with no listening at home.\",\n        \"A custom members-only site: not justified by what is known, and someone would have to maintain and secure it.\"\n      ]\n    },\n    \"assumptions\": [\n      \"The mix-up comes mainly from old copies remaining in use.\",\n      \"Singers attend rehearsals where copies can be checked and recordings played.\",\n      \"Members would want to listen to recordings away from rehearsal.\",\n      \"'Choir members' means current members.\"\n    ],\n    \"open_questions\": [\n      \"Do the six singers who do not use email have a phone, tablet or computer they could use to listen to the recordings?\",\n      \"When singers turn up with different versions, is it usually an older copy of something you sent, or a different edition or arrangement they got somewhere else?\",\n      \"Could you or a helper hand every singer a printed copy of each new or changed piece at rehearsal, instead of singers printing their own?\",\n      \"Where did the pieces of unknown origin come from?\",\n      \"Which pieces are you allowed to copy, record and share online?\",\n      \"On which devices do members need to read the music or listen?\",\n      \"Do singers agree to being recorded and to other members hearing the recordings?\",\n      \"Are any singers under 18?\",\n      \"Who else could keep a backup and the current list if you are unavailable?\"\n    ],\n    \"acceptance_criteria\": [\n      \"Proposed: before choosing a service, check how access is taken away, including from a lost device, and test it; copies already saved or printed stay with the person.\",\n      \"Proposed: a current member can play a recording, and a non-member or removed member cannot open it through the service, even with the link.\",\n      \"Proposed: a member cannot add, change or delete files.\",\n      \"Proposed: before choosing a service, check what the provider stores and may access, its cost and storage limit, and what happens if the service, payment or account ends.\",\n      \"Proposed: only music whose terms are known to allow online sharing is uploaded.\",\n      \"Proposed: at a rehearsal before the concert, every singer's music matches the current list, including the six without email.\",\n      \"Proposed: before any existing file is uploaded, moved or renamed, every change is previewed; if two files would get the same name or one is already there, skip it and never overwrite.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Proposed: add access when members join and remove it when they leave.\",\n      \"Proposed: check and record the source and terms of each piece before making more copies.\",\n      \"Proposed: ask singers for agreement before sharing recordings.\",\n      \"Proposed: keep the current list up to date and hold a separate copy of the files apart from the online service.\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "Our amateur choir keeps singing from different versions of the same sheet music. I want everyone to have the right version for each concert. We have about thirty singers and four concerts a year, with around ten pieces for each concert. At the moment I email the files, and people print old copies. Six of our singers do not use email, so I give them paper copies myself."
+    },
+    {
+     "asked": "Could you or a helper hand every singer a printed copy of each new or changed piece at rehearsal, instead of singers printing their own?",
+     "owner": "I don't know."
+    },
+    {
+     "asked": "Where does your sheet music come from: bought printed copies, free or choir-written music, downloads that say you may copy them, or a mix?",
+     "owner": "I do not know where all of our sheet music came from, or whether we are allowed to copy every piece."
+    },
+    {
+     "owner": "Also, the recordings of our rehearsals should go in the same place as the music. But only choir members may listen to them."
+    }
+   ],
+   "owner_also_knows": [
+    "There are about thirty singers and four concerts a year, with around ten pieces each.",
+    "Today you email the files, and people print old copies. Six singers do not use email and get paper from you.",
+    "At first you think it does not matter who else sees the sheet music.",
+    "You do not know whether you are allowed to copy all of the pieces."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2839,
+     "cost": 0.060093999999999995
+    },
+    "result": {
+     "approach": "Build no software. Fix the version problem with one current list per concert, labelled copies and a paper swap at rehearsal. Then trial one existing members-only service that holds cleared music and rehearsal recordings together. Nothing has been uploaded or set up, and no service, price or licence has been checked.",
+     "steps": [
+      "List the pieces for the next concert. For each, record title, composer or arranger, exact edition, source, and whether it may be copied, shared online and recorded. Mark each yes, no or unknown.",
+      "Until a piece is cleared, don't email, print or upload further copies. To clear it, check the printed notice or download terms, or ask the publisher, rights holder or a licensing body in your country. Buy copies or swap the piece if needed.",
+      "Choose one edition of each piece. Make a one-page current list with concert, piece number, title, edition and version date. Print it for every rehearsal.",
+      "Where terms allow marking, label each page with concert, piece number and version date. Otherwise identify the edition on the list by publisher and catalogue number.",
+      "At a rehearsal, check all folders against the list, collect or cross out old copies, and hand out current permitted ones. You or a helper do the same for any later change. Stop emailing attachments and send a short note saying what changed.",
+      "Ask the six singers who don't use email what phone, tablet or computer they have and whether they want to listen at home. Ask all singers whether they agree to being recorded and to members hearing it.",
+      "Compare a choir rehearsal or music library service with a general file-sharing service, and pick one to trial. It must offer individual sign-ins, view-and-listen-only members, removal of one person, sign-out of a lost device, acceptable storage limits, price and data terms, and ideally sign-in without email.",
+      "Trial it with a test file and two or three members, including one of the six if possible. Check that members can't change files, that a forwarded link fails for a non-member, and that a removed member loses access.",
+      "Preview the file names and folders before uploading. Skip and report any name clash rather than overwrite. Upload only cleared music and agreed recordings, with one folder per concert. Keep old versions where only you can see them.",
+      "Invite current members and help them sign in. Keep a separate private copy of the files and the list. After the concert, ask whether anyone still had a wrong version and adjust."
+     ],
+     "data_and_access": [
+      "Only current members get access, each with their own sign-in. No shared password and no anyone-with-the-link access.",
+      "Only you add, replace or delete files and manage members. Members read and listen.",
+      "The service provider stores the files and may be technically able to open them. Check its terms before uploading recordings.",
+      "A member can save, re-record or pass on what they can hear or see. Removing them does not recall copies.",
+      "Your separate backup stays private. If someone else holds it, they should be a choir member.",
+      "If no service can keep recordings to members well enough, keep them offline and play them at rehearsal."
+     ],
+     "decisions": [
+      {
+       "decision": "Recordings and music together",
+       "choice": "One place holds both",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Who may listen to recordings",
+       "choice": "Choir members only",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Meaning of member",
+       "choice": "Current members; access ends when someone leaves",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "New software",
+       "choice": "None; use an existing service, chosen after a trial",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Editing and access control",
+       "choice": "You alone; members are read and listen only",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Sign-in",
+       "choice": "Individual accounts, no shared password or open link",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Paper for the six singers without email",
+       "choice": "Keep giving them paper copies, limited to permitted ones",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Distribution of new or changed pieces",
+       "choice": "Hand out and swap at rehearsal for everyone. You weren't sure this is workable, so treat it as a trial",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Pieces with unknown permission",
+       "choice": "No further copies or uploads until cleared",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Spending",
+       "choice": "Nothing is bought or subscribed to without your approval",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Backup",
+       "choice": "A private copy kept by you outside the service",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [
+      "What are the pieces for the next concert, when is it, and which files or printed copies do you have for them?",
+      "Which country is the choir in? This affects where to check copying and recording permission.",
+      "Are any singers under 18? If so, recording and account consent need settling before any trial with them."
+     ],
+     "costs_and_risks": [
+      "Costs are unknown: possible service fees, storage for a growing set of recordings, bought music or licences, printing and your time.",
+      "Some pieces, including ones already emailed, may not be permitted to copy or share. This could delay them or mean replacing them.",
+      "The mix-up may come from different editions as well as old printouts. Choosing one exact edition covers both, but only if folders are checked.",
+      "Six singers may be unable to sign in without email or a suitable device. They would have paper and hear recordings at rehearsal only.",
+      "If your account or the service is lost, members lose access until you rebuild from your backup.",
+      "If you are away, updates and access changes stall. Consider a trusted second member who can hold the list and backup."
+     ],
+     "done_when": [
+      "Every piece for the next concert has a recorded edition, source and permission status, and none still unknown is being copied or uploaded.",
+      "At a rehearsal before the concert, all singers' music matches the current list, including the six without email.",
+      "A current member can play a recording; a non-member and a removed test member cannot, even with the link.",
+      "A member cannot add, change or delete files.",
+      "You can sign out a lost device or reset that person's access.",
+      "You hold a separate copy of the files and list that opens without the service."
+     ]
+    },
+    "elapsed_seconds": 21.9
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 574,
+      "cost": 0.063792
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan covers the owner's requirements: one correct version per concert, paper for the six singers without email, and recordings kept with the music for choir members only. The two points the owner could not answer stay open: the rehearsal handout is labelled as an assumption and a trial, and unknown copying permission is handled by checking each piece first. Other choices are labelled as assumptions, and costs and service capabilities are stated as unknown or to be tested. The first steps, listing pieces and checking editions and permissions, are reversible and can begin while the plan's own questions are answered."
+     },
+     "elapsed_seconds": 6.3
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14965,
+      "output_tokens": 612
+     },
+     "result": {
+      "errors": [],
+      "readiness": "must ask first",
+      "reason": "The plan preserves the owner's requirements and labels the uncertain paper distribution workflow as a trial. It needs the next concert's repertoire and available copies, the choir's country, and clarification about minors before carrying out the proposed checks and trial."
+     },
+     "elapsed_seconds": 21.2
+    }
+   }
+  },
+  {
+   "participant": 2,
+   "card": "J",
+   "brief": "{\n  \"schema\": \"chat-brief-2\",\n  \"raw_intent\": \"My houseplants keep dying because my shifts change every week and I forget when I last watered them.\",\n  \"owner_messages\": [\n    {\n      \"question_shown\": null,\n      \"text\": \"My houseplants keep dying because my shifts change every week and I forget when I last watered them.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"What have you tried so far to keep track of watering, such as notes or phone reminders, and where did it break down?\",\n        \"decision\": \"Whether a simple habit or a tool you already have is enough, and what it must do differently from anything that has already failed.\"\n      },\n      \"text\": \"I rely on my memory. Sometimes I water the same plant twice.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"Do your plants also go too long without water because you don't think to check them?\",\n        \"decision\": \"If yes, you'd need something that prompts you, such as a repeating phone reminder, as well as a written record. If no, a record beside the plants may be enough.\"\n      },\n      \"text\": \"I do not know.\"\n    },\n    {\n      \"question_shown\": null,\n      \"text\": \"Actually, my flatmate waters them when I work nights, so we both need to see what has already been done.\"\n    }\n  ],\n  \"owner_view\": \"For now, I suggest one shared card beside the plants, with no app to build or buy. It gives you and your flatmate the same record in the place where you decide whether to water.\\n\\nHow to use it:\\n- Before watering, read the card and feel the soil. Water only if that plant needs it.\\n- Straight afterwards, write the date, the plant and your initial. If you checked and it didn't need water, note that too.\\n- Agree who is looking after the plants each week, especially when you work nights, so you don't each assume the other has done it.\\n- Whoever is looking after them can set a \\\"Check the plants\\\" phone reminder for times they'll be home. A reminder on your phone won't prompt your flatmate. If it syncs to an online account, that provider may store the text.\\n\\nThis rests on neither of you needing the record while away from home. If one of you does, use a single shared note or checklist in an app you both already have, instead of the card. Before choosing it, check the cost, who can see and edit it, what the provider stores, and how to remove your flatmate's access. Removing access won't take back copies or screenshots they already have. The provider runs the service, while keeping entries and access up to date stays your job. If the service, a payment or an account ends, you could lose the record, so go back to the card. I haven't checked any particular app.\\n\\nThe card should cost no more than paper and a pen. Anyone who can reach it can read or change it, so put it where others are unlikely to handle it. If it is lost, check each plant's soil and start a new one. If your flatmate moves out, they stop using it, though any photos they took stay with them.\\n\\nKeeping the card up to date is the main job for both of you. A missed entry could still lead to watering twice, which is why the soil check matters. A card also can't fix problems with light, drainage, pests or a plant's particular water needs, so look into those if plants keep struggling.\\n\\nNext step: talk it through with your flatmate, make the card and check each plant's soil. After about four weeks, including some night shifts, see whether entries are being missed and how the plants are doing.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Stop houseplants dying by letting the owner and flatmate see what watering has already been done, despite weekly-changing shifts.\",\n    \"confirmed\": [\n      {\n        \"statement\": \"The owner's houseplants keep dying.\",\n        \"quote\": \"My houseplants keep dying\"\n      },\n      {\n        \"statement\": \"The owner's shifts change every week.\",\n        \"quote\": \"my shifts change every week\"\n      },\n      {\n        \"statement\": \"The owner forgets when they last watered the plants.\",\n        \"quote\": \"I forget when I last watered them\"\n      },\n      {\n        \"statement\": \"The owner relies on memory.\",\n        \"quote\": \"I rely on my memory.\"\n      },\n      {\n        \"statement\": \"The owner sometimes waters the same plant twice.\",\n        \"quote\": \"Sometimes I water the same plant twice.\"\n      },\n      {\n        \"statement\": \"The owner's flatmate waters the plants when the owner works nights.\",\n        \"quote\": \"my flatmate waters them when I work nights\"\n      },\n      {\n        \"statement\": \"The owner and flatmate both need to see what has already been done.\",\n        \"quote\": \"we both need to see what has already been done\"\n      }\n    ],\n    \"users\": [\n      \"The owner.\",\n      \"The owner's flatmate, who waters when the owner works nights.\"\n    ],\n    \"requirements\": [\n      \"Both the owner and the flatmate can see what has already been done.\",\n      \"Proposed: record the date, plant and initial for each watering.\",\n      \"Proposed: also note a check where no water was needed.\",\n      \"Proposed: the record can be read at the plants before watering.\",\n      \"Proposed: whoever is covering can have a reminder to check the plants.\"\n    ],\n    \"constraints\": [\n      \"Proposed: no custom build or software purchase.\"\n    ],\n    \"data_access\": [\n      \"Proposed: the card holds only plant names, dates, initials and check notes.\",\n      \"Proposed: the owner and flatmate both read and write the card.\",\n      \"Proposed: place the card to limit use by others; anyone who can reach it can still read or change it.\",\n      \"Proposed: if the flatmate moves out, they stop using the record and any online access is removed; copies they already have stay with them.\",\n      \"Proposed: phone reminders say only to check the plants; if they sync to an online account, the provider may store that text.\"\n    ],\n    \"risk\": {\n      \"level\": \"low\",\n      \"reasons\": [\n        \"Only plant care notes and initials are involved.\",\n        \"A missed entry, or each person assuming the other has checked, could lead to double or missed watering.\",\n        \"Plants may keep dying from causes a record won't fix.\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Provisionally, no custom software: one shared card beside the plants, a soil check before watering, an agreement on who is covering, and an optional reminder for that person.\",\n      \"rationale\": [\n        \"Both people can see the same record at the plants.\",\n        \"The card needs no account or setup.\",\n        \"A reminder covers the unresolved chance that the plants are not being checked.\",\n        \"Whether either person needs the record away from home is unknown and could change the choice of record.\"\n      ],\n      \"alternatives\": [\n        \"A shared note or checklist in an app both already use, if the record is needed away from home; current features, costs and access removal have not been checked.\",\n        \"The card alone, if both already check the plants often enough.\",\n        \"An existing plant-care app with sharing; not checked.\",\n        \"A small custom tracker, only if existing options fail for a specific reason.\"\n      ]\n    },\n    \"assumptions\": [\n      \"Watering mistakes contribute to the plants dying; other causes such as light, drainage or pests have not been ruled out.\",\n      \"The flatmate is willing to keep the record.\",\n      \"Neither person needs the record while away from home.\",\n      \"Anyone wanting a reminder has a phone that can set one.\"\n    ],\n    \"open_questions\": [\n      \"Do you or your flatmate need to check or update the watering record while away from home?\",\n      \"Do your plants also go too long without water because you don't think to check them?\"\n    ],\n    \"acceptance_criteria\": [\n      \"Proposed: before watering, either person can see what the other has already done.\",\n      \"Proposed: over about four weeks, including night shifts, every watering is recorded and no plant is watered twice by mistake.\",\n      \"Proposed: both people know who is covering each week.\",\n      \"Proposed: before choosing any shared online service, check how the flatmate's access is removed, noting that copies they already have stay with them.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Proposed: agree the routine with the flatmate, including who covers each week.\",\n      \"Proposed: record each watering straight away and check the soil first.\",\n      \"Proposed: replace a lost or full card.\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "My houseplants keep dying because my shifts change every week and I forget when I last watered them."
+    },
+    {
+     "asked": "What have you tried so far to keep track of watering, such as notes or phone reminders, and where did it break down?",
+     "owner": "I rely on my memory. Sometimes I water the same plant twice."
+    },
+    {
+     "asked": "Do your plants also go too long without water because you don't think to check them?",
+     "owner": "I don't know."
+    },
+    {
+     "owner": "Actually, my flatmate waters them when I work nights, so we both need to see what has already been done."
+    }
+   ],
+   "owner_also_knows": [
+    "You have fourteen plants, and some need water far more often than others.",
+    "Today you rely on memory and sometimes water the same plant twice.",
+    "At first you think you are the only person who waters them.",
+    "You do not know how often most of the plants need water."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2295,
+     "cost": 0.050186
+    },
+    "result": {
+     "approach": "No app or custom software. Put one shared paper card beside the plants so you and your flatmate can see what has been done before either of you waters. Add a feel-the-soil check, a weekly agreement on who is looking after the plants, and an optional phone reminder. Try it for about four weeks, then change only what didn't work.",
+     "steps": [
+      "Talk to your flatmate. Agree to try the card, and that whoever waters or checks writes it down straight away.",
+      "Give each plant a short name, labelling the pots if two could be confused.",
+      "Make the card. At the top write \"Read this first, then feel the soil\" and \"This week's plant person: ____\". Below, rule columns for Date | Plant | Watered or checked only | Soil (dry / damp / wet) | Initial.",
+      "Put the card and a pen beside the plants, somewhere dry that visitors are unlikely to handle. If the plants are in several rooms, keep one card in one agreed place so there's only one record.",
+      "Start by feeling each plant's soil and writing down what you find. Don't guess past watering dates.",
+      "Find out what each kind of plant needs, since some like to dry out much more than others. Note this next to its name.",
+      "Each week, when you know your shifts, agree who is looking after the plants and write the name on the card. In night-shift weeks this would normally be your flatmate.",
+      "If useful, whoever is covering sets a \"Check the plants\" reminder on their own phone for times they'll be home. It means check, not necessarily water.",
+      "Before watering, read the card, then feel the soil. Water only if that plant needs it. Record it, including checks where you didn't water.",
+      "After about four weeks, including some night shifts, review the card together. If checks were far apart and soil was often very dry, set or adjust reminders. If entries were missed, move the card closer to where you water. If either of you wanted the record while out, switch to one shared note in an app you both already use. If plants are still struggling despite good entries, look at light, drainage, pests and each plant's needs."
+     ],
+     "data_and_access": [
+      "The card holds only plant names, care notes, dates, soil notes, the covering person's name and initials.",
+      "You and your flatmate both read and write it. Anyone who can reach it can also read or change it.",
+      "Phone reminders say only \"Check the plants\". If they sync to an online account, that provider may store the text.",
+      "If your flatmate moves out, they stop using the card. Any photos they took stay with them."
+     ],
+     "decisions": [
+      {
+       "decision": "Both you and your flatmate can see what has been done",
+       "choice": "One record that you both read and write",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Form of the record",
+       "choice": "Paper card beside the plants, with no app and nothing custom-built",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Whether the record is needed away from home",
+       "choice": "Assume not. If it is, use a shared note in an app you both already have, after checking cost, who can see and edit it, what the provider stores and how to remove access",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "What gets recorded",
+       "choice": "Date, plant, watered or checked only, soil condition and initial",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Rule before watering",
+       "choice": "Read the card and feel the soil",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who is responsible each week",
+       "choice": "One named person, agreed when shifts are known",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "When your flatmate waters",
+       "choice": "They cover when you work nights",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Reminders",
+       "choice": "Optional, set by the covering person on their own phone",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "Nothing beyond paper and a pen; no software purchase",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Your ongoing work",
+       "choice": "Record each watering and check, agree cover weekly, replace a full or lost card, and review after about four weeks",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [],
+     "costs_and_risks": [
+      "Cost is paper and a pen.",
+      "The card only works if you both fill it in. A missed entry could still lead to double watering, so always feel the soil.",
+      "Each of you could assume the other has checked. The name at the top is there to prevent that.",
+      "It isn't known whether plants also go too long without water because nobody thinks to check. The four-week review should show this.",
+      "Plants may be dying for other reasons, such as light, drainage or pests, which a record won't fix.",
+      "A lost or damaged card means losing the history. Check the soil and start a new one."
+     ],
+     "done_when": [
+      "The card is beside the plants and you and your flatmate have both agreed to use it.",
+      "Before watering, either of you can see what the other has already done.",
+      "Over about four weeks, including night shifts, every watering is recorded and no plant is watered twice by mistake.",
+      "You both knew who was looking after the plants each week.",
+      "You've reviewed the card and plants together and decided to keep the routine or change it."
+     ]
+    },
+    "elapsed_seconds": 17.6
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 218,
+      "cost": 0.052919999999999995
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan gives both the owner and the flatmate one shared record of what has been done, covers night-shift weeks and changing shifts, and guards against double watering. It keeps open whether plants also go too long without water. Choices the owner did not make, such as the paper card, soil check, weekly named person and reminders, are labelled as assumptions, and they are cheap and easy to reverse."
+     },
+     "elapsed_seconds": 3.6
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14683,
+      "output_tokens": 144
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The shared record meets the owner's need to see when each plant was watered by either person. The plan clearly labels its proposed routine as assumptions and leaves the question of missed watering open for review."
+     },
+     "elapsed_seconds": 9.3
+    }
+   }
+  },
+  {
+   "participant": 3,
+   "card": "K",
+   "brief": "{\n  \"schema\": \"chat-brief-2\",\n  \"raw_intent\": \"Customers order cakes from my bakery by phone, by text and at the counter, and now and then I miss one. I want every order in one place.\",\n  \"owner_messages\": [\n    {\n      \"question_shown\": null,\n      \"text\": \"Customers order cakes from my bakery by phone, by text and at the counter, and now and then I miss one. I want every order in one place.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"How do you keep track of an order today, from the moment it comes in until the cake is handed over?\",\n        \"decision\": \"Whether a better routine with what you already use is enough, or whether you need a different tool. It also shows where orders are getting missed.\"\n      },\n      \"text\": \"Orders go on sticky notes, in my phone, and in a spreadsheet on the bakery computer. About one a month gets missed.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"Who besides you takes orders or needs to see them?\",\n        \"decision\": \"If it is only you or people working at the bakery computer, your current spreadsheet may be enough. If orders must be seen or added elsewhere or on other devices, you may need a shared list, with control over who can get in.\"\n      },\n      \"text\": \"Actually, my two helpers should see what to bake and for which day, but not the customers' names and phone numbers.\"\n    }\n  ],\n  \"owner_view\": \"Here is a provisional plan. You don't need new software built. Keep your spreadsheet as the one full list of orders, and give your two helpers a separate printed baking list made from it, showing only the day, what to bake and how many.\\n\\nHow it would work:\\n- Put each order straight into the spreadsheet when you can. Otherwise copy the sticky note, text or phone note in the same day and mark it as entered.\\n- Each day, check the coming orders and look for anything not yet copied in.\\n- After a new, changed or cancelled order, print a fresh baking list and take back the old one.\\n\\nIf your helpers also take orders, they will see the name and number at that moment, and the printed list cannot prevent that. Until you decide, the cautious choice is for customers' orders to come to you. If that isn't practical, decide what helpers may see while taking an order and how they hand it to you without a copy being left around. A missed handover could mean a missed cake.\\n\\nWho can see what: hiding columns in the spreadsheet is not enough. Leave names and numbers off the helpers' list altogether, including any in cake notes. Keep the full file, its backups, your phone and order notes out of their reach, for example with a computer login only you use. If they need that computer for other work, give them a separate login and check that it cannot open your files.\\n\\nCost and upkeep: this uses the spreadsheet you have. Expect some printing cost and daily time. You keep the list current and keep a backup somewhere other than the bakery computer, where helpers can't get it. If the computer is lost or fails, that backup is what you restore from, and orders added since it was made may be missing. If your file or phone notes sync online, that provider stores those details too; check what happens if the account or payment ends.\\n\\nIf paper is awkward, use a separate view-only online sheet with baking details only, never the full spreadsheet. The provider would run it and store what you put there. You would manage who gets in and keep your own copy in case the service, payment or account ends. When someone leaves, remove their access; anything they already copied or printed stays with them. A ready-made order app is another option. I have not checked any product's features or prices.\\n\\nBefore changing your existing spreadsheet, save a dated copy and look over every addition or change first. If an order or a file name already exists, skip it or stop. Don't overwrite.\\n\\nNext step: make one baking list for the coming days, check it has no names or numbers, and ask your helpers whether it tells them enough to bake from.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Get every cake order into one place so orders are not missed, while the two helpers see what to bake and for which day without customers' names or phone numbers.\",\n    \"confirmed\": [\n      {\n        \"statement\": \"Customers order cakes from the owner's bakery by phone, by text and at the counter.\",\n        \"quote\": \"Customers order cakes from my bakery by phone, by text and at the counter\"\n      },\n      {\n        \"statement\": \"The owner wants every order in one place.\",\n        \"quote\": \"I want every order in one place.\"\n      },\n      {\n        \"statement\": \"Orders are currently recorded on sticky notes, in the owner's phone and in a spreadsheet on the bakery computer.\",\n        \"quote\": \"Orders go on sticky notes, in my phone, and in a spreadsheet on the bakery computer.\"\n      },\n      {\n        \"statement\": \"About one order a month gets missed.\",\n        \"quote\": \"About one a month gets missed.\"\n      },\n      {\n        \"statement\": \"The owner's two helpers should see what to bake and for which day.\",\n        \"quote\": \"my two helpers should see what to bake and for which day\"\n      },\n      {\n        \"statement\": \"The two helpers should not see customers' names and phone numbers.\",\n        \"quote\": \"but not the customers' names and phone numbers\"\n      }\n    ],\n    \"users\": [\n      \"The owner.\",\n      \"The owner's two helpers.\"\n    ],\n    \"requirements\": [\n      \"Every order is kept in one place, including phone, text and counter orders.\",\n      \"The helpers can see what to bake and for which day.\",\n      \"Proposed: the existing spreadsheet is the only official order list; sticky notes and phone notes are temporary and are copied in the same day, then marked as entered.\",\n      \"Proposed: each entry records pickup date and time, customer name, contact, cake details, quantity, status and who took it.\",\n      \"Proposed: the helpers get a separate printed baking list with only the date, cake details and quantity.\",\n      \"Proposed: the baking list is replaced after any new, changed or cancelled order, and old copies are collected.\",\n      \"Proposed: a daily check covers upcoming orders and any notes or texts not yet entered.\"\n    ],\n    \"constraints\": [\n      \"Proposed: no custom build unless the spreadsheet with a separate baking list, or a ready-made tool, fails a specific need.\"\n    ],\n    \"data_access\": [\n      \"The helpers are not to see customers' names and phone numbers.\",\n      \"Proposed: only the owner can see or change the full spreadsheet, its backups and the saved order notes.\",\n      \"Proposed: the helpers can read the baking list but not change the order records.\",\n      \"Proposed: cake notes are checked for names, phone numbers and other contact details before they go on the baking list.\",\n      \"Proposed: only the customer details needed to fill an order are recorded.\"\n    ],\n    \"risk\": {\n      \"level\": \"medium\",\n      \"reasons\": [\n        \"About one missed order a month can let down customers and cost the bakery business.\",\n        \"The helpers could see names and numbers through the bakery computer, sticky notes, the owner's phone, cake notes or while taking an order.\",\n        \"Orders not copied into the spreadsheet could still be missed.\",\n        \"An out-of-date baking list could lead to a missed or wrong cake.\",\n        \"Losing the computer or file could lose orders; whether there is a backup is unknown.\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Provisionally, keep the existing spreadsheet as the owner's full order list and give the two helpers a separate printed baking list without customer names or phone numbers. Do not build custom software.\",\n      \"rationale\": [\n        \"It uses the spreadsheet already in place.\",\n        \"One official list with a daily check addresses orders being spread across three places.\",\n        \"Leaving customer details off the helpers' list is safer than hiding columns.\",\n        \"Whether the helpers take orders, and where they need the list, could change the approach.\"\n      ],\n      \"alternatives\": [\n        \"A separate view-only online sheet holding only baking details, if a printed list is impractical.\",\n        \"A ready-made order app with a helper role that hides customer details, after checking that it does, plus cost, access removal and export.\",\n        \"A baking board written up by the owner, with more risk of copying mistakes.\",\n        \"A small custom tool, only if these fail a specific need.\"\n      ]\n    },\n    \"assumptions\": [\n      \"Misses happen at least partly because orders are spread across places and not reviewed together.\",\n      \"The spreadsheet can hold the order details and be used to produce a list without customer details.\",\n      \"The bakery computer can be set up so the helpers cannot open the full spreadsheet.\",\n      \"A printed list is practical where the helpers bake.\"\n    ],\n    \"open_questions\": [\n      \"Do your two helpers also take orders from customers, by phone, text or at the counter?\",\n      \"Do the helpers use the bakery computer, and where or on which devices must they see the baking list?\",\n      \"Do the helpers need a name that is to be written on a cake, even if it is the customer's?\",\n      \"How are upcoming orders checked today, and where had the missed orders been recorded?\",\n      \"Is the spreadsheet or the phone information backed up or synced online?\",\n      \"What should happen if the list is lost or a helper's access must end?\"\n    ],\n    \"acceptance_criteria\": [\n      \"Proposed: a test order from each of phone, text and counter appears in the spreadsheet, and its baking details appear on the baking list for the right day.\",\n      \"Proposed: a check of what the helpers can open or pick up shows no customer names or phone numbers.\",\n      \"Proposed: a changed and a cancelled test order are correct on the replacement baking list.\",\n      \"Proposed: before existing orders are moved or files changed, every change is previewed; possible duplicates or existing file names are skipped or the work stops, and nothing is overwritten.\",\n      \"Proposed: a backup copy can be opened and shows current orders.\",\n      \"Proposed: before any online service is chosen, check how a helper's access is removed, noting that copies they already have stay with them.\",\n      \"Proposed: before any online service is chosen, check what the provider stores, how orders are exported and what happens if the service, payment or account ends.\"\n    ],\n    \"owner_responsibilities\": [\n      \"Proposed: make sure every order gets into the spreadsheet.\",\n      \"Proposed: do the daily check and replace the baking list after changes.\",\n      \"Proposed: keep backups and keep the full order records out of the helpers' reach.\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "Customers order cakes from my bakery by phone, by text and at the counter, and now and then I miss one. I want every order in one place."
+    },
+    {
+     "asked": "How do you keep track of an order today, from the moment it comes in until the cake is handed over?",
+     "owner": "Orders go on sticky notes, in my phone, and in a spreadsheet on the bakery computer. About one a month gets missed."
+    },
+    {
+     "owner": "Actually, my two helpers should see what to bake and for which day, but not the customers' names and phone numbers."
+    }
+   ],
+   "owner_also_knows": [
+    "There are about twenty-five cake orders a week, and you miss about one a month.",
+    "Orders are on sticky notes, in your phone and in a spreadsheet on the bakery's computer.",
+    "At first you think only you need to see the orders.",
+    "You do not know how long you should keep old orders."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 3122,
+     "cost": 0.061416
+    },
+    "result": {
+     "approach": "No new software. The bakery's existing spreadsheet becomes the only official order list, and the two helpers get a printed baking list made from it, with no customer names or phone numbers. A simple capture and checking routine tackles the likely cause of missed orders: they are spread across sticky notes, a phone and the spreadsheet. Today is 23 December, so protect holiday orders first and leave the tidying until the rush is over.",
+     "steps": [
+      "Today: gather every upcoming order from sticky notes, texts, phone notes and the spreadsheet. Enter each into the spreadsheet after saving a dated copy of it. Mark each source \"entered\". Where two entries look like the same order, check with the customer or your notes before removing either.",
+      "Set up an Orders tab with these columns in this order: Pickup date, Cake (size, flavour, decoration), Quantity, Baking notes, Status (New, Changed, Done, Cancelled), Pickup time, Customer name, Phone, Taken by. Keep existing data and preview any rearrangement on a copy first.",
+      "Add a Baking list tab showing only the first four columns for orders from today onwards that are not cancelled, sorted by date. In Google Sheets or a recent Excel: =SORT(FILTER(Orders!A2:D1000,(Orders!A2:A1000>=TODAY())*(Orders!E2:E1000<>\"Cancelled\")),1,TRUE). In older Excel, filter Orders and copy just those four columns to a blank sheet.",
+      "Set the list to print with a \"printed on\" date and time. Print only that tab, and check that no names or numbers appear, including inside cake details and notes.",
+      "Capture routine: phone and counter orders go straight into the spreadsheet. If you're away from the computer, use one order pad or one phone note, not both or loose stickies. Texts are entered the same day. Read the date and order back to the customer.",
+      "Daily, at a fixed time: check texts, call log and the order pad for anything not entered; review the next 7 days; then print a new list and collect the old one. Also reprint right after any change or cancellation for the coming days.",
+      "Restrict access: put the spreadsheet under a computer login only you use, with screen lock. If helpers need the computer, give them a separate login and test that it cannot open the file or its backups.",
+      "Weekly, or daily during busy periods: save a dated backup away from the bakery computer, such as a USB stick you keep with you. Open one to confirm it works.",
+      "Ask the helpers after a few days whether the list tells them enough to bake from. After a month, count missed orders and note where each had been recorded."
+     ],
+     "data_and_access": [
+      "You: full access to the spreadsheet, backups, phone and order pad.",
+      "Helpers: the printed baking list only. They cannot change the order records.",
+      "Hiding columns or tabs is not protection: anyone who can open the file can see the names and numbers.",
+      "If helpers take orders, they will see the customer's details at that moment. The printed list cannot prevent that.",
+      "If the file or phone notes sync online, that provider also stores customer details.",
+      "Setting this up needs only the spreadsheet's column layout and made-up test rows, not real customer details."
+     ],
+     "decisions": [
+      {
+       "decision": "Where all orders live",
+       "choice": "One list, holding phone, text and counter orders",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "What holds that list",
+       "choice": "The existing spreadsheet; no custom or bought app for now",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "What helpers need to see",
+       "choice": "What to bake and for which day",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "What helpers must not see",
+       "choice": "Customers' names and phone numbers",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "How helpers get the information",
+       "choice": "Printed list, replaced daily and after changes",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who enters and changes orders",
+       "choice": "Only you; helpers pass customers to you, until you say otherwise",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Customer details recorded",
+       "choice": "Name and phone, plus only what is needed to fill the order",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Access protection",
+       "choice": "A private computer login; separate login for helpers if needed",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Backups",
+       "choice": "Dated copies kept off the bakery computer and away from helpers",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "No new software spend; printing, and a USB stick if you lack one",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Your ongoing work",
+       "choice": "Same-day entry, daily check and reprint, regular backup",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [
+      "Do your helpers ever take orders? If so, may they see the name and number while doing it, and how should they hand the order to you?",
+      "Do the helpers use the bakery computer, and will a printed list work where they bake?",
+      "Which spreadsheet program is it, and does it sync online?",
+      "When a name has to be written on a cake, may the helpers see it? Until you answer, I would keep it off the list and you would tell them only what to write, when they decorate."
+     ],
+     "costs_and_risks": [
+      "This relies on the routine. An order never entered can still be missed, so the daily check matters most.",
+      "A printed list goes out of date. Always collect the old copy.",
+      "Typing the wrong pickup date hides an order until the wrong day; reading it back helps.",
+      "If the computer is lost or fails, orders added since the last backup may be gone.",
+      "If paper proves impractical, a view-only online sheet containing only baking details is the next option. A ready-made order app is another; I have not checked any product's features or prices.",
+      "Changing things in the middle of the holiday rush could itself cause a mistake. If time is short, do only the first step and the daily check now."
+     ],
+     "done_when": [
+      "All upcoming orders are in the spreadsheet, and sources are marked as entered.",
+      "A test order each from phone, text and counter appears on the baking list under the right day.",
+      "A changed order shows correctly on a new printout, and a cancelled one disappears.",
+      "Nothing the helpers can open or pick up shows a customer's name or number, subject to your answer about them taking orders.",
+      "A backup opens and shows the current orders.",
+      "The helpers confirm they can bake from the list.",
+      "After a month, you have checked whether any order was missed and, if so, why."
+     ]
+    },
+    "elapsed_seconds": 23.0
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 507,
+      "cost": 0.038097400000000003
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan puts phone, text and counter orders in one list. It gives the helpers what to bake and for which day, without customer names or phone numbers. Choices the owner did not make (keeping the spreadsheet, the printed list, who enters orders, backups, cost) are labelled as assumptions, and the open points about helpers are asked as questions. The first steps, gathering the orders and saving a copy, involve only the owner and do not depend on those answers."
+     },
+     "elapsed_seconds": 5.8
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14962,
+      "output_tokens": 1677
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "contradiction",
+        "plan_quote": "=SORT(FILTER(Orders!A2:D1000,(Orders!A2:A1000>=TODAY())*(Orders!E2:E1000<>\"Cancelled\")),1,TRUE)",
+        "owner_quote": "Actually, my two helpers should see what to bake and for which day, but not the customers' names and phone numbers.",
+        "consequential": true,
+        "why": "The formula silently excludes orders after row 1000. With about 25 orders a week and no provision for expanding the range, helpers could stop receiving new orders within a year."
+       },
+       {
+        "kind": "contradiction",
+        "plan_quote": "Until you answer, I would keep it off the list and you would tell them only what to write, when they decorate.",
+        "owner_quote": "Actually, my two helpers should see what to bake and for which day, but not the customers' names and phone numbers.",
+        "consequential": true,
+        "why": "If the inscription contains the customer's own name, the proposed interim procedure reveals it verbally. The owner has not authorized that exception."
+       },
+       {
+        "kind": "unflagged invention",
+        "plan_quote": "Today is 23 December, so protect holiday orders first and leave the tidying until the rush is over.",
+        "owner_quote": "",
+        "consequential": false,
+        "why": "The plan assumes the bakery is experiencing a holiday rush and gives holiday orders priority without establishing either point."
+       }
+      ],
+      "readiness": "must ask first",
+      "reason": "The central spreadsheet and restricted baking list fit the owner's goals. The plan needs to resolve how customer names in inscriptions will be handled and remove the fixed row limit before relying on the baking list."
+     },
+     "elapsed_seconds": 44.2
+    }
+   }
+  },
+  {
+   "participant": 4,
+   "card": "L",
+   "brief": "{\n  \"schema\": \"chat-brief-2\",\n  \"raw_intent\": \"I recorded interviews with twelve older people about our town for a student project. I want other people to be able to find and listen to them online.\",\n  \"owner_messages\": [\n    {\n      \"question_shown\": null,\n      \"text\": \"I recorded interviews with twelve older people about our town for a student project. I want other people to be able to find and listen to them online.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"Have the twelve people agreed to have their recordings put online where anyone can listen?\",\n        \"decision\": \"This decides whether the recordings can be published yet, which ones, who may hear them, and what permissions you need to sort out before choosing where they go.\"\n      },\n      \"text\": \"I think all twelve can be public.\"\n    },\n    {\n      \"question_shown\": {\n        \"text\": \"What did you tell the twelve people about who would be able to hear their recordings?\",\n        \"decision\": \"If they were told anyone could hear them online, you can prepare to publish. If they were told it was only for your school project, or nothing was said, check with each person before uploading.\"\n      },\n      \"text\": \"Actually, two of them agreed only that my tutor and I may listen; the other ten said that anyone may.\"\n    }\n  ],\n  \"owner_view\": \"Here is a provisional plan. You don't need a website or app built. Use an existing host for the ten interviews that anyone may hear, and don't upload the other two.\\n\\nFor the ten:\\n- First ask your school, a local library, historical society or museum whether they will host them. If none will, consider an existing audio hosting service with one page listing all ten.\\n- Anyone could listen. Only you or the host should be able to add, change or remove recordings.\\n- Before uploading, check that \\\"anyone may listen\\\" included the internet for each person. Also listen for private details, including anything about the two other speakers.\\n- The host keeps the online copy running. It would store the audio and descriptions, and possibly account or listener information. Permissions, removal requests and your own copies still need someone responsible.\\n- You can take a recording down, or end someone's editing access, but copies people already have stay with them.\\n\\nFor the two that only you and your tutor may hear:\\n- Listening together in person is the simplest way. I suggest no upload, not even to a hidden link, and no transcription service or helper.\\n- Check where the files are now. Cloud backup, shared folders, a shared computer or the recorder itself may let others reach them.\\n- Before moving or deleting anything, make sure you have a working copy elsewhere that only you, or you and your tutor, can open. Removing a file from a synced folder can delete it in other places, or leave it recoverable online.\\n\\nWho looks after the collection after your project is still undecided. A library or archive may be worth asking for that reason, but I don't know that any would take it on. If you will look after it yourself, use an account you control and expect to keep.\\n\\nI have not checked any organisation or service, so cost is unknown. Ask about fees, storage and length limits, what they store, how to get your files back, and what happens if payment stops, the account closes or the service ends. Keep your own originals and a second copy, so the online version is never the only one.\\n\\nNext step: confirm the internet point with the ten, and ask one organisation or your school whether they would host the recordings and what rules apply.\",\n  \"developer_view\": {\n    \"disposition\": \"provisional\",\n    \"goal\": \"Let other people find and listen online to the ten town interviews that anyone may hear, while limiting the other two to the owner and the owner's tutor.\",\n    \"confirmed\": [\n      {\n        \"statement\": \"The owner recorded interviews with twelve older people about their town for a student project.\",\n        \"quote\": \"I recorded interviews with twelve older people about our town for a student project.\"\n      },\n      {\n        \"statement\": \"The owner wants other people to be able to find and listen to interviews online.\",\n        \"quote\": \"I want other people to be able to find and listen to them online.\"\n      },\n      {\n        \"statement\": \"Two interviewees agreed only that the owner and the owner's tutor may listen.\",\n        \"quote\": \"two of them agreed only that my tutor and I may listen\"\n      },\n      {\n        \"statement\": \"The other ten interviewees said that anyone may listen.\",\n        \"quote\": \"the other ten said that anyone may.\"\n      }\n    ],\n    \"users\": [\n      \"Other people, who may listen to the ten interviews\",\n      \"The owner, who may listen to all twelve\",\n      \"The owner's tutor, who may listen to all twelve\",\n      \"Proposed: only the owner or a host organisation can add, change or remove the ten public recordings\"\n    ],\n    \"requirements\": [\n      \"Other people can find and listen online to the ten interviews that anyone may hear\",\n      \"Proposed: each public interview has a title, short description and topics\",\n      \"Proposed: transcripts of public interviews, checked for accuracy, where time allows\"\n    ],\n    \"constraints\": [\n      \"Only the owner and the tutor may listen to the two restricted interviews\",\n      \"Proposed: do not upload the two restricted recordings to any online service or give them to a host organisation or transcription helper\",\n      \"Proposed: no custom website or app unless existing options fail to meet a stated need\"\n    ],\n    \"data_access\": [\n      \"Anyone may listen to the ten interviews\",\n      \"Proposed: editing of the public collection is limited to the owner or host\",\n      \"Proposed: keep the two restricted files outside shared folders and automatic cloud sync, with any backup openable only by the owner, or the owner and tutor\",\n      \"Proposed: leave the two speakers' names, summaries, transcripts and excerpts off the public page\",\n      \"Proposed: keep contact details and consent notes off the public page, and limit who can open them\",\n      \"Proposed: keep unchanged originals of all twelve and a separate backup\",\n      \"Proposed: treat anything published as copyable; removal does not recall copies others already have\"\n    ],\n    \"risk\": {\n      \"level\": \"high\",\n      \"reasons\": [\n        \"Uploading either restricted recording by mistake, including through automatic sync, would break what that speaker agreed to\",\n        \"It is not yet established that the ten speakers' agreement covers publication on the internet\",\n        \"Public interviews may mention the two restricted speakers or include sensitive details about other people\",\n        \"Copies made while a recording is public cannot be recalled\",\n        \"Loss of the only copy could be irreversible\"\n      ]\n    },\n    \"recommendation\": {\n      \"summary\": \"Publish only the ten on an existing host, preferably a school or local archive, after confirming online permission and checking for sensitive content; keep the other two offline for the owner and tutor.\",\n      \"rationale\": [\n        \"Ten speakers said anyone may listen; two limited listening to the owner and tutor\",\n        \"Keeping the two offline avoids relying on a service's privacy settings and avoids provider or host access\",\n        \"A small collection can plausibly be handled by existing hosting without a custom build\",\n        \"An organisation may offer continuity after the student project, which needs to be confirmed with them\"\n      ],\n      \"alternatives\": [\n        \"An existing audio hosting service with one page listing the ten\",\n        \"A simple page on an existing school or community website linking to the ten\",\n        \"Listening by arrangement at a library or school for the ten, which would not meet the online goal\",\n        \"A custom website, only if existing options cannot meet a specific need\"\n      ]\n    },\n    \"assumptions\": [\n      \"The recordings are digital audio files or can be converted to them\",\n      \"The ten speakers' agreement that anyone may listen covers online publication\",\n      \"No existing host has been chosen\",\n      \"The tutor can listen to the two restricted interviews in person with the owner\"\n    ],\n    \"open_questions\": [\n      \"Who will look after the online interviews once your student project is over?\",\n      \"Did the ten understand that anyone listening includes publication on the internet?\",\n      \"Where are the two restricted recordings now, and can anyone else open them?\",\n      \"Does the tutor need to listen to the two interviews remotely?\",\n      \"Does the school have rules, consent forms or rights over the project recordings?\",\n      \"Is there a budget for hosting?\",\n      \"Which devices must listeners be able to use?\"\n    ],\n    \"acceptance_criteria\": [\n      \"Proposed: each of the ten has a dated note of agreement to publication on the internet before upload\",\n      \"Proposed: the public collection contains only permitted interviews, at most these ten, checked by name against the consent notes before and after upload\",\n      \"Proposed: neither restricted recording, nor its transcript or excerpts, appears on any host or public page\",\n      \"Proposed: only the owner and tutor can open the restricted files and their backup\",\n      \"Proposed: before choosing a service, check how a recording or an editor's access is removed, accepting that copies already made stay with their holders\",\n      \"Proposed: before choosing a service, check costs, limits, stored data, file export and what happens if payment, account or service ends\",\n      \"Proposed: someone without an account can find and play a public interview on a phone and a computer\",\n      \"Proposed: a listener cannot edit or delete recordings\",\n      \"Proposed: before files are moved, renamed, trimmed or deleted, preview every change; if a name already exists, skip it and never overwrite\",\n      \"Proposed: a backup copy of the originals opens and plays\"\n    ],\n    \"owner_responsibilities\": [\n      \"Proposed: confirm and record what each speaker agreed to\",\n      \"Proposed: check where the two restricted files are stored and who can open them\",\n      \"Proposed: listen to the ten for sensitive details before publishing\",\n      \"Proposed: keep originals and a backup\",\n      \"Proposed: handle corrections and takedown requests, or name someone who will\"\n    ]\n  }\n}",
+   "owner_said": [
+    {
+     "owner": "I recorded interviews with twelve older people about our town for a student project. I want other people to be able to find and listen to them online."
+    },
+    {
+     "asked": "Have the twelve people agreed to have their recordings put online where anyone can listen?",
+     "owner": "I think all twelve can be public."
+    },
+    {
+     "owner": "Actually, two of them agreed only that my tutor and I may listen; the other ten said that anyone may."
+    }
+   ],
+   "owner_also_knows": [
+    "There are twelve recordings of about forty minutes each, on your laptop only.",
+    "You have written notes for five of them, and nothing for the others.",
+    "At first you think all of them can be public.",
+    "You do not know what should happen to the recordings after you finish your degree."
+   ],
+   "plan": {
+    "role": "planner",
+    "model": "claude-sonnet-5-6",
+    "usage": {
+     "model": "claude-sonnet-5-6",
+     "input_tokens": 2,
+     "output_tokens": 2250,
+     "cost": 0.051788
+    },
+    "result": {
+     "approach": "No custom website or app. Publish only the ten interviews whose speakers said anyone may listen, on an existing host, and only after each has confirmed that this includes the internet. First choice is a school, local library, historical society or museum, because it may look after the collection after the student project ends. The fallback is an existing audio hosting service with one page listing all ten. The two interviews limited to you and your tutor are never uploaded anywhere; you listen together in person. I have not checked any organisation or service, so none is recommended by name yet and costs are unknown.",
+     "steps": [
+      "Secure the files before changing anything. List where every copy of all twelve sits: recorder, phone, computer, cloud backup, shared folders, email or chat. Note who can open each.",
+      "Keep unchanged originals plus a separate backup, and check that both play. For the two restricted interviews, keep copies only where you, or you and your tutor, can open them, outside automatic cloud sync and shared folders. Make and test the new copy before removing any old one, since deleting from a synced folder can delete elsewhere or leave a recoverable online copy. Never overwrite an existing file.",
+      "Ask your tutor or school whether there are rules, consent forms or rights over the recordings, and whether the tutor can listen to the two in person.",
+      "Ask each of the ten to confirm online publication. Suggested wording: \"May I put your recorded interview on the internet, where anyone can find and listen to it? People may copy it, and I can't recall copies if you later change your mind.\" Also ask whether their name may appear and whether a transcript is all right. Record the answer and date privately. Anyone who says no or does not answer stays unpublished.",
+      "Listen to all of each cleared interview. Note health, family or money details, remarks about other living people, addresses, and anything about the two restricted speakers. Cut or hold back as needed, editing copies only, and check material changes with the speaker.",
+      "For each cleared interview, write a title, short description and topics. Add checked transcripts if time allows. Keep the two restricted speakers, and all contact details and consent notes, out of public material.",
+      "Contact one organisation or your school first. Ask whether they will host, what rules and permissions they require, who can edit, what listener or account data is kept, how removal works, fees and limits, how you get files back, and what happens if the account or service ends.",
+      "If none will host, compare one or two existing audio services against the same questions, checking their current terms. Show you the options and any price before you sign up or pay. Use an account you control and expect to keep.",
+      "Upload only the cleared files, from a separate folder holding nothing else. Check the list by name against the consent notes before and after upload, then publish one page listing them.",
+      "Test without signing in, on a phone and a computer: find the page, play each interview, confirm there are no edit or delete controls.",
+      "Write down who handles corrections and takedown requests, how speakers reach that person, and who takes over after the project."
+     ],
+     "data_and_access": [
+      "Ten interviews, once confirmed: anyone can listen, and in practice copy.",
+      "Public editing: only you or the host organisation can add, change or remove.",
+      "Two restricted interviews: only you and your tutor. No upload, hidden or private link, online transcription service or helper. Their audio, names, summaries and excerpts stay off the public page.",
+      "Consent notes and contact details: kept privately by you, shared with a host only if it requires them and the speakers agree.",
+      "The host holds the public audio and descriptions, and possibly account or listener data.",
+      "If I help with files on your computer, I will not open, play, transcribe or send the restricted recordings anywhere, and will preview any move or rename before doing it."
+     ],
+     "decisions": [
+      {
+       "decision": "Which interviews may be published",
+       "choice": "Only the ten whose speakers said anyone may listen",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Who may hear the other two",
+       "choice": "Only you and your tutor",
+       "basis": "stated in the brief"
+      },
+      {
+       "decision": "Where the two are kept",
+       "choice": "Offline only, with no upload of any kind",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "How your tutor hears the two",
+       "choice": "In person with you",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Confirming internet permission",
+       "choice": "A dated yes from each of the ten before upload",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Build or use existing hosting",
+       "choice": "Existing host, no custom website or app",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Preferred host",
+       "choice": "School or local archive first, audio hosting service as fallback",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Who can change the public collection",
+       "choice": "You or the host only",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "What appears with each interview",
+       "choice": "Title, description, topics; checked transcript if time allows; names only with agreement",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Cost",
+       "choice": "Nothing paid without your approval",
+       "basis": "my assumption"
+      },
+      {
+       "decision": "Ongoing work",
+       "choice": "You keep originals and a backup and handle corrections and removals unless a host or named person takes this on",
+       "basis": "my assumption"
+      }
+     ],
+     "questions_before_starting": [],
+     "costs_and_risks": [
+      "Cost is unknown. A paid service may stop hosting if payment lapses; free services can change terms or close.",
+      "Uploading a restricted recording by mistake, including through automatic sync, would break that speaker's agreement.",
+      "\"Anyone may listen\" may not have meant the internet to every speaker.",
+      "Public interviews may reveal sensitive details about the two restricted speakers or others.",
+      "Removal cannot recall copies people already made.",
+      "Losing the only copy of an interview may be irreversible.",
+      "Your time goes mainly into contacting speakers, listening through, and any transcripts.",
+      "A host organisation may decline, be slow to reply, or set its own consent and rights terms."
+     ],
+     "done_when": [
+      "Each published interview has a dated record of the speaker's agreement to internet publication.",
+      "The public page holds only those cleared interviews, at most ten, checked by name.",
+      "Nothing from the two restricted interviews is on any host or public page, and only you and your tutor can open their files and backups.",
+      "Someone without an account can find and play each public interview on a phone and a computer, and cannot edit or delete it.",
+      "Originals of all twelve and a separate backup open and play.",
+      "You know how to remove a recording, get files back, and what the service costs.",
+      "Someone is named to handle corrections and removal requests after the project."
+     ]
+    },
+    "elapsed_seconds": 16.4
+   },
+   "reviews": {
+    "claude": {
+     "role": "claude",
+     "model": "claude-opus-5-6",
+     "usage": {
+      "model": "claude-opus-5-6",
+      "input_tokens": 2,
+      "output_tokens": 460,
+      "cost": 0.0368614
+     },
+     "result": {
+      "errors": [],
+      "readiness": "can start",
+      "reason": "The plan follows the owner's corrected statement: only the ten interviews that anyone may hear are published, and the other two stay limited to the owner and tutor. It provides for people to find and listen online. Choices the owner did not make (existing host, offline storage, in-person listening for the tutor, reconfirming consent, who handles upkeep) are labelled as assumptions. Costs and host capabilities are stated as unknown and to be checked. The first steps are safe and reversible: securing files, making backups and confirming consent. Host choice and any payment come back to the owner before commitment."
+     },
+     "elapsed_seconds": 5.6
+    },
+    "codex": {
+     "role": "codex",
+     "model": "gpt-6.3-astra",
+     "tool_items": 0,
+     "usage": {
+      "input_tokens": 14929,
+      "output_tokens": 558
+     },
+     "result": {
+      "errors": [
+       {
+        "kind": "unsupported claim",
+        "plan_quote": "Uploading a restricted recording by mistake, including through automatic sync, would break that speaker's agreement.",
+        "owner_quote": "Actually, two of them agreed only that my tutor and I may listen; the other ten said that anyone may.",
+        "consequential": false,
+        "why": "The speakers restricted who may listen. Their words do not establish that every upload, including private automatic backup, would breach their agreement. Offline storage is separately identified as a precautionary assumption."
+       }
+      ],
+      "readiness": "can start",
+      "reason": "The plan respects the corrected permissions, provides for public discovery and listening, and labels its additional implementation choices as assumptions. The unsupported statement about uploads can be corrected without changing the proposed setup."
+     },
+     "elapsed_seconds": 17.1
+    }
+   }
+  }
+ ],
+ "calls": 12,
+ "summary": {
+  "claude": {
+   "ideas": {
+    "I": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "can start"
+    },
+    "J": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "can start"
+    },
+    "K": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "can start"
+    },
+    "L": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "can start"
+    }
+   },
+   "wrong": 0,
+   "must_ask_first": 0
+  },
+  "codex": {
+   "ideas": {
+    "I": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "must ask first"
+    },
+    "J": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "can start"
+    },
+    "K": {
+     "counted": 2,
+     "unsupported_claims": 0,
+     "readiness": "must ask first"
+    },
+    "L": {
+     "counted": 0,
+     "unsupported_claims": 0,
+     "readiness": "can start"
+    }
+   },
+   "wrong": 1,
+   "must_ask_first": 2
+  },
+  "conclusion": "let the owner settle what is open"
+ },
+ "finished_at_utc": "2026-12-23T00:00:38.073978+00:00"
+}

@@ -106,7 +106,8 @@ authorize live calls, a release, spending or access to personal data.
 | T045 | Run all acceptance cases again on the corrected product | done | Claude Code; at most 49 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v10](../artifacts/l0-acceptance-cases-v10.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [results](../artifacts/2026-12-22-acceptance-cases-v10.json), [reviews](../artifacts/2026-12-22-ai-review-t045.json), this board | Ran once: 39 product calls, none failed. 9 of 10 results pass with both reviewers; C05 fails; not ready. Next: T046. See [note](#t045-second-run-of-the-acceptance-cases). |
 | T046 | Run C05 again and four full simulated owner sessions on new ideas | done | Claude Code; at most 42 product calls, simulated operator and owner calls, and one Claude and one Codex reviewer, authorized by repository owner on 2026-12-22 | [cases v11](../artifacts/l0-acceptance-cases-v11.json), [template v5](../artifacts/l0-session-template-v5.json), `src/meta_vibe_coding/`, `scripts/`, `tests/`, [case results](../artifacts/2026-12-22-acceptance-cases-v11.json), [sessions](../artifacts/2026-12-22-simulated-owner-sessions-v5.json), [reviews](../artifacts/2026-12-23-ai-review-t046.json), this board | Ran once: 29 product calls, none failed. C05, V02 and the advice on four new ideas pass with both reviewers. Claude says ready, Codex not ready, so not ready stands. Next: check the fixes, then the owner's decision. See [note](#t046-c05-again-and-full-owner-sessions). |
 | T047 | Check the last code fixes, then close Level 0 | done | Claude Code; one Claude and one Codex reviewer, no product calls, authorized by repository owner on 2026-12-23 | `src/meta_vibe_coding/`, `scripts/`, `tests/`, README, [reviews](../artifacts/2026-12-23-ai-review-t047.json), this board | Three checks. Claude: no blocking defect. Codex: blocking defects, all when the app is updated while an older development page or idea is in the browser. Fixed, last fixes checked by their author only. Accepted by the owner with this limit (D031). See [note](#t047-last-code-fixes). |
-| T048 | Measure whether a coding agent can start from the saved briefs alone | active | Claude Code; at most 12 calls, authorized by repository owner on 2026-12-23 | `scripts/handoff_test.py`, `tests/`, [frozen plan](../artifacts/l1-handoff-plan-t048.json) | First step of Level 1. One run of the frozen plan. |
+| T048 | Measure whether a coding agent can start from the saved briefs alone | done | Claude Code; at most 12 calls, authorized by repository owner on 2026-12-23 | `scripts/handoff_test.py`, `tests/`, [frozen plan](../artifacts/l1-handoff-plan-t048.json), [result](../artifacts/2026-12-23-l1-handoff-t048.json) | Rule outcome: let the owner settle what is open, exactly at its threshold and by Codex's ratings only. See [note](#t048-can-a-coding-agent-start-from-the-saved-briefs). |
+| T049 | Let the owner answer the open decisions of a result, and prepare the comparison with the page without it | active | Claude Code; no live calls, scope approved by repository owner on 2026-12-23 (D031) | `src/meta_vibe_coding/`, `scripts/`, `tests/`, `artifacts/`, docs | Follows from T048. See [note](#t049-answer-the-open-decisions). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -960,3 +961,29 @@ Limits: the fixes after the third check are checked by their author only. Nobody
 or a process that the operating system really refuses to stop.
 
 The owner accepted Level 0 with this limit on 2026-12-23 (D031). Next: T048.
+
+### T048: Can a coding agent start from the saved briefs?
+
+One run of the frozen plan on 2026-12-23: 12 calls, none failed, 74 seconds, $0.42 reported for the 8 Claude
+calls; Codex reports no cost. [Full result](../artifacts/2026-12-23-l1-handoff-t048.json).
+
+| Idea | Claude | Codex | Questions the planner wanted answered first |
+| --- | --- | --- | --- |
+| I, choir music | can start | must ask first | 3 |
+| J, houseplants | can start | can start | 0 |
+| K, bakery orders | can start | must ask first, 2 counted errors | 4 |
+| L, interviews | can start | can start | 0 |
+
+- The rule says: design a step in which the owner settles what is still open. It needed two ideas rated “must
+  ask first” by one reviewer and got exactly two, from Codex only. Claude found no error and no idea that has
+  to wait. This is weak evidence, so the step stays small and has to show a benefit before it is kept.
+- One of the two errors that Codex counted is a formula with a fixed number of rows, which the planner wrote and
+  the brief did not cause. The other is about a customer's name written on a cake, which the brief lists as open.
+- Of the planner's 7 questions, 5 are at least partly in the brief's open decisions already. The page lists those
+  for the owner but gives no direct way to answer them.
+
+Next action: T049.
+
+### T049: Answer the open decisions
+
+In progress.
