@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- This rule stops the page from loading or sending anything over the internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scale file to stock rows</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 0.2rem 0.7rem; text-align: left; }
+  .warn { background: #fff3cd; border-left: 5px solid #b58100; padding: 0.5rem 1rem; }
+  button { font-size: 1.1rem; padding: 0.5rem 1rem; }
+  label { display: block; margin: 0.5rem 0; }
+</style>
+</head>
+<body>
+<h1>Scale file to stock rows</h1>
+<label><b>1. This week's file from the scale</b><br><input type="file" id="scale"></label>
+<label><b>2. Optional:</b> your stock list saved as CSV, to warn you about rows already in it<br><input type="file" id="stock" accept=".csv"></label>
+<div id="result"></div>
+
+<script id="logic">
+// Food names found in the sample week and in the stock list.
+const FOODS = ['APPLES', 'BEANS TINNED', 'BEANS, DRIED', 'BREAD', 'CARROTS', 'FLOUR 1KG',
+  'MILK UHT', 'PASTA 500G', 'POTATOES', 'RICE', 'TOMATOES TINNED'];
+
+function realDate(year, month, day) {
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
+  return d.toISOString().slice(0, 10);
+}
+
+// Splits CSV text into rows of cells. Handles quoted cells.
+function csvCells(text, separator) {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === separator) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+// Reads the stock list. A spreadsheet may save dates and decimals in different styles.
+function readStockList(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const separator = text.split('\n')[0].includes(';') ? ';' : ',';
+  const rows = [];
+  let unread = 0;
+  for (const cells of csvCells(text, separator).slice(1)) {
+    if (cells.every(c => c.trim() === '')) continue;
+    const [rawDate, rawFood, rawWeight] = cells.map(c => c.trim());
+    let date = null, m;
+    if ((m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(rawDate))) date = realDate(+m[1], +m[2], +m[3]);
+    else if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d\d)$/.exec(rawDate)))
+      date = realDate(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+    const number = /^\d+([.,]\d+)?$/.test(rawWeight || '') ? Number(rawWeight.replace(',', '.')) : NaN;
+    if (date && rawFood && !isNaN(number)) rows.push({ date, food: rawFood, weight: number.toFixed(3) });
+    else unread++;
+  }
+  return { rows, unread };
+}
+
+// Reads the scale file. Text from K and N lines is never put into the result.
+function readScaleFile(text, extraFoods = []) {
+  const known = new Set([...FOODS, ...extraFoods]);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
+  const blocks = [];
+  let stray = 0;
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    if (line === '') continue;
+    if (line.startsWith('@')) {
+      const m = /^@(\d+)$/.exec(line);
+      blocks.push({ number: m ? '@' + m[1] : null, lines: [] });
+    } else if (blocks.length) blocks[blocks.length - 1].lines.push(line);
+    else stray++;
+  }
+
+  // Used only to make sure a collector's name is never shown as a "new food".
+  const names = [];
+  for (const b of blocks) for (const line of b.lines) {
+    const m = /^\s*K\s+(.+)$/i.exec(line);
+    if (m) names.push(m[1].trim().toUpperCase());
+  }
+
+  const timesSeen = new Map();
+  for (const b of blocks) timesSeen.set(b.number, (timesSeen.get(b.number) || 0) + 1);
+
+  const added = [], held = [], askFood = [];
+  let collections = 0, previous = 'the start of the file';
+  for (const b of blocks) {
+    const label = b.number || 'the weighing after ' + previous;
+    if (b.number) previous = b.number;
+    const values = {};
+    let isCollection = false, strange = false, twice = false;
+    for (const line of b.lines) {
+      // Any line that begins with K on its own counts as a collection.
+      if (/^\s*K(\s|$)/i.test(line)) { isCollection = true; continue; }
+      const m = /^([DPWNTU])(?: (.*))?$/.exec(line);
+      if (!m) { strange = true; continue; }
+      const code = m[1];
+      if (code === 'D' || code === 'P' || code === 'W') {
+        if (code in values) twice = true;
+        values[code] = (m[2] || '').trim();
+      }
+    }
+
+    if (isCollection) {
+      collections++;
+      // Two weighings run together: the one without a name would be lost unnoticed.
+      if (twice) held.push({ number: label, reason: 'Looks like two weighings run together, one of them a collection. Check whether food also came in.' });
+      continue;
+    }
+
+    let date = null, weight = null, m;
+    if ((m = /^(\d\d)(\d\d)(\d\d)$/.exec(values.D || ''))) date = realDate(2000 + +m[3], +m[2], +m[1]);
+    if ((m = /^(\d{3}),(\d{3})$/.exec(values.W || '')) && +(m[1] + m[2]) > 0) weight = +m[1] + '.' + m[2];
+    const food = values.P || '';
+
+    const problems = [];
+    if (!b.number) problems.push('its number is unreadable');
+    else if (timesSeen.get(b.number) > 1) problems.push('this number appears more than once');
+    if (strange) problems.push('it has a line the page does not understand');
+    if (twice) problems.push('it has two dates, products or weights');
+    if (!date) problems.push('the date is missing or unreadable');
+    if (!food) problems.push('the product is missing');
+    if (!weight) problems.push('the weight is missing, zero or unreadable');
+
+    const isKnown = known.has(food);
+    // An unknown product is offered for confirmation only if it looks like a button name.
+    const canAsk = !isKnown && /^[A-Z0-9][A-Z0-9 ,.&%()\/'+-]{0,39}$/.test(food) &&
+      !names.some(n => food.toUpperCase().includes(n) || n.includes(food.toUpperCase()));
+    if (food && !isKnown && !canAsk) problems.push('the product is not one the page knows');
+
+    if (problems.length) {
+      held.push({ number: label, reason: 'Not added: ' + problems.join('; ') + '.',
+        date, food: isKnown ? food : null, weight });
+    } else if (isKnown) added.push({ number: label, date, food, weight });
+    else askFood.push({ number: label, date, food, weight });
+  }
+
+  return { total: blocks.length, added, held, askFood, collections, stray,
+    cutOff: blocks.length > 0 && !/[\r\n]$/.test(text) };
+}
+
+function makeCsv(rows) {
+  const cell = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  return ['date,product,weight_kg', ...rows.map(r => [r.date, r.food, r.weight].map(cell).join(','))].join('\r\n') + '\r\n';
+}
+
+// How many of the new rows are already in the stock list (each old row counts once).
+function countAlreadyThere(rows, stockRows) {
+  const key = r => JSON.stringify([r.date, r.food.toUpperCase(), r.weight]);
+  const left = new Map();
+  for (const r of stockRows) left.set(key(r), (left.get(key(r)) || 0) + 1);
+  return rows.filter(r => {
+    const n = left.get(key(r)) || 0;
+    if (n) left.set(key(r), n - 1);
+    return n > 0;
+  });
+}
+</script>
+
+<script id="screen">
+const scaleInput = document.getElementById('scale');
+const stockInput = document.getElementById('stock');
+const result = document.getElementById('result');
+let scaleText = null, stock = null, confirmed = new Set(), latest = 0;
+
+function add(tag, text, parent = result, className) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (className) el.className = className;
+  parent.appendChild(el);
+  return el;
+}
+
+function table(headings, rows) {
+  const t = add('table');
+  const head = add('tr', undefined, t);
+  headings.forEach(h => add('th', h, head));
+  for (const row of rows) {
+    const tr = add('tr', undefined, t);
+    row.forEach(v => add('td', v, tr));
+  }
+}
+
+function show() {
+  result.textContent = '';
+  if (scaleText === null) return;
+  const stockFoods = stock ? stock.rows.map(r => r.food) : [];
+  const r = readScaleFile(scaleText, stockFoods);
+  if (!r.total) {
+    add('p', 'No weighings found. Is this the file from the scale?', result, 'warn');
+    return;
+  }
+  const rows = [...r.added, ...r.askFood.filter(a => confirmed.has(a.food))];
+  const waiting = r.askFood.filter(a => !confirmed.has(a.food));
+
+  add('h2', 'Summary');
+  add('p', r.total + ' weighings in the file: ' + rows.length + ' to add, ' + r.collections +
+    ' collections left out, ' + (r.held.length + waiting.length) + ' for you to check.');
+  if (r.stray) add('p', 'The file has ' + r.stray + ' line(s) before the first weighing. Check the file.', result, 'warn');
+  if (r.cutOff) add('p', 'The file stops in the middle of a line, so it may be incomplete. Check the last weighings, or copy the file from the scale again.', result, 'warn');
+
+  if (r.askFood.length) {
+    add('h2', 'Products the page does not know');
+    add('p', 'Tick a box only if it is a food. Its rows are then added.');
+    for (const food of new Set(r.askFood.map(a => a.food))) {
+      const label = add('label');
+      const box = add('input', undefined, label);
+      box.type = 'checkbox';
+      box.checked = confirmed.has(food);
+      box.onchange = () => { box.checked ? confirmed.add(food) : confirmed.delete(food); show(); };
+      const numbers = r.askFood.filter(a => a.food === food).map(a => a.number);
+      add('span', ' ' + food + ' (' + numbers.join(', ') + ')', label);
+    }
+  }
+
+  if (r.held.length) {
+    add('h2', 'Check these on the shelf and type them yourself');
+    table(['Number', 'Why', 'Date', 'Product', 'Kilos'],
+      r.held.map(h => [h.number, h.reason, h.date || '', h.food || '', h.weight || '']));
+    add('p', 'Write these numbers down before you close the page.');
+  }
+
+  if (stock) {
+    const there = countAlreadyThere(rows, stock.rows);
+    if (!stock.rows.length) add('p', 'The page could not read any rows in the stock list, so it has NOT checked for repeats.', result, 'warn');
+    else {
+      if (stock.unread) add('p', stock.unread + ' row(s) in the stock list could not be read and were not checked for repeats.', result, 'warn');
+      if (there.length) add('p', there.length + ' of these ' + rows.length + ' rows look like rows already in your stock list (' +
+        there.map(x => x.number).join(', ') + '). Have you added this file before? Identical weighings can be real, so nothing has been removed.', result, 'warn');
+      else add('p', 'None of the new rows were found in your stock list.');
+    }
+  }
+
+  add('h2', 'Rows to add');
+  if (!rows.length) { add('p', 'There are no rows to add.'); return; }
+  const button = add('button', 'Save these ' + rows.length + ' rows as a CSV file');
+  button.onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([makeCsv(rows)], { type: 'text/csv' }));
+    const dates = rows.map(x => x.date).sort();
+    link.download = 'new-rows-' + dates[0] + '-to-' + dates[dates.length - 1] + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+  add('p', '');
+  table(['Number', 'Date', 'Product', 'Kilos'], rows.map(x => [x.number, x.date, x.food, x.weight]));
+}
+
+async function chosen() {
+  const mine = ++latest;
+  result.textContent = '';
+  scaleText = stock = null;
+  confirmed = new Set();
+  try {
+    const newScale = scaleInput.files[0] ? await scaleInput.files[0].text() : null;
+    const newStock = stockInput.files[0] ? readStockList(await stockInput.files[0].text()) : null;
+    if (mine !== latest) return;
+    scaleText = newScale;
+    stock = newStock;
+    show();
+  } catch (e) {
+    add('p', 'A file could not be opened. Choose it again.', result, 'warn');
+  }
+}
+scaleInput.onchange = stockInput.onchange = chosen;
+</script>
+</body>
+</html>

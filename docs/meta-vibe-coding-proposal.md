@@ -143,7 +143,8 @@ Add as little as the evidence asks for:
 Step 1 was run on 2026-12-23 ([T048](work-board.md#t048-can-a-coding-agent-start-from-the-saved-briefs)) and led to
 step 3. The new step showed no clear benefit in [T050](work-board.md#t050-comparison-with-and-without-the-step) and was taken out
 ([D032](decisions.md#d032-keep-the-page-without-a-step-for-open-decisions)). Step 4 is built: the page gives the words for
-handing over the brief (T051).
+handing over the brief (T051). In [T054](work-board.md#t054-from-a-brief-to-a-working-result) two coding agents built working tools
+from saved briefs; whether they needed the brief is not yet tested.
 
 ## Examples that guide development
 

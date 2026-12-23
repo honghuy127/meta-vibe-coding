@@ -1,0 +1,128 @@
+HARVEST CONTEST   /   Offline practice on one Mac
+
+Use made-up awards only. There is no need for internet, accounts, a
+subscription or any new software. Use Python 3.8 or later and a current
+browser such as Safari or Chrome. Node is only used for an optional test.
+
+1   START
+
+Unzip the folder if needed. Keep all its contents together somewhere
+writable on the Mac, outside shared or cloud-synced folders.
+
+Double-click Start Harvest.command. A Terminal window opens. Leave it
+open while you practise. If the browser doesn't open, copy the entire
+private link from Terminal into the browser, including everything after #.
+Keep that link and the start page private.
+
+If the Mac won't open the launcher, the helper can open Terminal, type
+cd followed by a space, drag the unzipped Harvest Trial folder into
+Terminal, then press Return. Run this command in that folder.
+
+    python3 harvest.py --open
+
+If the address is in use, check for an earlier copy still running.
+The trial uses only this Mac (127.0.0.1), on ports 8765 and 8766.
+
+2   OPEN THE FIVE WINDOWS
+
+From the start page click Owner, Ann, Ben, Cas and Hall in turn. If the
+browser opens tabs, drag each tab out to make a window. Keep the start
+page for reopening windows.
+
+• Ann, Ben and Cas can give awards to any household as often as needed.
+  Choose a household, choose an award and check the Send button before
+  clicking. Wait for the saved entry number.
+• You and all three judges see the private record, newest first. You
+  can see all totals in Owner. Only you and Ann can remove an entry.
+• Hall shows household numbers (with #) and totals, highest first down
+  each column, left to right. Equal totals share a place. Tied households
+  appear in number order. All leaders above zero are highlighted.
+  It checks for updates every second while visible.
+
+Project only the Hall window. Keep the start page, Terminal, private
+windows and printed record out of view. Someone watching a total change
+might guess the last award. Anyone controlling the Mac could access
+the private windows, links or saved file. This rehearsal does not verify
+people's identities. Do not use real judging data. Going online will
+require a separate decision and approval.
+
+3   TRY THIS WITH A FRESH RECORD
+
+Use a judge window for each award. Watch #5 in Hall after each step.
+
+    Ann   gives #5   4 points             #5 totals 4
+    Ben   gives #5   2 points             #5 totals 6
+    Cas   gives #4   a rake               #5 totals 4
+    Ann   gives #4   a rake               #5 totals 0
+    Ben   gives #5   a helping hand       #5 totals 0
+    Cas   gives #5   a helping hand       #5 totals 0
+    Ann   gives #5   3 points             #5 totals 6
+    Ben   gives #4   a rake               #5 totals 0
+    Cas   gives #5   1 point              #5 totals 1
+
+In Ann, click Remove beside Ben's last rake. The preview should show
+#5 changing from 1 to 7. Click Remove entry. Check that Hall now shows
+7 and that the record still shows who removed the rake.
+
+In Owner, remove Ann's award of 3 points. The helping hands now apply
+to Cas's 1 point, so #5 should show 2. Give #8 two points to try a tie.
+Check that Ben and Cas see the record but have no Remove buttons.
+
+4   KEEPING THE SCORE
+
+The Mac gives each accepted action a number. This sets the order, even
+when several judges submit at once. Every separate submission counts.
+There is no automatic decision about disagreements.
+
+A rake cancels the latest remaining points of the next higher number,
+including doubling. A rake for #30 or one with no points to cancel
+expires immediately. Helping hands wait for that household's next
+points, through any rakes, and double only once. Cancelling doubled
+points with a rake does not restore the hand.
+
+Remove a mistake only after reviewing the preview. Choose Keep entry
+to cancel. If another award arrives before confirmation, review again.
+The system keeps a record of the removal and replays everything else.
+There is no undo button. A replacement award goes at the end.
+
+5   IF SOMETHING STOPS WORKING
+
+Print Paper backup.html before the trial if you want blank sheets.
+Print list in a private window prints the current record, newest first.
+Keep both kinds of paper private.
+
+If a save is uncertain, use Check and retry in that same window.
+It reuses the submission number to prevent counting the award twice.
+If the Mac stops, continue on paper. Agree on one person to number
+the awards in the order received. Record every award exactly as given.
+Check the last saved entries when restarting before adding anything
+from paper. Enter missing awards once each, in order.
+
+6   STOP AND REOPEN
+
+Close the browser windows. In the Terminal window press Control and C
+together. Accepted entries are saved automatically in the Records folder
+in practice.sqlite3. To keep a copy, copy the Records folder after
+stopping. Keep copies private.
+
+Double-click Start Harvest.command again to resume. Use the new start
+page each time. Old private links expire on restart.
+
+For another practice without changing this record, stop first. From
+the same folder in Terminal the helper can run
+
+    python3 harvest.py --book practice2 --open
+
+A new name starts empty. An existing name resumes that record. The
+double-click launcher always resumes practice.
+
+OPTIONAL CHECKS FOR THE HELPER
+
+From the Harvest Trial folder, these use only Python and Node and
+temporary made-up data. They do not change your practice scores.
+
+    python3 -m unittest discover -s tests -v
+    node tests/screens.js
+
+These checks simulate requests and browser controls. Use the walkthrough
+above to check the real browser, screen and restart on the Mac.

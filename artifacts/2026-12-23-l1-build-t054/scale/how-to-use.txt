@@ -1,0 +1,35 @@
+SCALE FILE TO STOCK ROWS
+
+Each week
+1. Keep a copy of your stock list (copy the file and add today's date to its name).
+2. Double-click scale-to-stock.html. It opens in your web browser.
+3. Under 1, choose this week's file from the scale.
+4. Optional but useful: under 2, choose your stock list saved as CSV.
+   This lets the page warn you if you seem to have added the file already.
+5. Read the summary and any yellow warnings.
+6. Write down the numbers under "Check these on the shelf".
+7. Click "Save these rows as a CSV file". It usually goes to your Downloads folder.
+8. Open that file, select the rows below the headings, copy them,
+   and paste them at the bottom of your stock list.
+9. Check the number of rows pasted matches the summary, then save.
+   If something went wrong, go back to the copy from step 1.
+
+The first time
+Compare several rows with the scale's file, especially dates and kilos.
+Check the dates still show the right day and month in your spreadsheet,
+and that 2.267 means about two kilos, not two thousand.
+
+Good to know
+- The page does not change the scale's file or your stock list.
+- A weighing with a K line is left out. N, T and U lines are ignored.
+- The page shows and saves nothing from K or N lines.
+- If you tick a new food, the tick is not remembered. Once that food is in your
+  stock list, choosing the stock list (step 4) makes the page recognise it.
+- The scale's files contain names. Keep them where only you can open them,
+  and do not email them or give them to a helper.
+
+For the helper
+Give them scale-to-stock.html, how-to-use.txt, test.js and the made-up sample.txt.
+To run the checks on a Mac: open Terminal in the folder and type  node test.js
+Then open scale-to-stock.html and try sample.txt. Expected: 40 weighings,
+25 to add, 15 collections left out, 0 to check.

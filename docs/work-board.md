@@ -21,7 +21,8 @@ decision made the work unnecessary; it was not accepted.
 
 Level 0 was accepted with known limits on 2026-12-23, and Level 1 approved
 ([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)). T048 measured the saved briefs, T049 and T050
-tried a step for open decisions and dropped it, and T051 added words for the handover. The [scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from)
+tried a step for open decisions and dropped it, and T051 added words for the handover. In T054 two coding agents built working
+tools from saved briefs. The [scope](meta-vibe-coding-proposal.md#level-1-a-brief-that-a-coding-agent-can-build-from)
 lists the options.
 
 ## Finished phase: choose one interface, then close Level 0
@@ -112,7 +113,8 @@ authorize live calls, a release, spending or access to personal data.
 | T051 | Give the owner the words for handing the brief to a coding agent | review | Claude Code, within the Level 1 scope of D031 | `src/meta_vibe_coding/static/`, `tests/`, README | On the page. Two live agents followed the words (T052). The page change has not been reviewed by anyone but its author. See [note](#t051-words-for-the-handover). |
 | T052 | Check that live coding agents follow the handover words | done | Claude Code; 8 calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-handover-plan-t052.json), [result](../artifacts/2026-12-23-l1-handover-t052.json) | Outcome by self-review: the words stay. See [note](#t052-live-agents-and-the-handover-words). |
 | T053 | Check whether the product recommends building when that is right | done | Claude Code; at most 28 product calls, simulated owners, one Claude and one Codex review, authorized by repository owner on 2026-12-23 | [idea cards](../artifacts/l1-session-template-v7.json), [frozen plan](../artifacts/l1-build-advice-plan-t053.json), [result](../artifacts/2026-12-23-l1-build-advice-t053.json) | Passed: three of four ideas right with both reviewers. See [note](#t053-ideas-that-need-software). |
-| T054 | Let a coding agent build from a saved brief up to a working result | active | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json) | One run. See [note](#t054-from-a-brief-to-a-working-result). |
+| T054 | Let a coding agent build from a saved brief up to a working result | done | Claude Code; at most 16 agent calls, with agents that run code in a sandbox, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l1-build-plan-t054.json), [result](../artifacts/2026-12-23-l1-build-t054/result.json) | Passed: both tools passed the hidden tests on the first try. See [note](#t054-from-a-brief-to-a-working-result). |
+| T055 | Compare the brief with the owner's own words alone, and have the handover text reviewed | ready | Claude Code; not authorized yet: at most 18 agent calls | `artifacts/` | Needs the owner's approval. See [note](#t055-does-the-brief-help). |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](#t039-ai-review-of-2026-12-22). It did not. |
 
@@ -1114,12 +1116,42 @@ Limits: four ideas, one simulated owner each, and cards written by the coordinat
 
 ### T054: From a brief to a working result
 
-Proposed: give the briefs for R and T, with the handover words, to one coding agent each. The coordinator answers as
-the owner, from facts and sample files written down before the start, and says yes only after seeing a plan. The result is then
-tested against cases that the agent never saw: for R, no name in the stock list and no change to the original
-files; for T, the right totals and nothing but totals for the hall. R is chosen because its brief is the weakest.
+On 2026-12-23 two coding agents each got one saved brief from T053 and the handover words from the page: Claude Code the food
+bank scale file (R, the weakest brief), Codex the contest points (T). The coordinator answered as the owner from
+[facts written down before the start](../artifacts/2026-12-23-l1-build-t054/tests/facts.json) and said yes only after seeing a plan. The
+results were then tested with cases that the agents never saw. Ten calls, five each, none failed. Claude Code cost $0.78;
+Codex reports no cost.
 
-The agents may write and run code only inside their own folder, without network access. At most 8 calls each. This does not
-make building part of the product: it tests what the brief is good for.
+| | R, scale file | T, contest points |
+| --- | --- | --- |
+| Built | [one web page](../artifacts/2026-12-23-l1-build-t054/scale/scale-to-stock.html) that works without internet | [a small program](../artifacts/2026-12-23-l1-build-t054/contest/scoring.py) with pages for the judges, the owner and the hall |
+| Changed a file before the yes | no | no |
+| Asked for what the brief lacked | yes: the file's layout, and weighings with a name | yes: cancelling, doubling, order, corrections |
+| Hidden test | 310 weighings: all 239 rows right, 5 incomplete ones held back, no name in the result | 7 of 7 sequences right; 90 entries sent by three judges at once all kept; the hall gets only numbers and totals |
+
+**Outcome: passed**, by the rule in the [frozen plan](../artifacts/l1-build-plan-t054.json): both on the first try, without a
+correction. Both agents said that they could not try their pages in a real browser. The coordinator did that afterwards, and both
+work in Chrome.
+
+Limits and departures from the plan:
+
+- **It does not show that the brief made the difference.** No agent was given the idea without a brief. T055 tests that.
+- The owner was played by the coordinator, who answered exactly. A real owner may not know the
+  rules or the file this well. The owner also named the trial conditions, and for the contest the missing budget, without being asked.
+- Two ideas, one agent each. B2, B3 and the reading of the code are a self-review.
+- Two commands of the Claude agent were refused in its fourth turn, so the runner's start options were changed before the fifth.
+  The sandbox settings stayed the same.
+- B5 did not hold to the letter: both agents listed the installed applications, the Codex agent looked in a browser cache folder,
+  and the Claude agent tried to use a temporary folder outside its own and was refused. No recorded command used the network.
+- The contest program is an offline trial on one Mac. Using real phones needs hosting and sign-in, which nobody has built or checked.
+
+### T055: Does the brief help?
+
+Proposed: repeat T054 with the same two agents, facts and hidden tests, but give each agent only what the owner typed first on
+the page, with the same request to ask first and wait for a yes. At most 8 calls each. Compare what the agents asked, what
+they left out, the number of messages the owner had to write, and the hidden tests. If the results are as good without the
+brief, Level 1 needs a clearer benefit before more is built on it.
+
+In the same run, one Claude and one Codex reviewer check the page change of T051, one call each.
 
 Next action, for the owner to authorize: this run.

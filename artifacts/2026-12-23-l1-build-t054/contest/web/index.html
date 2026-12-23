@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harvest • Private</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 58 54" width="47" height="45" aria-hidden="true">
+      <path d="M28 19Q32 4 18 3Q21 15 28 14M30 15Q32 1 49 4Q45 14 30 15" fill="#396b4d"/>
+      <path d="M29 18Q28 10 37 3" fill="none" stroke="#214637" stroke-width="3"/>
+      <g fill="#ea8142" stroke="#793e1d" stroke-width="1.4">
+        <ellipse cx="16" cy="32" rx="13" ry="16"/><ellipse cx="42" cy="32" rx="13" ry="16"/>
+        <ellipse cx="29" cy="32" rx="19" ry="18" fill="#f09343"/><ellipse cx="29" cy="32" rx="9" ry="19" fill="#ffb75c"/>
+      </g>
+    </svg>
+    Harvest
+  </div>
+  <div class="right"><span id="book"></span><span id="role">Private</span></div>
+</header>
+<main>
+  <p id="connection" role="alert">Opening…</p>
+  <section id="desk" hidden>
+    <div class="intro">
+      <div class="eyebrow">Street contest · Offline practice</div>
+      <h1>Open a window</h1>
+      <p>Each link opens a separate tab or window on this Mac. Use made-up scores and keep this page private.</p>
+    </div>
+    <div id="links"></div>
+    <p>Project only the hall window. Drag a tab out to give it its own window.</p>
+  </section>
+  <div id="work" hidden>
+    <section id="panel">
+      <div id="judge" hidden>
+        <h1>Give an award</h1>
+        <h2>Household <span id="chosen"></span></h2>
+        <div id="houses" class="grid" role="group" aria-label="Household"></div>
+        <h2>Award</h2>
+        <div id="awards" role="group" aria-label="Award">
+          <div id="points" class="grid"></div>
+          <div id="specials" class="grid"></div>
+        </div>
+        <button id="send" class="primary" disabled>Send award</button>
+      </div>
+      <div id="owner" hidden>
+        <h1>Household totals</h1>
+        <p>Highest first · Tied scores share a place</p>
+        <div id="standings"></div>
+      </div>
+      <div id="receipt" role="status"></div>
+      <button id="retry" hidden>Check and retry</button>
+      <details><summary>Scoring rules</summary>
+        <p>A helping hand doubles this household’s next points. Extra hands still give just one double. A rake leaves hands waiting.</p>
+        <p>A rake cancels the latest remaining points of the next higher house, including any doubling. No points or no neighbour means no effect. A used hand stays used.</p>
+        <p>Every award counts in arrival order. Removing one replays all others. Only the owner and Ann can remove entries.</p>
+      </details>
+    </section>
+    <section id="log">
+      <div class="row"><h2>Private record</h2><button id="print">Print list</button></div>
+      <p id="count"></p>
+      <p id="waiting"></p>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+<dialog aria-labelledby="question">
+  <h2 id="question">Remove this entry?</h2>
+  <p id="target"></p>
+  <div id="delta"></div>
+  <p>The original stays in the record. All other awards will be worked out again in order.</p>
+  <div class="row"><button id="cancel">Keep entry</button><button id="confirm">Remove entry</button></div>
+</dialog>
+</body>
+</html>
