@@ -1137,7 +1137,7 @@ Limits: four ideas, one simulated owner each, and cards written by the coordinat
 On 2026-12-23 two coding agents each got one saved brief from T053 and the handover words from the page: Claude Code the food
 bank scale file (R, the weakest brief), Codex the contest points (T). The coordinator answered as the owner from
 [facts written down before the start](../artifacts/2026-12-23-l1-build-t054/tests/facts.json) and said yes only after seeing a plan. The
-results were then tested with cases that the agents never saw. Ten calls, five each, none failed. Claude Code cost $0.78;
+results were then tested with cases that the agents never saw. Ten calls, five each, none failed. Claude Code cost $0.43 (first recorded as $0.78, by adding up running totals);
 Codex reports no cost.
 
 | | R, scale file | T, contest points |
@@ -1168,7 +1168,7 @@ Limits and departures from the plan:
 ### T055: Does the brief help?
 
 On 2026-12-23 the same two agents got the same two ideas, but only the owner's first message and the same request to ask first
-and wait for a yes. The owner's facts, files and hidden tests were those of T054. Eleven calls (R six, T five), none failed; Claude Code cost $0.92.
+and wait for a yes. The owner's facts, files and hidden tests were those of T054. Eleven calls (R six, T five), none failed; Claude Code cost $0.42 (first recorded as $0.92, by adding up running totals).
 
 | | With the brief (T054) | Without (T055) |
 | --- | --- | --- |

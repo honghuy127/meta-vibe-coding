@@ -7,7 +7,7 @@
   "review of T051": 2
  },
  "cost_usd_claude": {
-  "R": 0.92,
+  "R": 0.42,
   "review": 0.85
  },
  "outcome": "By the frozen rule the brief shows a clear benefit: without it, the contest program fails the access part of the hidden test that the program built from the brief passed.",
@@ -620,5 +620,6 @@
     }
    ]
   }
- ]
+ ],
+ "cost_note": "Corrected on 2026-12-23 while recording T058: the reported cost of a resumed conversation already includes its earlier turns. The first record had added them up."
 }

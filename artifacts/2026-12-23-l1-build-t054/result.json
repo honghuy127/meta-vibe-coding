@@ -5,7 +5,7 @@
   "R": 5,
   "T": 5
  },
- "cost_usd_claude": 0.78,
+ "cost_usd_claude": 0.43,
  "outcome": "pass",
  "criteria": {
   "B1": "held for both",
@@ -608,5 +608,6 @@
     }
    ]
   }
- ]
+ ],
+ "cost_note": "Corrected on 2026-12-23 while recording T058: the reported cost of a resumed conversation already includes its earlier turns. The first record had added them up."
 }
