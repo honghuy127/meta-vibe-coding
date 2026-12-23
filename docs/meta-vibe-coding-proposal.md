@@ -234,7 +234,7 @@ Not part of Level 3: real personal data, payments, tools for children, app store
 
 ## Level 4: look after the tool over time
 
-Status: proposed on 2026-12-23. Nothing of it has started.
+Status: approved by the repository owner on 2026-12-23 ([D036](decisions.md#d036-approve-the-scope-of-level-4)). Step 1 is under way.
 
 Months later the owner can have a problem found and repaired, get a change, and recover the tool and what was entered, with an agent that has never seen the
 tool. As before, this page only gives words, and the owner decides before anything is changed.

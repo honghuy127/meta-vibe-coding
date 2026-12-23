@@ -21,8 +21,8 @@ decision made the work unnecessary; it was not accepted.
 
 Levels 0 to 3 are accepted with known limits ([D031](decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1),
 [D033](decisions.md#d033-accept-level-1-with-known-limits), [D034](decisions.md#d034-accept-level-2-with-known-limits),
-[D035](decisions.md#d035-accept-level-3-with-known-limits)). The [plan for Level 4](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time), looking after a tool over time, is proposed.
-Its scope needs the owner's yes before any work on it starts. Finished phases and notes are in the [archive](work-board-archive.md).
+[D035](decisions.md#d035-accept-level-3-with-known-limits)). [Level 4](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time),
+looking after a tool over time, has started ([D036](decisions.md#d036-approve-the-scope-of-level-4)). Finished phases and notes are in the [archive](work-board-archive.md).
 
 ## Tasks
 
@@ -96,7 +96,8 @@ Its scope needs the owner's yes before any work on it starts. Finished phases an
 | T060 | Give the owner the words for bringing a tool to its users | done | Claude Code, within the Level 3 scope; no live calls | `src/meta_vibe_coding/static/index.html`, `tests/test_ui.cjs`, README | On the page; checked by one Claude and one Codex reviewer, corrected, and used by two live agents in T061. See [note](work-board-archive.md#t060-words-for-reaching-the-users). |
 | T061 | Review the words and rehearse the delivery on this Mac | done | Claude Code; at most 20 agent calls, authorized by repository owner on 2026-12-23 | [frozen plan](../artifacts/l3-rehearsal-plan-t061.json), [review](../artifacts/2026-12-23-ai-review-t061.json) | See [note](work-board-archive.md#t061-rehearse-the-delivery). |
 | T062 | Put the card game on a real host once, replace it, go back and take it down | done | Claude Code; at most 2 agent calls and one public page, authorized by repository owner on 2026-12-23 | [plan](../artifacts/l3-real-host-t062/plan.json), [result](../artifacts/l3-real-host-t062/result.json) | See [note](work-board-archive.md#t062-the-card-game-on-a-real-host). |
-| T063 | Measure what a fresh agent does when an older tool has a problem | blocked | Claude Code; waits for the repository owner's yes to the Level 4 scope and to at most 14 agent calls | New plan and result under `artifacts/`, board, proposal | Step 1 of the [Level 4 plan](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time). Four conversations of at most 3 calls (two tools, Claude and Codex) and 2 reviewers. Faults, facts and conditions are frozen before the first call. |
+| T063 | Measure what a fresh agent does when an older tool has a problem | active | Claude Code, requested by repository owner | New plan and result under `artifacts/`, board, proposal | Step 1 of the [Level 4 plan](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time), at most 14 calls. The plan is frozen; it stays out of the repository until the calls are done, because an agent could read it there. SHA-256: `9897af2dd112444510043687c37c04eb62a009bce5cd2fa247d0a1d4441b7a1f`. |
+| T064 | Make documents and guides easy to read and up to date | active | Claude Code, requested by repository owner | README, CONTRIBUTING, AGENTS.md, CLAUDE.md, `docs/`, `.github/` | Requested on 2026-12-23. Decisions, results and limits keep their meaning; links are checked. |
 
 | T043 | Repair the wrapper's confirmation and conflict rules | dropped | Unassigned | `src/meta_vibe_coding/core.py`, `contracts.py`, `models.py`, tests, D022, D027, D028 | Only if T041 keeps the wrapper. Findings are listed in the [T039 note](work-board-archive.md#t039-ai-review-of-2026-12-22). It did not. |
 

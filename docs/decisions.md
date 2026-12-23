@@ -760,6 +760,15 @@ no model-quality result or actual live UI flow.
   owner in the rehearsal; the last change to the words, where the copy belongs, was not tried. The page keeps advising against tools with other people's
   personal data. The scope of Level 4 needs its own yes. This approves no release, deployment, spending or further live calls.
 
+## D036: Approve the scope of Level 4
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: Levels 0 to 3 end when a tool is in use. Nobody has tried yet whether an agent that has never seen the tool can look after it later.
+- Choice: approve the [Level 4 scope](meta-vibe-coding-proposal.md#level-4-look-after-the-tool-over-time) and its first step, the T063 measurement, with at most
+  14 agent calls. The same request asks for documents and guides that are easier to read and up to date (T064).
+- Consequences: words are added to the page only where the measurement shows a gap. This approves no push, release, deployment, spending beyond those
+  calls, or live calls for later steps.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |
