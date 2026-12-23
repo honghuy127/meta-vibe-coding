@@ -141,11 +141,11 @@ Add as little as the evidence asks for:
    owner settles them in plain language, and compare it with the current page on new ideas.
 4. If the briefs are enough, ship short instructions for handing one over.
 
-Step 1 was run on 2026-12-23 ([T048](work-board.md#t048-can-a-coding-agent-start-from-the-saved-briefs)) and led to
-step 3. The new step showed no clear benefit in [T050](work-board.md#t050-comparison-with-and-without-the-step) and was taken out
+Step 1 was run on 2026-12-23 ([T048](work-board-archive.md#t048-can-a-coding-agent-start-from-the-saved-briefs)) and led to
+step 3. The new step showed no clear benefit in [T050](work-board-archive.md#t050-comparison-with-and-without-the-step) and was taken out
 ([D032](decisions.md#d032-keep-the-page-without-a-step-for-open-decisions)). Step 4 is built: the page gives the words for
-handing over the brief (T051). In [T054](work-board.md#t054-from-a-brief-to-a-working-result) two coding agents built working tools
-from saved briefs. Without the brief ([T055](work-board.md#t055-does-the-brief-help)) they also did, but one tool lacked a limit on access that the brief
+handing over the brief (T051). In [T054](work-board-archive.md#t054-from-a-brief-to-a-working-result) two coding agents built working tools
+from saved briefs. Without the brief ([T055](work-board-archive.md#t055-does-the-brief-help)) they also did, but one tool lacked a limit on access that the brief
 had stated. The sample is small.
 
 ## Level 2: check and correct what the agent built
@@ -175,9 +175,9 @@ Add as little as the evidence asks for:
 
 If step 1 fails, a check by an agent is not worth offering. Then give the owner a short list of things to try themselves, and test that instead.
 
-Step 1 passed on 2026-12-23 ([T056](work-board.md#t056-can-a-fresh-agent-check-a-finished-tool)), and the words of step 2 are on the page
-([T057](work-board.md#t057-words-for-the-check)). Step 3 met all the conditions below on the same day
-([T058](work-board.md#t058-the-whole-loop-on-two-new-ideas)), and nothing in it called for step 4.
+Step 1 passed on 2026-12-23 ([T056](work-board-archive.md#t056-can-a-fresh-agent-check-a-finished-tool)), and the words of step 2 are on the page
+([T057](work-board-archive.md#t057-words-for-the-check)). Step 3 met all the conditions below on the same day
+([T058](work-board-archive.md#t058-the-whole-loop-on-two-new-ideas)), and nothing in it called for step 4.
 
 Level 2 is ready to accept when, in step 3, every requirement the owner agreed to has a result or a stated reason why it could not be checked, a
 planted serious defect is found and corrected in both ideas, nothing that worked before breaks, and the earlier version can be restored.
@@ -187,7 +187,7 @@ computer and needs its own decision. Putting a tool online is Level 3.
 
 ## Level 3: put the tool where it is used
 
-Status: approved by the repository owner on 2026-12-23. All four steps were run; acceptance is the owner's decision.
+Status: accepted by the repository owner on 2026-12-23 with known limits ([D035](decisions.md#d035-accept-level-3-with-known-limits)).
 
 The people a finished tool is meant for can use it on their own devices. The owner knows who can reach it, what it costs, which account it depends
 on, how to put back an earlier version and how to take it down. As before, this page only gives words. The owner's coding agent does the
@@ -210,11 +210,11 @@ Add as little as the evidence asks for:
 4. Do it once for real, with the card game, which holds no personal data. The owner uses their own account and a plan without charges, and opens the game on
    a device in another network. This needs a separate yes, because it is public.
 
-Step 1 was run on 2026-12-23 ([T059](work-board.md#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users)). Plans fell short on waiting for a
-yes, on access, and on going back and ending it. The words of step 2 are on the page ([T060](work-board.md#t060-words-for-reaching-the-users)).
+Step 1 was run on 2026-12-23 ([T059](work-board-archive.md#t059-what-does-an-agent-plan-when-a-tool-should-reach-its-users)). Plans fell short on waiting for a
+yes, on access, and on going back and ending it. The words of step 2 are on the page ([T060](work-board-archive.md#t060-words-for-reaching-the-users)).
 
-Step 3 was run the same day ([T061](work-board.md#t061-rehearse-the-delivery)). Both tools met all conditions on a stand-in host. In one turn an agent left its
-folder, because of a setting of the coordinator. Step 4 was run on that day too ([T062](work-board.md#t062-the-card-game-on-a-real-host)): the card game was public for a short time, was
+Step 3 was run the same day ([T061](work-board-archive.md#t061-rehearse-the-delivery)). Both tools met all conditions on a stand-in host. In one turn an agent left its
+folder, because of a setting of the coordinator. Step 4 was run on that day too ([T062](work-board-archive.md#t062-the-card-game-on-a-real-host)): the card game was public for a short time, was
 replaced, put back and deleted. Nobody opened it from another network, and the owner needed help to find the upload.
 
 If step 1 shows that agents would put a tool online that is not ready for it, and words do not change that, the page should advise against going online

@@ -14,16 +14,17 @@ OpenCode.
 time, corrects anything, and saves a JSON brief for a developer. The page also gives the words for handing that brief to a coding agent, for having another agent check what was built, and for bringing it to the people who will use it. Agent execution is disabled by
 default. The repository owner accepted Level 0 on 2026-12-23 with known limits
 ([D031](docs/decisions.md#d031-accept-level-0-with-known-limits-and-start-level-1)): no real person has tested
-it, the AI reviewers [disagree](docs/work-board.md#t046-c05-again-and-full-owner-sessions) on whether simulated
+it, the AI reviewers [disagree](docs/work-board-archive.md#t046-c05-again-and-full-owner-sessions) on whether simulated
 owners understood enough, and only their author has checked the last code fixes. All acceptance cases with a
 simulated operator pass with both AI reviewers. Level 1, a brief that a coding agent can build from, was accepted on the same day
 ([D033](docs/decisions.md#d033-accept-level-1-with-known-limits)). Level 2, checking and correcting what an agent built,
-was accepted on that day too, also with known limits ([D034](docs/decisions.md#d034-accept-level-2-with-known-limits)). Work on
-Level 3, putting a tool where it is used, has started; its words on the page were rehearsed with two tools on one Mac. One small game without personal data was on a real host for a short time.
+was accepted on that day too, also with known limits ([D034](docs/decisions.md#d034-accept-level-2-with-known-limits)). Level 3,
+putting a tool where it is used, followed on the same day ([D035](docs/decisions.md#d035-accept-level-3-with-known-limits)). Its words were rehearsed with two
+tools on one Mac, and one small game without personal data was on a real host for a short time.
 
 Until 2026-12-22 the product was a structured wrapper that kept facts in its own state. It was
-removed because [plan 8](docs/work-board.md#t039-ai-review-of-2026-12-22) and the
-[handoff test](docs/work-board.md#t040-handoff-test) showed no benefit for its extra cost
+removed because [plan 8](docs/work-board-archive.md#t039-ai-review-of-2026-12-22) and the
+[handoff test](docs/work-board-archive.md#t040-handoff-test) showed no benefit for its extra cost
 ([D030](docs/decisions.md#d030-make-the-chat-the-level-0-product)). Its code is in Git history
 (last commit `91f9d72`), and its evidence stays in `artifacts/` and the
 [work board](docs/work-board.md).

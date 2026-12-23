@@ -749,14 +749,21 @@ no model-quality result or actual live UI flow.
   again. The mild defect that T058 left in the card game concerns only that example. This approves no push, release, deployment, spending or
   further live calls.
 
+## D035: Accept Level 3 with known limits
+
+- Date: 2026-12-23; status: accepted; decision owner: repository owner.
+- Context: agents left out important points when a tool should reach its users (T059). With the words for it (T060), two agents brought two tools to a
+  stand-in host, corrected them, went back and took them down (T061). The card game was then on a real host for a short time (T062).
+- Choice: accept Level 3. Merge the branch and clean up, then write a plan for Level 4.
+- Consequences: the behavior of Levels 0 to 3 stays required. The accepted limits: nobody opened the game from another network; a limit on access was
+  only tried on the stand-in host; the owner needed help to find the upload; one conversation per tool, judged by the coordinator, who also played the
+  owner in the rehearsal; the last change to the words, where the copy belongs, was not tried. The page keeps advising against tools with other people's
+  personal data. The scope of Level 4 needs its own yes. This approves no release, deployment, spending or further live calls.
+
 ## Open choices
 
 | Choice | Resolve in | Needed before |
 | --- | --- | --- |
-| Review the drafted JSON state and brief contract (D005) | T002 | Depending implementation and exported artifacts |
-| Review the drafted clarification and revision flow | T003 | Prototype interaction is accepted |
-| Verify the selected agent wrapper, dependencies, and setup/check commands under D008 | T005 | Claiming a runnable prototype |
-| Verify agent permissions, data destination/retention, and usage limits under D008 | T005, revisited before external use | Real user input or a public demo |
-| Product acceptance checks and reviewer assignments | T010, exercised in T006 | Acceptance review |
-| Adult usability tasks, consent, and data handling | T011 | Participant-facing sessions |
+| Whether and how to test with real people: tasks, consent and data handling | Repository owner | Claims about what non-experts understand or manage alone |
+| Protection of real user input beyond one computer | Repository owner | Offering this page itself to others |
 | License and terms for external contribution or reuse | Repository owner | An intended external distribution or contribution arrangement |
